@@ -176,6 +176,12 @@
   force = true
 
 [[redirects]]
+  from = "/indigo-ronin-3.html"
+  to = "/indigo-ronin-3"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/champions.html"
   to = "/champions"
   status = 301
