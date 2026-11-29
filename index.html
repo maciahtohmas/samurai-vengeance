@@ -1603,7 +1603,7 @@ const FIREBASE_CONFIG = {
 // CANVAS
 // ═══════════════════════════════════════════════════════
 const bgC=document.getElementById('bg'),bx=bgC.getContext('2d');
-const gc=document.getElementById('c'),gx=gc.getContext('2d');
+const gc=document.getElementById('c');let gx=gc.getContext('2d');   // let: _lit() swaps it while drawing a fighter offscreen
 const fgC=document.getElementById('fg'),fx=fgC.getContext('2d');
 // Device pixel ratio. All three canvases were sized in CSS pixels while the
 // stylesheet stretched them to 100% of the viewport — so on a phone with a
@@ -4010,11 +4010,12 @@ function _paintedBG(name,W,H){
   let st=_pbg[name];
   if(!st){
     st=_pbg[name]={img:new Image(),ok:false};
-    st.img.onload=()=>{st.ok=true;};
+    st.img.onload=()=>{st.ok=true;st.light=_lightOf(st.img);};
     st.img.onerror=()=>{st.ok=false;st.bad=true;};
     st.img.src=src;
   }
   if(!st.ok)return false;
+  _sceneLight=st.light||null;
   const iw=st.img.naturalWidth,ih=st.img.naturalHeight,sc=Math.max(W/iw,H/ih);
   const dw=iw*sc,dh=ih*sc;
   bx.drawImage(st.img,(W-dw)*.6,0,dw,dh);
@@ -4604,12 +4605,16 @@ function drawGame(){
   if(P.hp>0||_deathAt)_backlight(P.x+P.w/2,P.y+P.h*.45,58,'pl');
   enemies.forEach(e=>{if(e.hp>0)_backlight(e.x+e.w/2,e.y+e.h*.45,e.isBoss?96:46,e.isBoss?'boss':'en');});
 
+  // CONTACT SHADOWS, then each fighter lit by the stage (see _lit).
+  if(P.hp>0)_contactShadow(P.x+P.w/2,P.y+P.h,P.w*.95,P.gnd?1:Math.max(0,1-(_groundY-(P.y+P.h))/160));
+  enemies.forEach(e=>{if(e.hp>0&&e.type!=='tengu')_contactShadow(e.x+e.w/2,e.y+e.h,e.w*(e.isBoss?1.05:.95),1);});
+
   // PLAYER
-  drawPlayer();
+  _lit(drawPlayer,P);
 
   // ENEMIES
-  corpses.forEach(e=>e.isBoss?drawBoss(e):drawEnemy(e));
-  enemies.forEach(e=>e.isBoss?drawBoss(e):drawEnemy(e));
+  corpses.forEach(e=>_lit(()=>e.isBoss?drawBoss(e):drawEnemy(e),e));
+  enemies.forEach(e=>_lit(()=>e.isBoss?drawBoss(e):drawEnemy(e),e));
   // Health bars last, in world space — drawn inside drawEnemy they would be
   // mirrored along with the body whenever an enemy faced left.
   enemies.forEach(e=>{if(!e.isBoss)drawEnemyHpBar(e);});
@@ -7615,6 +7620,64 @@ function spawnP(x,y,c,n){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random
 const _FLOAT_RANK={'PHASE II':6,'SAVED':6,'⚡ FINISHER!':5,'PUNISH!':4,'KI PARRY':4,'PARRY!':3,'Side Cut!':2,'BLOCKED':2,'KI NOT READY':2};
 function _floatRank(t){return _FLOAT_RANK[t]||(/COIN$/.test(t)?1:2);}
 const _BL={pl:'150,185,255,.55',en:'255,90,70,.30',boss:'255,60,50,.42',lamp:'255,170,80,.55',fog:'200,210,235,.10'},_blC={};
+// ═══ STAGE LIGHT ON THE FIGHTERS ═══
+// Playtesters said the repainted fighters looked pasted onto the scenery: the
+// same flat light on every stage, and nothing where the feet meet the ground.
+// Two fixes. A dark contact shadow under each fighter, and each fighter is
+// drawn on a scratch canvas, then washed with the stage's own light colour
+// (sampled from the painted backdrop) and shaded darker toward the feet,
+// touching only the fighter's pixels, before being copied onto the scene.
+let _sceneLight=null,_litC=null,_litX=null,_litM=null,_litMX=null;
+function _lightOf(img){
+  try{
+    const c=document.createElement('canvas');c.width=c.height=16;
+    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,16,16);
+    const d=x.getImageData(0,0,16,10).data;let r=0,g=0,b=0,n=0;
+    for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}
+    r/=n;g/=n;b/=n;const m=Math.max(r,g,b,1);
+    // keep the hue, set the strength: a tint, not a darkening
+    const k=v=>Math.round(v/m*140);
+    return `rgba(${k(r)},${k(g)},${k(b)},.13)`;
+  }catch(e){return null;}
+}
+function _contactShadow(x,y,w,a){
+  if(a<=0)return;
+  gx.save();gx.translate(x,y-1);gx.scale(1,.22);
+  const g=gx.createRadialGradient(0,0,0,0,0,w*.62);
+  g.addColorStop(0,`rgba(0,0,0,${.62*a})`);g.addColorStop(.55,`rgba(0,0,0,${.32*a})`);g.addColorStop(1,'rgba(0,0,0,0)');
+  gx.fillStyle=g;gx.beginPath();gx.arc(0,0,w*.62,0,Math.PI*2);gx.fill();
+  gx.restore();
+}
+function _lit(draw,e){
+  if(!_sceneLight){draw();return;}
+  if(!_litC||_litC.width!==gc.width||_litC.height!==gc.height){
+    _litC=document.createElement('canvas');_litC.width=gc.width;_litC.height=gc.height;_litX=_litC.getContext('2d');
+    _litM=document.createElement('canvas');_litM.width=gc.width;_litM.height=gc.height;_litMX=_litM.getContext('2d');}
+  const m=gx.getTransform();
+  // the fighter's box in device pixels, padded for sword, bow and cloak
+  const pts=[[e.x-70,e.y-70],[e.x+e.w+70,e.y-70],[e.x-70,e.y+e.h+16],[e.x+e.w+70,e.y+e.h+16]].map(([x,y])=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]);
+  const x0=Math.max(0,Math.floor(Math.min(...pts.map(p=>p[0])))),y0=Math.max(0,Math.floor(Math.min(...pts.map(p=>p[1]))));
+  const x1=Math.min(gc.width,Math.ceil(Math.max(...pts.map(p=>p[0])))),y1=Math.min(gc.height,Math.ceil(Math.max(...pts.map(p=>p[1]))));
+  if(x1<=x0||y1<=y0){draw();return;}
+  const L=_litX;L.setTransform(m);L.globalAlpha=gx.globalAlpha;
+  const real=gx;gx=L;
+  try{draw();}finally{gx=real;}
+  L.setTransform(1,0,0,1,0,0);L.globalAlpha=1;L.shadowBlur=0;
+  const W=x1-x0,H=y1-y0;
+  // a dark wash in the stage's hue: shifts the colour toward the scene
+  // without lifting dark armour toward grey
+  L.globalCompositeOperation='source-atop';      // only the fighter's own pixels
+  L.fillStyle=_sceneLight;L.fillRect(x0,y0,W,H);
+  // darker toward the feet: light comes from the sky, the ground is in shade
+  const fy=m.b*(e.x+e.w/2)+m.d*(e.y+e.h)+m.f,ty=m.b*(e.x+e.w/2)+m.d*e.y+m.f;
+  const g=L.createLinearGradient(0,ty,0,fy);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.7,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.16)');
+  L.fillStyle=g;L.fillRect(x0,y0,x1-x0,y1-y0);
+  L.globalCompositeOperation='source-over';
+  gx.save();gx.setTransform(1,0,0,1,0,0);gx.globalAlpha=1;
+  gx.drawImage(_litC,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);
+  gx.restore();
+  L.clearRect(x0,y0,x1-x0,y1-y0);
+}
 function _backlight(x,y,r,k){
   let c=_blC[k];
   if(!c){
