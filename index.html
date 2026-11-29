@@ -4606,8 +4606,11 @@ function drawGame(){
   enemies.forEach(e=>{if(e.hp>0)_backlight(e.x+e.w/2,e.y+e.h*.45,e.isBoss?96:46,e.isBoss?'boss':'en');});
 
   // CONTACT SHADOWS, then each fighter lit by the stage (see _lit).
-  if(P.hp>0)_contactShadow(P.x+P.w/2,P.y+P.h,P.w*.95,P.gnd?1:Math.max(0,1-(_groundY-(P.y+P.h))/160));
-  enemies.forEach(e=>{if(e.hp>0&&e.type!=='tengu')_contactShadow(e.x+e.w/2,e.y+e.h,e.w*(e.isBoss?1.05:.95),1);});
+  // At the soles, not the hitbox: the painted rigs plant their feet 6 units
+  // below the box (feet at 58 on a 52-tall player, 62 on the 56-tall enemy
+  // skeleton); the boss's feet land exactly on his box.
+  if(P.hp>0)_contactShadow(P.x+P.w/2,P.y+P.h+6,P.w*.95,P.gnd?1:Math.max(0,1-(_groundY-(P.y+P.h))/160));
+  enemies.forEach(e=>{if(e.hp>0&&e.type!=='tengu')_contactShadow(e.x+e.w/2,e.y+e.h+(e.isBoss?0:6),e.w*(e.isBoss?1.05:.95),1);});
 
   // PLAYER
   _lit(drawPlayer,P);
@@ -7642,10 +7645,15 @@ function _lightOf(img){
 }
 function _contactShadow(x,y,w,a){
   if(a<=0)return;
-  gx.save();gx.translate(x,y-1);gx.scale(1,.22);
-  const g=gx.createRadialGradient(0,0,0,0,0,w*.62);
-  g.addColorStop(0,`rgba(0,0,0,${.62*a})`);g.addColorStop(.55,`rgba(0,0,0,${.32*a})`);g.addColorStop(1,'rgba(0,0,0,0)');
-  gx.fillStyle=g;gx.beginPath();gx.arc(0,0,w*.62,0,Math.PI*2);gx.fill();
+  // two layers: a wide soft shadow, and a tight dark core right under the feet
+  const R=w*1.15;
+  gx.save();gx.translate(x,y);gx.scale(1,.26);
+  let g=gx.createRadialGradient(0,0,0,0,0,R);
+  g.addColorStop(0,`rgba(0,0,0,${.55*a})`);g.addColorStop(.6,`rgba(0,0,0,${.28*a})`);g.addColorStop(1,'rgba(0,0,0,0)');
+  gx.fillStyle=g;gx.beginPath();gx.arc(0,0,R,0,Math.PI*2);gx.fill();
+  g=gx.createRadialGradient(0,0,0,0,0,R*.5);
+  g.addColorStop(0,`rgba(0,0,0,${.7*a})`);g.addColorStop(1,'rgba(0,0,0,0)');
+  gx.fillStyle=g;gx.beginPath();gx.arc(0,0,R*.5,0,Math.PI*2);gx.fill();
   gx.restore();
 }
 function _lit(draw,e){
