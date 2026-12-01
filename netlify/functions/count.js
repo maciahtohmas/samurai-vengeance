@@ -93,7 +93,7 @@ const ASSISTS = new Set(['hint', 'offer', 'easier', 'cleared']);
 // instructions), accepted, dismissed, put off, installed.
 const GIFTS = new Set(['claim']);
 const A2HS = new Set(['shown', 'ios', 'accepted', 'dismissed', 'later', 'installed']);
-const COMICS = new Set(['menu', 'i1', 'i2', 'i3', 'end1', 'end2', 'end3']);
+const COMICS = new Set(['menu', 'i1', 'i2', 'i3', 'end1', 'end2', 'end3', 'o1', 'endo1']);
 const FIGHTK = new Set(['todome_start','todome_ok','todome_fail','perfect','rise','lunge','grade_S','grade_A','grade_B','grade_C']);
 const HINTK = new Set(['move','parry','punish','attack','jump'].flatMap(h => ['saw_' + h, 'did_' + h]));
 const STOREK = new Set(['prem','season','starter'].flatMap(o => ['open','tap','signin','paid'].map(st => o + '_' + st)));
@@ -372,13 +372,14 @@ function renderReport(days, trendDays, extraTop) {
         <tr><th>Install: yes / no / not now</th><td class="n">${backN[3]} / ${backN[4]} / ${backN[5]}</td></tr>
         <tr><th>Installed</th><td class="n">${backN[6]}</td></tr>
       </tbody></table>` : '';
-    const comicN = ['menu','i1','end1','i2','end2','i3','end3'].map(k => g('comic_' + k));
+    const comicN = ['menu','i1','end1','i2','end2','i3','end3','o1','endo1'].map(k => g('comic_' + k));
     const comicBlock = comicN.some(Boolean) ? `<h3>Comics</h3>
       <table class="walls"><tbody>
         <tr><th>Opened from the game menu</th><td class="n">${comicN[0]}</td></tr>
         <tr><th>Issue 1: opened / finished</th><td class="n">${comicN[1]} / ${comicN[2]}</td></tr>
         <tr><th>Issue 2: opened / finished</th><td class="n">${comicN[3]} / ${comicN[4]}</td></tr>
         <tr><th>Issue 3: opened / finished</th><td class="n">${comicN[5]} / ${comicN[6]}</td></tr>
+        <tr><th>Origins 1: opened / finished</th><td class="n">${comicN[7]} / ${comicN[8]}</td></tr>
       </tbody></table>` : '';
     const fightBlock = ['todome_start','perfect','rise','lunge','grade_S','grade_A','grade_B','grade_C'].some(k => g('fight_' + k)) ? `<h3>Boss fights</h3>
       <table class="walls"><tbody>
