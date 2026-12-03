@@ -2056,30 +2056,36 @@ function _parryFX(str){
 // ═══ FIGHT FEATURES ═══
 // TODOME (the finishing blow), the VS screen, special moves, the Perfect Parry
 // and boss grades: boss fights that play more like a fighting game.
-let _todome=null,_inkFX=null,_fightDmg=0,_lastTodome=null,_lastTap={d:0,t:0},_lungeAt=0;
+let _banner=null,_todome=null,_inkFX=null,_fightDmg=0,_lastTodome=null,_lastTap={d:0,t:0},_lungeAt=0;
 const TD_ICONS={atk:'⚔',parry:'🛡',jump:'▲'};
 const TD_KEYS={atk:'Z',parry:'Q',jump:'↑'};
 const TD_BTN={atk:'bAtk',parry:'bParry',jump:'bJump'};
 function _todomeStart(e){
   const pool=['atk','parry','jump'],seq=['atk'];
   while(seq.length<3)seq.push(pool[Math.floor(Math.random()*pool.length)]);
-  _todome={e,seq,idx:0,t:0,limit:60*3,flash:0,bad:0};
+  // Playtest (Dec 3): it came too fast to be ready for. Now there is a beat
+  // to read the buttons before the clock starts, a longer window (longer
+  // still the first time), and a wrong press costs time instead of the kill.
+  let first=false;try{first=localStorage.getItem('sv5_todome_seen')!=='1';localStorage.setItem('sv5_todome_seen','1');}catch(err){}
+  _todome={e,seq,idx:0,t:0,a:0,ready:first?90:60,limit:60*(first?6:4.5),flash:0,bad:0,first};
   e._kneel=true;e.hp=Math.max(1,e.hp);
   projs=[];P.inv=1e9;P.atk=false;P.vx=0;P.face=(e.x+e.w/2)>(P.x+P.w/2)?1:-1;
   shake(14);try{sfx.special();}catch(err){}
   try{_count('fight',{k:'todome_start'});}catch(err){}
 }
 function _todomeInput(k){
-  const T=_todome;if(!T||T.t<12)return;          // a beat to read the prompt
+  const T=_todome;if(!T||T.ready>0)return;       // still in the get-ready beat
   if(k===T.seq[T.idx]){
     T.idx++;T.flash=10;try{sfx.parry();}catch(e){}
     if(navigator.vibrate)try{navigator.vibrate(15);}catch(e){}
     if(T.idx>=T.seq.length)_todomeEnd(true);
-  } else {T.bad=12;_todomeEnd(false);}
+  } else if(!T.bad){T.bad=18;T.t+=40;shake(4);}
 }
 function _todomeTick(){
   const T=_todome;if(!T)return;
-  T.t++;if(T.flash>0)T.flash--;
+  T.a++;if(T.flash>0)T.flash--;if(T.bad>0)T.bad--;
+  if(T.ready>0){T.ready--;return;}
+  T.t++;
   if(T.t>T.limit)_todomeEnd(false);
   // Keep the right on-screen button glowing on touch devices.
   if(_tutInput==='touch'&&T&&_todome)_tutGlow([TD_BTN[T.seq[T.idx]]]);
@@ -2107,13 +2113,13 @@ function _todomeEnd(ok){
 function _drawFight(){
   const g=fx,W=VW,H=VH;
   if(_todome){
-    const T=_todome,e=T.e,k=Math.min(1,T.t/14);
+    const T=_todome,e=T.e,k=Math.min(1,T.a/14);
     g.save();
     g.fillStyle=`rgba(0,0,0,${.62*k})`;g.fillRect(0,0,W,H);
     const rg=g.createRadialGradient(e.x+e.w/2,e.y+e.h/2,10,e.x+e.w/2,e.y+e.h/2,H*.6);
     rg.addColorStop(0,`rgba(180,20,20,${.35*k})`);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);
     // Title: とどめ over TODOME!
-    const sc=1+Math.max(0,1-T.t/10)*.8,cy=H*.22;
+    const sc=1+Math.max(0,1-T.a/10)*.8,cy=H*.22;
     g.translate(W/2,cy);g.scale(sc,sc);g.textAlign='center';g.textBaseline='middle';
     g.font='700 '+Math.round(H*.05)+'px "Noto Serif JP",serif';g.fillStyle='rgba(255,220,200,.85)';g.fillText('とどめ',0,-H*.075);
     g.font='900 '+Math.round(H*.12)+'px "Cinzel Decorative","Cinzel",Georgia,serif';
@@ -2126,16 +2132,36 @@ function _drawFight(){
       const x=x0+i*gap,done=i<T.idx,cur=i===T.idx;
       g.beginPath();g.arc(x,y,r,0,Math.PI*2);
       g.fillStyle=done?'rgba(232,184,74,.95)':'rgba(10,8,12,.85)';g.fill();
-      g.lineWidth=cur?4:2;g.strokeStyle=cur?`rgba(255,215,120,${.6+.4*Math.sin(T.t*.35)})`:'rgba(232,184,74,.55)';g.stroke();
+      const live=T.ready<=0,miss=cur&&T.bad>0;
+      g.lineWidth=cur&&live?4:2;g.strokeStyle=miss?'#ef4444':cur&&live?`rgba(255,215,120,${.6+.4*Math.sin(T.a*.35)})`:'rgba(232,184,74,.55)';g.stroke();
       g.fillStyle=done?'#1a0f02':'#f6e7c3';g.font='700 '+Math.round(r*.95)+'px system-ui,sans-serif';g.fillText(TD_ICONS[T.seq[i]],x,y+1);
       if(_tutInput!=='touch'){g.font='700 '+Math.round(r*.5)+'px ui-monospace,monospace';g.fillStyle='rgba(255,236,200,.75)';g.fillText(TD_KEYS[T.seq[i]],x,y+r+14);}
     }
-    // Time bar
+    // Get ready, then GO!, then the time bar.
+    if(T.ready>0||T.a-(T.first?90:60)<25){
+      const go=T.ready<=0;g.font='800 '+Math.round(H*.045)+'px "Cinzel",Georgia,serif';
+      g.fillStyle=go?'#fbbf24':'rgba(255,236,200,.85)';
+      g.fillText(go?'GO!':(T.first?'Press these buttons in order':'Get ready'),W/2,y-r-30);
+    }
+    if(T.bad>0){g.font='700 '+Math.round(H*.035)+'px "Cinzel",Georgia,serif';g.fillStyle='#ef4444';g.fillText('Wrong button',W/2,y+r+52);}
     const bw=gap*(n-1)+r*2,left=1-T.t/T.limit;
     g.fillStyle='rgba(255,255,255,.12)';g.fillRect(W/2-bw/2,y+r+28,bw,5);
     g.fillStyle=left>.35?'#fbbf24':'#ef4444';g.fillRect(W/2-bw/2,y+r+28,bw*Math.max(0,left),5);
     if(T.flash>0){g.fillStyle=`rgba(255,255,255,${T.flash/30})`;g.fillRect(0,0,W,H);}
     g.restore();
+  }
+  if(_banner){
+    // A big centred banner for moments a new player must not miss.
+    const B=_banner;B.t++;
+    const inA=Math.min(1,B.t/8),out=B.t>75?Math.max(0,1-(B.t-75)/20):1,sc=1+Math.max(0,1-B.t/8)*.6;
+    g.save();g.globalAlpha=out;g.translate(W/2,H*.3);g.scale(sc,sc);g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle=`rgba(0,0,0,${.45*inA})`;g.fillRect(-W,-H*.09,W*2,H*.2);
+    g.font='900 '+Math.round(H*.1)+'px "Cinzel Decorative","Cinzel",Georgia,serif';
+    g.lineWidth=6;g.strokeStyle='#000';g.strokeText(B.text,0,0);
+    g.fillStyle='#fbbf24';g.shadowColor='#ffb020';g.shadowBlur=22;g.fillText(B.text,0,0);g.shadowBlur=0;
+    if(B.sub){g.font='700 '+Math.round(H*.04)+'px "Cinzel",Georgia,serif';g.fillStyle='#fde68a';g.fillText(B.sub,0,H*.075);}
+    g.restore();
+    if(B.t>95)_banner=null;
   }
   if(_inkFX){
     const F=_inkFX;F.t++;
@@ -8865,8 +8891,8 @@ function _tutFirstKill(){
     const x=P.x+P.w/2+P.face*40,y=P.y+P.h*.4;
     tStop=Math.max(tStop,22);shake(14);
     try{_impactFX(x,y,{str:1.4,color:'#fbbf24',core:'#fff7d6',flash:.35,flashColor:'#ffe9a8',dur:420});}catch(e){}
-    addFloat(x,y-30,'FIRST KILL!','#fbbf24');
-    coins+=25;lvlCoins+=25;addFloat(x,y+26,'+25 coins','#fde68a');updateHUD();
+    _banner={text:'FIRST KILL!',sub:'+25 coins',t:0};
+    coins+=25;lvlCoins+=25;updateHUD();
   }catch(e){}
 }
 const TUT_OUTRO=_T(
