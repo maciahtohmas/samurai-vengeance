@@ -95,7 +95,7 @@ const GIFTS = new Set(['claim']);
 const A2HS = new Set(['shown', 'ios', 'accepted', 'dismissed', 'later', 'installed']);
 const COMICS = new Set(['menu', 'i1', 'i2', 'i3', 'end1', 'end2', 'end3', 'o1', 'endo1']);
 const FIGHTK = new Set(['todome_start','todome_ok','todome_fail','perfect','rise','lunge','grade_S','grade_A','grade_B','grade_C']);
-const HINTK = new Set(['move','parry','punish','attack','jump'].flatMap(h => ['saw_' + h, 'did_' + h]));
+const HINTK = new Set(['move','parry','punish','attack','jump'].flatMap(h => ['saw_' + h, 'did_' + h]).concat(['trainee', 'first_kill']));
 const STOREK = new Set(['prem','season','starter'].flatMap(o => ['open','tap','signin','paid'].map(st => o + '_' + st)));
 const ENTERS = new Set(['play', 'tap', 'key', 'accept', 'decline']);
 // How long someone sat on the splash before leaving without entering.
@@ -392,6 +392,7 @@ function renderReport(days, trendDays, extraTop) {
       <table class="walls"><tbody>
         <tr><th>Hint</th><td class="n">Saw it / did it</td></tr>
         ${hintIds.map(([h, label]) => `<tr><th>${esc(label)}</th><td class="n">${g('hint_saw_' + h)} / ${g('hint_did_' + h)}</td></tr>`).join('')}
+        <tr><th>Met the training ninja / got their first kill</th><td class="n">${g('hint_trainee')} / ${g('hint_first_kill')}</td></tr>
       </tbody></table>
       <p class="note">New players get these instead of the step-by-step tutorial. Each shows once per person when it is needed.</p>` : '';
     const stOffers = [['prem', 'Premium $2.99'], ['season', 'Season Pass $1.99/mo'], ['starter', 'Starter Bundle $0.99']];
@@ -408,8 +409,8 @@ function renderReport(days, trendDays, extraTop) {
       <table class="walls"><tbody>${leaves.map(x => `<tr><th>${esc(LEAVE_LABEL[x.k])}</th><td class="n">${x.n}</td></tr>`).join('')}</tbody></table>
       <p class="note">Includes people who switched apps and came back later.</p>` : '';
     const tShown = g('tut_shown');
-    const TUT_ROWS = [['Saw the tutorial', 'shown'], ['Moved', 'move'], ['Jumped', 'jump'],
-      ['Defeated an enemy', 'attack'], ['Landed a parry', 'parry'], ['Dashed', 'dash'], ['Cleared the stage', 'clear'], ['Finished it', 'done']];
+    const TUT_ROWS = [['Saw the tutorial', 'shown'], ['Moved', 'move'], ['Defeated an enemy', 'attack'],
+      ['Jumped', 'jump'], ['Landed a parry', 'parry'], ['Dashed', 'dash'], ['Cleared the stage', 'clear'], ['Finished it', 'done']];
     const tutBlock = tShown ? `<h3>Tutorial</h3>
       <table class="funnel"><tbody>${TUT_ROWS.map(([l, k]) => row(l, g('tut_' + k), tShown)).join('')}</tbody></table>
       <p class="note">${g('tut_skip')} skipped it. ${g('tut_replay')} replayed it from the menu. ${g('tut_saved')} would have died in it and were kept alive.</p>` : '';

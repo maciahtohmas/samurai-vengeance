@@ -7192,7 +7192,7 @@ function startGame(d, fromLvl){
   // (Nov 22: of 3 new players, 1 moved and none attacked with the card up).
   // The full tutorial is still in the main menu and the pause menu.
   _hintsSafe=(lvl===1&&!_tutIsDone());
-  if(lvl===1&&!_tutIsDone())_hintsOn=true;
+  if(lvl===1&&!_tutIsDone()){_hintsOn=true;_hintTrainee=null;}
   initLevel();
 }
 // ── Coming back ──────────────────────────────────────────────────
@@ -8809,21 +8809,25 @@ const TUT_STEPS=[
   {id:'move', btn:['bLeft','bRight'], calm:true,
    text:_T('Move with <kbd>&larr;</kbd> <kbd>&rarr;</kbd> or <kbd>A</kbd> <kbd>D</kbd>',
            'Hold the arrows on the left to move'),
-   begin:()=>({x:P.x}), done:b=>Math.abs(P.x-b.x)>140,
+   begin:()=>({x:P.x}), done:b=>Math.abs(P.x-b.x)>80,
    hint:t=>t>60*8?_T('Hold one of those keys down to keep running.','The two arrow buttons are at the bottom left. Hold one down.')():''},
-  {id:'jump', btn:['bJump'], calm:true,
-   text:_T('Jump with <kbd>&uarr;</kbd> or <kbd>W</kbd>, then press it again in the air to double jump.',
-           'Tap jump, then tap it again in the air to double jump.'),
-   begin:()=>({single:false}),
-   // The double jump is what reaches the higher platforms, so the step
-   // waits for it rather than passing on any hop.
-   done:b=>{if(P.jumps===1&&!P.gnd)b.single=true;return P.jumps===0;},
-   hint:(t,b)=>b.single&&P.gnd?'Almost. Press jump again while you’re still in the air.':''},
+  // A fight within the first few seconds. Players were leaving at the jump
+  // step without ever swinging the sword (stats, Nov 28: moved 1, jumped 0),
+  // so a training ninja now walks straight at them on the ground.
   {id:'attack', btn:['bAtk'],
-   text:_T('Attack with <kbd>Space</kbd> or <kbd>Z</kbd>. Defeat an enemy.',
-           'Tap the sword to attack. Defeat an enemy.'),
-   begin:()=>({k:ST.kills}), done:b=>ST.kills>b.k,
-   hint:t=>t>60*10?'Enemies stand on the platforms. Jump up to reach one.':''},
+   text:_T('Here comes one. Attack with <kbd>Space</kbd> or <kbd>Z</kbd>.',
+           'Here comes one. Tap the sword to attack.'),
+   begin:()=>{_tutSpawnTrainee();return {k:ST.kills};}, done:b=>ST.kills>b.k,
+   hint:t=>t>60*6?_T('Face him and press <kbd>Space</kbd> or <kbd>Z</kbd> again and again.','Keep tapping the sword when he is close.')():''},
+  {id:'jump', btn:['bJump'], calm:true,
+   text:_T('Jump with <kbd>&uarr;</kbd> or <kbd>W</kbd>. Press it again in the air to jump higher.',
+           'Tap jump. Tap it again in the air to jump higher.'),
+   begin:()=>({}),
+   // One jump passes. The double jump is taught in the hint and again in the
+   // clear step, where the platforms make it worth knowing.
+   done:()=>!P.gnd&&P.vy<0,
+   hint:t=>t>60*6?'The arrow button on the left side, the one pointing up.':''},
+
   // A parry only grants a Punish when it actually connects, so that is the
   // test. ST.parries counts button presses and would pass on a whiff.
   {id:'parry', btn:['bParry'], arrows:true,
@@ -8842,8 +8846,29 @@ const TUT_STEPS=[
      return 'Defeat every enemy to clear the stage. <b>'+n+'</b> left.';
    },
    begin:()=>({}), done:()=>enemies.length===0,
-   hint:t=>t>60*20?'Look up. Some are on the higher platforms.':''}
+   hint:t=>t>60*12?'Look up. Some are on the higher platforms. Jump, then jump again in the air to reach them.':''}
 ];
+function _tutSpawnTrainee(){
+  try{
+    const cfg=DIFF[diff]||DIFF.normal,px=P.x+P.w/2,dir=px<VW/2?1:-1;
+    const ex=Math.max(20,Math.min(VW-52,px+dir*230-16));
+    const lo=Math.max(10,Math.min(ex,px)-80),hi=Math.min(VW-42,Math.max(ex,px)+80);
+    const hp=Math.max(1,Math.round(cfg.eHp*.6));
+    const t={x:ex,y:_groundY-58,w:32,h:58,vx:1.6,hp,maxHp:hp,patMin:lo,patMax:hi,
+      face:-dir,atkCD:0,an:Math.random()*100,type:'grunt',shotCD:9999,isBoss:false,trainee:true};
+    enemies.push(t);return t;
+  }catch(e){return null;}
+}
+// The first kill should feel like something: a freeze, a burst and a reward.
+function _tutFirstKill(){
+  try{
+    const x=P.x+P.w/2+P.face*40,y=P.y+P.h*.4;
+    tStop=Math.max(tStop,22);shake(14);
+    try{_impactFX(x,y,{str:1.4,color:'#fbbf24',core:'#fff7d6',flash:.35,flashColor:'#ffe9a8',dur:420});}catch(e){}
+    addFloat(x,y-30,'FIRST KILL!','#fbbf24');
+    coins+=25;lvlCoins+=25;addFloat(x,y+26,'+25 coins','#fde68a');updateHUD();
+  }catch(e){}
+}
 const TUT_OUTRO=_T(
   'You’re ready. One more thing: landing hits fills your Ki bar. When it’s full, press <kbd>X</kbd> to hit everything on screen at once. It carries over between stages until you use it.',
   'You’re ready. One more thing: landing hits fills your Ki bar. When it’s full, a burst button appears. Tap it to hit everything on screen at once. It carries over between stages until you use it.');
@@ -8907,7 +8932,7 @@ function tutSkip(){
 // straight away; a small pill appears next to the right button only at the
 // moment it is needed, and goes as soon as the player does the thing. Each
 // hint is learned once per player and never shown again after that.
-let _hintsOn=false,_hintsSafe=false,_slowT=0,_hintCur=null,_hintT=0,_hintFlashT=0,_hintFirstStageT=0;
+let _hintTrainee=null,_hintsOn=false,_hintsSafe=false,_slowT=0,_hintCur=null,_hintT=0,_hintFlashT=0,_hintFirstStageT=0;
 const HINT_KEY='sv5_hints';
 function _hintsLearned(){try{return JSON.parse(localStorage.getItem(HINT_KEY)||'{}');}catch(e){return {};}}
 function _hintLearn(id){try{const h=_hintsLearned();h[id]=1;localStorage.setItem(HINT_KEY,JSON.stringify(h));}catch(e){}}
@@ -8969,6 +8994,11 @@ function _hintTick(){
   if(_hintFlashT>0){if(--_hintFlashT===0)_hintHide();return;}
   if(!_hintsOn)return;
   _hintFirstStageT++;
+  // First 60 seconds: a brand-new player meets a training ninja on the ground
+  // two seconds in, and the first kill gets a payoff. Before this, stage 1's
+  // enemies all stood on platforms and the first fight needed a double jump.
+  if(lvl===1&&_hintFirstStageT===120&&!_hintTrainee){_hintTrainee=_tutSpawnTrainee()||{hp:1};try{_countOnce('hint_trainee','hint',{k:'trainee'});}catch(e){}}
+  if(_hintTrainee&&_hintTrainee.trainee&&_hintTrainee.hp<=0&&!_hintTrainee.paid){_hintTrainee.paid=true;_tutFirstKill();try{_countOnce('hint_first_kill','hint',{k:'first_kill'});}catch(e){}}
   // An urgent hint (an attack is about to land) takes over from a calm one.
   if(_hintCur&&!_hintCur.urgent){
     const learned=_hintsLearned();
@@ -9056,6 +9086,7 @@ function _checkTutorialPrompt(){
   }
   if(s.done(_tutBase)){
     _count('tut',{k:s.id});
+    if(s.id==='attack')_tutFirstKill();
     _tutDoneT=45;
     if(s.arrows)projs=projs.filter(q=>!q.tut);
     try{sfx.coin();}catch(e){}
