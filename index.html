@@ -1434,6 +1434,22 @@ canvas{
 </div>
 
 <!-- DAILY RETURN GIFT -->
+<div class="ov" id="newsP">
+  <div class="ov-bg"></div>
+  <div class="panel" style="max-width:420px;max-height:calc(100% - 20px);overflow-y:auto;padding-top:14px;padding-bottom:14px">
+    <h2 style="margin-bottom:8px;text-align:center">New in December</h2>
+    <ul style="font-size:13px;line-height:1.4;color:rgba(255,240,210,.9);margin:0 0 12px;padding-left:16px">
+      <li><b>TODOME finisher:</b> bring a boss to 5%, press three buttons, watch the cinematic.</li>
+      <li><b>Bosses swing back.</b> Parry the swing to stagger them.</li>
+      <li><b>Every fighter repainted,</b> with new walks and sword grips.</li>
+      <li><b>Second wind</b> the first time a boss drops you.</li>
+      <li><b>New moves:</b> down + attack, or double-tap + attack.</li>
+      <li><b>Four free comics</b> in the menu, including the Origins prequel.</li>
+    </ul>
+    <button class="rbtn pri" style="width:100%;pointer-events:auto" onclick="closeNews()">Let&rsquo;s go</button>
+  </div>
+</div>
+
 <div class="ov" id="giftP">
   <div class="ov-bg"></div>
   <div class="panel" style="text-align:center;max-width:340px">
@@ -7424,6 +7440,19 @@ function _giftEligible(){
   if(!g.first){g.first=t;_giftSave(g);return false;}
   return g.first!==t&&g.last!==t;
 }
+// One-time card for returning players: what changed since they last played.
+const NEWS_KEY='sv5_news_2026_12';
+function _showNews(){
+  if(typeof CRAZYGAMES_BUILD!=='undefined'&&CRAZYGAMES_BUILD)return false;
+  try{if(localStorage.getItem(NEWS_KEY)==='1')return false;}catch(e){return false;}
+  document.getElementById('newsP').classList.add('active');
+  return true;
+}
+function closeNews(){
+  try{localStorage.setItem(NEWS_KEY,'1');}catch(e){}
+  document.getElementById('newsP').classList.remove('active');
+  try{_giftOffer();}catch(e){}
+}
 function _giftOffer(){
   if(typeof CRAZYGAMES_BUILD!=='undefined'&&CRAZYGAMES_BUILD)return;
   if(!_giftEligible())return;
@@ -10372,8 +10401,8 @@ function enterGame(how){
   // instead of a menu of fifteen buttons and a difficulty choice they have no
   // basis for yet. Poki's onboarding guidance is the same: no title screen or
   // level select before a new player's first taste of the game.
-  if(fromSplash&&_isFirstTimer())startGame('normal');
-  else if(fromSplash){try{_giftOffer();}catch(e){}}
+  if(fromSplash&&_isFirstTimer()){try{localStorage.setItem(NEWS_KEY,'1');}catch(e){}startGame('normal');}   // brand-new players have nothing to compare against
+  else if(fromSplash){if(!_showNews()){try{_giftOffer();}catch(e){}}}
   else{try{_giftEligible();}catch(e){}}
   // Firebase may never have been started (consent bar still up, or declined).
   // Nothing here needs it, so it stays lazy.
