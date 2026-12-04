@@ -4815,11 +4815,11 @@ function drawGame(){
 
   // PLAYER
   _finDrawWorld();
-  _lit(drawPlayer,P);
-
-  // ENEMIES
-  corpses.forEach(e=>_lit(()=>e.isBoss?drawBoss(e):drawEnemy(e),e));
-  enemies.forEach(e=>_lit(()=>e.isBoss?drawBoss(e):drawEnemy(e),e));
+  _litAll(()=>{
+    drawPlayer();
+    corpses.forEach(e=>e.isBoss?drawBoss(e):drawEnemy(e));
+    enemies.forEach(e=>e.isBoss?drawBoss(e):drawEnemy(e));
+  });
   // Health bars last, in world space — drawn inside drawEnemy they would be
   // mirrored along with the body whenever an enemy faced left.
   enemies.forEach(e=>{if(!e.isBoss)drawEnemyHpBar(e);});
@@ -5346,6 +5346,21 @@ const _psp={img:null,ok:false};
 // two with the old flap rhythm; the dive holds wings-down, tipped forward.
 // Drawn in the enemy's local space (already mirrored by facing).
 const _ptg={img:null,ok:false};
+// Fetch and decode every painted image up front, while the player is still on
+// the splash or menu. They used to start downloading the first time a stage
+// drew them, so on a phone connection the spikes, tengu and backdrops popped
+// in late and the first frame that used each one stuttered while it decoded.
+function _preloadArt(){
+  const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
+    im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
+    im.src=src;};
+  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');
+  one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
+  Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
+    st.onReady=im=>{st.light=_lightOf(im);};one(st,PAINTED_BG[n]);});
+}
+addEventListener('load',()=>{const go=()=>{try{_preloadArt();}catch(e){}};
+  if(window.requestIdleCallback)requestIdleCallback(go,{timeout:1500});else setTimeout(go,300);});
 function _paintedTengu(dv,flap){
   if(!_ptg.img){_ptg.img=new Image();_ptg.img.onload=()=>{_ptg.ok=true;};_ptg.img.src='bg/tengu.webp';}
   if(!_ptg.ok)return false;
@@ -7304,6 +7319,10 @@ function loop(ts){
     // try to simulate every missed second at once and lock the page.
     if(dt>250)dt=250;
     if(dt<0)dt=0;
+    // A phone that cannot hold the frame rate drops the per-fighter stage
+    // lighting (the costliest effect) for the rest of the session.
+    if(gState==='playing'&&!paused&&dt>0&&dt<200){_frEma=_frEma*.97+dt*.03;
+      if(_frEma>24){if(++_slowFrames>180&&!_lowFx)_lowFx=true;}else _slowFrames=0;}
     if(_slowT>0)dt*=0.35;     // hint slow-motion: the world runs at about a third
     _acc+=dt;
     let steps=0;
@@ -7884,7 +7903,7 @@ const _BL={pl:'150,185,255,.55',en:'255,90,70,.30',boss:'255,60,50,.42',lamp:'25
 // drawn on a scratch canvas, then washed with the stage's own light colour
 // (sampled from the painted backdrop) and shaded darker toward the feet,
 // touching only the fighter's pixels, before being copied onto the scene.
-let _sceneLight=null,_litC=null,_litX=null,_litM=null,_litMX=null;
+let _lowFx=false,_frEma=16.7,_slowFrames=0,_sceneLight=null,_litC=null,_litX=null,_litM=null,_litMX=null;
 function _lightOf(img){
   try{
     const c=document.createElement('canvas');c.width=c.height=16;
@@ -7910,8 +7929,25 @@ function _contactShadow(x,y,w,a){
   gx.fillStyle=g;gx.beginPath();gx.arc(0,0,R*.5,0,Math.PI*2);gx.fill();
   gx.restore();
 }
+// All fighters are drawn onto one scratch layer, washed with the stage light
+// in a single pass and copied back once. Tinting each fighter through its own
+// pass cost about 22ms a frame on a phone screen; this costs a couple.
+function _litAll(draw){
+  if(!_sceneLight||_lowFx){draw();return;}
+  if(!_litC||_litC.width!==gc.width||_litC.height!==gc.height){
+    _litC=document.createElement('canvas');_litC.width=gc.width;_litC.height=gc.height;_litX=_litC.getContext('2d');}
+  const L=_litX,m=gx.getTransform();
+  L.setTransform(1,0,0,1,0,0);L.globalCompositeOperation='source-over';L.globalAlpha=1;L.clearRect(0,0,_litC.width,_litC.height);
+  L.setTransform(m);
+  const real=gx;gx=L;
+  try{draw();}finally{gx=real;}
+  L.setTransform(1,0,0,1,0,0);L.globalAlpha=1;L.shadowBlur=0;
+  L.globalCompositeOperation='source-atop';L.fillStyle=_sceneLight;L.fillRect(0,0,_litC.width,_litC.height);
+  L.globalCompositeOperation='source-over';
+  gx.save();gx.setTransform(1,0,0,1,0,0);gx.globalAlpha=1;gx.drawImage(_litC,0,0);gx.restore();
+}
 function _lit(draw,e){
-  if(!_sceneLight){draw();return;}
+  if(!_sceneLight||_lowFx){draw();return;}
   if(!_litC||_litC.width!==gc.width||_litC.height!==gc.height){
     _litC=document.createElement('canvas');_litC.width=gc.width;_litC.height=gc.height;_litX=_litC.getContext('2d');
     _litM=document.createElement('canvas');_litM.width=gc.width;_litM.height=gc.height;_litMX=_litM.getContext('2d');}
