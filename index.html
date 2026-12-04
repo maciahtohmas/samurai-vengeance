@@ -2091,18 +2091,107 @@ function _todomeTick(){
   // Keep the right on-screen button glowing on touch devices.
   if(_tutInput==='touch'&&T&&_todome)_tutGlow([TD_BTN[T.seq[T.idx]]]);
 }
-function _todomeEnd(ok){
-  const T=_todome;if(!T)return;
-  const e=T.e;_todome=null;P.inv=60;e._kneel=false;_tutGlow([]);
-  _lastTodome=ok;
-  if(ok){
-    e._todomeDone=true;e.hp=0;
+// ═══ THE FINISHING MOVE ═══
+// A short scripted cinematic played with the game's own rigs when TODOME is
+// landed: zoom in, Aizumi dashes in leaving afterimages, three cuts with hit
+// flashes, a slow-motion beat, one draw-cut that carries him clean through
+// the boss, and he stands with his back turned as the boss falls.
+let _fin=null;
+const FIN={zoomIn:20,dash:34,c1:46,c2:58,c3:72,hold:104,pass:116,stand:150};
+function _finStart(e){
+  const bx=e.x+e.w/2,s=(P.x+P.w/2)<bx?-1:1;
+  _fin={e,t:0,s,bx,x0:P.x,front:bx+s*62-P.w/2,past:bx-s*100-P.w/2,ghosts:[],z:1,lines:[]};
+  P.face=-s;P.vx=0;P.vy=0;P.atk=false;projs=[];
+  try{sfx.special();}catch(err){}
+}
+function _finCut(step,move){
+  P.atk=true;P.comboStep=step;P.maxAtk=12;P.atkT=12;P.curMove=move||COMBO_MOVES[step];P.slashSeed=Math.random()*1000;
+  try{sfx.slash();}catch(err){}
+}
+function _finHit(str){
+  const F=_fin,e=F.e,x=e.x+e.w/2,y=e.y+e.h*.42;
+  e._jolt=10;shake(10+str*6);
+  try{_impactFX(x,y,{str:.8+str*.3,sparks:6+str*3,flash:str>=3?.18:0,dur:240});}catch(err){}
+  try{_clashSparks(x,y,-F.s,8);}catch(err){}
+  spawnP(x,y,'#8b1118',10+str*4);
+  try{sfx.hit();}catch(err){}
+}
+function _finTick(){
+  const F=_fin;if(!F)return;const e=F.e,t=++F.t;
+  const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+  if(P.atkT>0)P.atkT--;else P.atk=false;
+  if(e._jolt>0)e._jolt--;
+  P.y=_groundY-P.h;P.gnd=true;P.vy=0;
+  // camera
+  F.z=t<FIN.zoomIn?1+.8*ease(t/FIN.zoomIn):t<FIN.c3?1.8:t<FIN.hold?1.8+.4*ease((t-FIN.c3)/14):t<FIN.pass?2.2:2.2-1.2*ease((t-FIN.pass)/30);
+  F.cx=(P.x+P.w/2+F.bx)/2;F.cy=e.y+e.h*.5;
+  // dash in, leaving afterimages
+  if(t>FIN.zoomIn&&t<=FIN.dash){
+    const k=ease((t-FIN.zoomIn)/(FIN.dash-FIN.zoomIn));P.x=F.x0+(F.front-F.x0)*k;
+    if(t%2===0)F.ghosts.push({x:P.x,a:.5});
+    if(t===FIN.zoomIn+1){try{sfx.dash();}catch(err){}}
+  }
+  // three cuts
+  if(t===FIN.dash+1)_finCut(0);
+  if(t===FIN.dash+6)_finHit(1);
+  if(t===FIN.c1+1)_finCut(1);
+  if(t===FIN.c1+5)_finHit(1);
+  if(t===FIN.c2+1)_finCut(2,Object.assign({},COMBO_MOVES[2],{slash:'rise',arcY:-70,arcR:110}));
+  if(t===FIN.c2+7)_finHit(2);
+  // the held breath before the last cut
+  if(t===FIN.c3+1){P.atk=false;try{sfx.parry();}catch(err){}}
+  // the draw-cut: through him and out the other side
+  if(t>FIN.hold&&t<=FIN.pass){
+    const k=ease((t-FIN.hold)/(FIN.pass-FIN.hold));const prev=P.x;P.x=F.front+(F.past-F.front)*k;
+    F.ghosts.push({x:prev,a:.6});
+    if(t===FIN.hold+1){_finCut(1,Object.assign({},COMBO_MOVES[1],{slash:'thrust',arcX:40,arcR:100}));try{sfx.special();}catch(err){}}
+    if(t===FIN.pass){F.lines.push({t:0,y:e.y+e.h*.45,x0:F.front+P.w/2,x1:F.past+P.w/2});_finHit(3);}
+  }
+  if(t>FIN.pass)P.atk=false;
+  F.ghosts.forEach(g=>g.a-=.05);F.ghosts=F.ghosts.filter(g=>g.a>0);
+  F.lines.forEach(l=>l.t++);
+  if(t>=FIN.stand){
+    // he falls: the ink, the stamp, the coins and the usual boss death
+    _fin=null;e._kneel=false;e._jolt=0;P.inv=60;
+    e.hp=0;
     const bonus=150;coins+=bonus;lvlCoins+=bonus;
     addFloat(e.x+e.w/2,e.y-30,'TODOME! +'+bonus,'#fbbf24');
     _inkFX={t:0,x:e.x+e.w/2,y:e.y+e.h*.45};
     if(!e._tdCoins)dropCoins(e);
     enemies=_reap(enemies);updateHUD();
+  }
+}
+function _finDrawWorld(){
+  const F=_fin;if(!F)return;
+  // afterimages, cool blue, behind the real Aizumi
+  const sx=P.x;
+  F.ghosts.forEach(g=>{gx.save();gx.globalAlpha=g.a*.55;P.x=g.x;try{drawPlayer();}catch(err){}gx.restore();});
+  P.x=sx;
+  // the draw-cut line through the boss
+  F.lines.forEach(l=>{const a=Math.max(0,1-l.t/30);gx.save();gx.globalAlpha=a;gx.lineCap='round';
+    gx.strokeStyle='rgba(255,255,255,.95)';gx.lineWidth=3*(1-l.t/40)+1;gx.shadowColor='#bfe3ff';gx.shadowBlur=18;
+    gx.beginPath();gx.moveTo(l.x0,l.y);gx.lineTo(l.x1,l.y-6);gx.stroke();gx.restore();});
+}
+function _finDrawOverlay(g,W,H){
+  const F=_fin;if(!F)return;
+  const k=Math.min(1,F.t/14),slow=F.t>FIN.c3&&F.t<=FIN.hold;
+  // vignette only, so the fighters stay bright
+  const v=g.createRadialGradient(W/2,H*.5,H*.25,W/2,H*.5,W*.7);
+  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(0,0,0,${(slow?.85:.65)*k})`);
+  g.fillStyle=v;g.fillRect(0,0,W,H);
+  // letterbox bars
+  const bar=H*.09*k;g.fillStyle='#000';g.fillRect(0,0,W,bar);g.fillRect(0,H-bar,W,bar);
+  if(slow){g.save();g.globalAlpha=Math.min(1,(F.t-FIN.c3)/8)*.8;g.textAlign='center';g.textBaseline='middle';
+    g.font='700 '+Math.round(H*.05)+'px "Noto Serif JP",serif';g.fillStyle='#f6e7c3';g.fillText('一閃',W/2,H*.2);g.restore();}
+}
+function _todomeEnd(ok){
+  const T=_todome;if(!T)return;
+  const e=T.e;_todome=null;P.inv=60;e._kneel=false;_tutGlow([]);
+  _lastTodome=ok;
+  if(ok){
+    e._todomeDone=true;e._kneel=true;P.inv=1e9;
     try{_count('fight',{k:'todome_ok'});}catch(err){}
+    _finStart(e);
   } else {
     e._todomeFailed=true;e.hp=Math.max(1,Math.round(e.maxHp*.12));
     addFloat(e.x+e.w/2,e.y-30,'HE RISES!','#ef4444');
@@ -2113,6 +2202,7 @@ function _todomeEnd(ok){
 // Drawn on the top canvas after everything else.
 function _drawFight(){
   const g=fx,W=VW,H=VH;
+  _finDrawOverlay(g,W,H);
   if(_todome){
     const T=_todome,e=T.e,k=Math.min(1,T.a/14);
     g.save();
@@ -2649,6 +2739,7 @@ function bottomUIBand(){
 }
 
 function doAtk(){
+  if(_fin)return;
   if(_todome){_todomeInput('atk');return;}
   if(gState!=='playing'||tStop>0||paused)return;
   if(P.atk)return; // mid-swing, buffer ignored (prevents spam)
@@ -2886,8 +2977,8 @@ function checkHit(move){
   // Stats
   if(typeof onKill==='function'&&hit) onKill(false);
 }
-function doJump(){if(_todome){_todomeInput('jump');return;}if(gState==='playing'&&P.jumps>0&&tStop<=0&&!paused){P.vy=P.jp;P.gnd=false;P.jumps--;sfx.jump();spawnP(P.x+P.w/2,P.y+P.h,P.jumps===1?'#4a5568':'#e2e8f0',5);}}
-function doDash(){if(_todome)return;if(gState==='playing'&&P.dashCD<=0&&tStop<=0&&!paused){P.dash=true;P.dashT=8+dshLvl*2;P.dashCD=42;P.inv=P.dashT+6;sfx.dash();shake(4);spawnP(P.x+P.w/2,P.y+P.h/2,'rgba(255,255,255,.6)',7);}}
+function doJump(){if(_fin)return;if(_todome){_todomeInput('jump');return;}if(gState==='playing'&&P.jumps>0&&tStop<=0&&!paused){P.vy=P.jp;P.gnd=false;P.jumps--;sfx.jump();spawnP(P.x+P.w/2,P.y+P.h,P.jumps===1?'#4a5568':'#e2e8f0',5);}}
+function doDash(){if(_todome||_fin)return;if(gState==='playing'&&P.dashCD<=0&&tStop<=0&&!paused){P.dash=true;P.dashT=8+dshLvl*2;P.dashCD=42;P.inv=P.dashT+6;sfx.dash();shake(4);spawnP(P.x+P.w/2,P.y+P.h/2,'rgba(255,255,255,.6)',7);}}
 // ── Parry payoff ──────────────────────────────────────────────────────────
 // PUNISH_FRAMES is deliberately shorter than the combo window so the window
 // reads as a distinct opportunity you can miss, not a free permanent upgrade.
@@ -2997,6 +3088,7 @@ function _updateParryCue(){
 }
 
 function doParry(){
+  if(_fin)return;
   if(_todome){_todomeInput('parry');return;}
   if(gState!=='playing'||tStop>0||paused)return;
   let kiSpent=false;
@@ -3620,6 +3712,7 @@ function update(){
   if(_hStop>0){_hStop--;return;}
   if(gState!=='playing'||paused)return;
   if(_todome){_todomeTick();return;}
+  if(_fin){_finTick();return;}
   if(_devGodMode){P.hp=P.maxHp;P.inv=10;}
   if(_devGodMode){P.hp=P.maxHp;P.inv=Math.max(P.inv,2);} // god mode — keep HP full
 
@@ -4447,6 +4540,8 @@ function drawGame(){
       if(age<f.zoomMs){const z=1+f.zoom*(1-age/f.zoomMs);gx.translate(f.x,f.y);gx.scale(z,z);gx.translate(-f.x,-f.y);}
       break;}
   }
+  if(_fin){const F=_fin,k=Math.min(1,(F.z-1)/.8),Cx=F.cx+(VW/2-F.cx)*k,Cy=F.cy+(VH*.52-F.cy)*k;
+    gx.translate(Cx,Cy);gx.scale(F.z,F.z);gx.translate(-F.cx,-F.cy);}   // the camera moves in on the fight
 
   // Rain streaks (behind everything)
   if(rainIntensity>0){
@@ -4691,6 +4786,7 @@ function drawGame(){
   enemies.forEach(e=>{if(e.hp>0&&e.type!=='tengu')_contactShadow(e.x+e.w/2,e.y+e.h+(e.isBoss?0:6),e.w*(e.isBoss?1.05:.95),1);});
 
   // PLAYER
+  _finDrawWorld();
   _lit(drawPlayer,P);
 
   // ENEMIES
@@ -6746,6 +6842,7 @@ function _clothOf(im){
 }
 function drawBoss(e){
   gx.save();gx.translate(e.x+e.w/2,e.y);gx.scale(e.face,1);
+  if(e._jolt>0)gx.translate(-e._jolt*.6,0);
   // Breathing sinks him a little into his stance, never lifts him off it.
   const p2=e.phase===2,bob=(Math.sin(e.an*.035)+1)*1.4;gx.translate(0,bob);
   if(e._kneel){gx.translate(0,e.h*.16);gx.rotate(.12);}
