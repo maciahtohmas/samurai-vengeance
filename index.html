@@ -4167,6 +4167,12 @@ function _separateEnemies(){
       const d=Math.abs(dx);
       const minGap=(a.w+b.w)*0.5*0.88;
       if(d>=minGap)continue;
+      // Walking toward each other (or apart): let them pass. Pushing them
+      // apart every frame while both kept walking left two enemies stuck
+      // face to face. Only stragglers walking the same way, or standing,
+      // get spaced out.
+      const aMov=Math.abs(a.vx)>.05,bMov=Math.abs(b.vx)>.05;
+      if(aMov&&bMov&&a.face!==b.face)continue;
       const push=(minGap-(d||0.01))/2;
       const dir=dx<0?-1:1;
       a.x=Math.max(a.patMin,Math.min(a.patMax,a.x-push*dir));
