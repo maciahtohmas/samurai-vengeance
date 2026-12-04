@@ -2059,6 +2059,18 @@ function _parryFX(str){
 // and boss grades: boss fights that play more like a fighting game.
 let _banner=null,_todome=null,_inkFX=null,_fightDmg=0,_lastTodome=null,_lastTap={d:0,t:0},_lungeAt=0;
 const TD_ICONS={atk:'⚔',parry:'🛡',jump:'▲'};
+// The same glyphs as the on-screen buttons (#g-slash, #g-arrow), so the
+// finishing-move prompt shows exactly the button to press.
+const TD_PATHS={
+  atk:[new Path2D('M22.2 2.1 C11.2 5.8 5.2 12.6 2.6 21.6 C7.6 12.9 13.4 7.9 19.4 6.1 Z'),new Path2D('M22.6 9.4 C16.2 12.8 12 17.2 9.8 22.4 C12.6 16.9 16.9 12.9 21.9 11 Z')],
+  jump:[new Path2D('M12 1.6 C14.8 6.3 18.3 12.4 20.8 18.4 C17.7 16.4 14.8 15.4 12 15.4 C9.2 15.4 6.3 16.4 3.2 18.4 C5.7 12.4 9.2 6.3 12 1.6 Z')]
+};
+function _tdIcon(g,k,x,y,r,col){
+  const P2=TD_PATHS[k];
+  if(!P2){g.fillStyle=col;g.font='700 '+Math.round(r*.95)+'px system-ui,sans-serif';g.fillText(TD_ICONS[k],x,y+1);return;}
+  const s=r*(k==='atk'?1.5:1.1)/24;g.save();g.translate(x-12*s,y-12*s);g.scale(s,s);g.fillStyle=col;
+  P2.forEach((p,i)=>{g.globalAlpha=i?.5:1;g.fill(p);});g.restore();
+}
 const TD_KEYS={atk:'Z',parry:'Q',jump:'↑'};
 const TD_BTN={atk:'bAtk',parry:'bParry',jump:'bJump'};
 function _todomeStart(e){
@@ -2225,7 +2237,7 @@ function _drawFight(){
       g.fillStyle=done?'rgba(232,184,74,.95)':'rgba(10,8,12,.85)';g.fill();
       const live=T.ready<=0,miss=cur&&T.bad>0;
       g.lineWidth=cur&&live?4:2;g.strokeStyle=miss?'#ef4444':cur&&live?`rgba(255,215,120,${.6+.4*Math.sin(T.a*.35)})`:'rgba(232,184,74,.55)';g.stroke();
-      g.fillStyle=done?'#1a0f02':'#f6e7c3';g.font='700 '+Math.round(r*.95)+'px system-ui,sans-serif';g.fillText(TD_ICONS[T.seq[i]],x,y+1);
+      _tdIcon(g,T.seq[i],x,y,r,done?'#1a0f02':'#f6e7c3');
       if(_tutInput!=='touch'){g.font='700 '+Math.round(r*.5)+'px ui-monospace,monospace';g.fillStyle='rgba(255,236,200,.75)';g.fillText(TD_KEYS[T.seq[i]],x,y+r+14);}
     }
     // Get ready, then GO!, then the time bar.
