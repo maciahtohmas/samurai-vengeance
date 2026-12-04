@@ -3148,7 +3148,7 @@ function initLevel(){
     document.getElementById('biSub').textContent=bn[1];
     try{_vsSetup(bi,bn[0]);}catch(e){}
     const bHp=900+lvl*25;
-    enemies.push({x:VW/2-50,y:GY-115,w:100,h:110,vx:2+(3*Math.min(Math.pow(Math.max(0,(((lvl-1)/999)-0.85)/0.15),0.5),1)),
+    enemies.push({x:VW/2-50,y:GY-110,w:100,h:110,vx:2+(3*Math.min(Math.pow(Math.max(0,(((lvl-1)/999)-0.85)/0.15),0.5),1)),
       hp:bHp,maxHp:bHp,patMin:80,patMax:VW-180,face:1,
       isBoss:true,an:0,phase:1,shotT:65,name:bn[0],type:'boss'});
     if(_windStage!==lvl){_windStage=lvl;_secondWindUsed=false;}
@@ -4011,6 +4011,8 @@ function _separateEnemies(){
   }
 }
 
+function _cfgDmg(cfg){return cfg.dmg;}
+function _updateBossShotHold(e){_updateBossBar(e);}
 function updateBoss(e,cfg){
   _updateBossBar(e);
   if(!_todome&&!e._todomeDone&&!e._todomeFailed&&e.hp>0&&e.hp<=e.maxHp*.05){_todomeStart(e);return;}
@@ -4019,6 +4021,31 @@ function updateBoss(e,cfg){
   // PARRY! floats, +38 combo, the boss flipping direction each frame) and the
   // reach parry, which sets atkCD=115, never worked on that boss again.
   if(e.atkCD>0)e.atkCD--;
+  if(e.swCD>0)e.swCD--;
+  // STAGGER after a parried swing: open for a punish.
+  if(e.stun>0){e.stun--;_updateBossShotHold(e);return;}
+  // MELEE SWING. Each boss swings his own weapon when you are in reach: a
+  // clear wind-up (weapon drawn back, a glint at the top), then the cut.
+  // Parry it and he staggers; a heavy hit otherwise.
+  const _dx=(P.x+P.w/2)-(e.x+e.w/2),_near=Math.abs(_dx)<150&&P.gnd&&Math.abs((e.y+e.h)-(P.y+P.h))<40;
+  if(!e.sw&&_near&&!(e.swCD>0)&&e.shotT>24){e.sw=1;e.swT=0;e.face=_dx>0?1:-1;}
+  if(e.sw){
+    e.swT++;const WU=e.phase===2?26:36,SW=12;
+    e.shotT=Math.max(e.shotT,30);                       // no throwing mid-swing
+    if(e.swT===WU-6){addFloat(e.x+e.w/2+e.face*40,e.y+10,'!','#fca5a5');try{sfx.proj();}catch(err){}}
+    if(e.swT===WU+4){
+      const hx=e.face>0?e.x+e.w*.55:e.x-80,hb={x:hx,y:e.y+10,w:e.w*.45+80,h:e.h-10};
+      if(ri(P,hb)){
+        if(P.parry){e.stun=50;e.sw=0;e.swCD=70;sfx.parry();_pStop=PARRY_STOP;_parryFX(1.6);shake(12);
+          spawnP(e.x+e.w/2+e.face*50,e.y+e.h*.4,'#60a5fa',26);_clashSparks(e.x+e.w/2+e.face*50,e.y+e.h*.4,-e.face,14);
+          addFloat(e.x+e.w/2,e.y-10,'STAGGERED!','#60a5fa');combo+=5;comboT=180;updateHUD();grantPunish(P.x+P.w/2,P.y);return;}
+        else if(!P.dash&&P.inv<=0){const d=modDmg(_cfgDmg(cfg)*2);P.hp-=d;P.vx=e.face*14;P.vy=-8;shake(22);sfx.hit();updateHUD();
+          addFloat(P.x+P.w/2,P.y,-Math.round(d),'#ff0000');}
+      }
+    }
+    if(e.swT>=WU+SW+10){e.sw=0;e.swCD=e.phase===2?55:85;}
+    return _updateBossShotHold(e);
+  }
   patrolStep(e);
   if(e.hp<e.maxHp*.5&&e.phase===1){e.phase=2;e.vx*=1.6;sfx.special();shake(22);spawnP(e.x+e.w/2,e.y+e.h/2,'#8b0000',35);_phaseTwoFX(e);addFloat(e.x+e.w/2,e.y-12,'PHASE II','#ef4444');}
   e.shotT--;
@@ -4026,8 +4053,9 @@ function updateBoss(e,cfg){
     e.shotT=e.phase===2?38:68;sfx.proj();
     const ang=Math.atan2(P.y+P.h/2-(e.y+e.h/2),P.x+P.w/2-(e.x+e.w/2));
     const sp=cfg.pSpd*(e.phase===2?1.6:1);
-    projs.push({x:e.x+e.w/2,y:e.y+e.h/3,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,done:false});
-    if(e.phase===2){[-0.35,0.35].forEach(da=>projs.push({x:e.x+e.w/2,y:e.y+e.h/3,vx:Math.cos(ang+da)*sp,vy:Math.sin(ang+da)*sp,done:false}));}
+    const _ox=e.x+e.w/2+e.face*30,_oy=e.y+e.h*.47;
+    projs.push({x:_ox,y:_oy,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,done:false,orb:true,sp0:Math.random()*6});
+    if(e.phase===2){[-0.35,0.35].forEach(da=>projs.push({x:_ox,y:_oy,vx:Math.cos(ang+da)*sp,vy:Math.sin(ang+da)*sp,done:false,orb:true,sp0:Math.random()*6}));}
   }
   const _sameFootingB=P.gnd&&Math.abs((e.y+e.h)-(P.y+P.h))<40;
   if(_sameFootingB&&riHit(P,e,.28,.40)&&!(e.atkCD>0)){
@@ -4556,6 +4584,15 @@ function drawGame(){
     // projectile silently turned into an arrow. It keeps a dim warm glow
     // behind it so the shot still reads as a threat against a dark
     // background — the art alone is near-black and would vanish in flight.
+    // Boss shots: the boss's own painted orb, spinning, with a fading trail,
+    // instead of the placeholder yellow bolt.
+    if(p.orb&&_bpartsReady){
+      gx.rotate(-Math.atan2(p.vy,p.vx));
+      const sp=(p.sp0||0)+(p.age||0)*.18;
+      for(let k=4;k>=1;k--){gx.save();gx.translate(-p.vx*k*2.6,-p.vy*k*2.6);drawBPart('orb',0,0,sp-k*.2,.72-k*.08,.32*(5-k)/4);gx.restore();}
+      drawBPart('orb',0,0,sp,.8,1);
+      gx.restore();return;
+    }
     if(_apartsReady&&p.arrow){
       const og=gx.createRadialGradient(0,0,0,0,0,11);
       og.addColorStop(0,'rgba(255,150,40,.22)');og.addColorStop(1,'transparent');
@@ -6691,6 +6728,7 @@ function drawEnemy(e){
 // The cloth under a boss's armour takes its colour from the armour itself:
 // the torso plate is sampled once per atlas and darkened, so the Blood
 // Shogun gets oxblood cloth and the Jade Serpent a deep green.
+function _bossIsClub(){const b=enemies.find(x=>x.isBoss);if(!b)return true;const i=BOSSES.findIndex(x=>x[0]===b.name);return i===0||i===3;}
 function _clothOf(im){
   if(!im)return {dark:'#141117',mid:'#2b2731'};
   if(im._cloth)return im._cloth;
@@ -6708,7 +6746,8 @@ function _clothOf(im){
 }
 function drawBoss(e){
   gx.save();gx.translate(e.x+e.w/2,e.y);gx.scale(e.face,1);
-  const p2=e.phase===2,bob=Math.sin(e.an*.035)*4;gx.translate(0,bob);
+  // Breathing sinks him a little into his stance, never lifts him off it.
+  const p2=e.phase===2,bob=(Math.sin(e.an*.035)+1)*1.4;gx.translate(0,bob);
   if(e._kneel){gx.translate(0,e.h*.16);gx.rotate(.12);}
 
   // ══ BOSS CUTOUT ══ the Iron Oni on its own rig.
@@ -6719,7 +6758,12 @@ function drawBoss(e){
   // is the only warning the player gets to move.
   if(_bpartsReady){
     const period=p2?38:68;
-    const wind=Math.max(0,Math.min(1,(18-e.shotT)/18));   // last 18 frames
+    const wind=e.sw?0:Math.max(0,Math.min(1,(18-e.shotT)/18));   // last 18 frames
+    // Melee swing pose: draws the weapon back over the shoulder, then cuts
+    // down through the front. Sword bosses sweep flatter than club bosses.
+    const WU=p2?26:36,sT=e.sw?e.swT:0;
+    const back=e.sw?Math.min(1,sT/WU):0, cut=e.sw&&sT>WU?Math.min(1,(sT-WU)/7):0;
+    const stun=(e.stun||0)/50;
     const st=Math.sin(e.an*.10);
     const gait=Math.abs(e.vx)>.1?st:0;
     // Solved down the chain rather than guessed. The boss box is 110 tall and
@@ -6735,8 +6779,10 @@ function drawBoss(e){
       gx.globalAlpha=1-Math.max(0,d-.5)/.5*.6;
     }
 
+    if(e.stun>0){gx.translate(0,110);gx.rotate(-.12*Math.min(1,e.stun/20));gx.translate(-e.stun*.08,-110);}
+    if(e.sw&&!(e.swT>(p2?26:36))){gx.translate(0,110);gx.rotate(-.06*Math.min(1,e.swT/20));gx.translate(0,-110);}
     // Heavy footfalls: the whole body sinks as each foot lands.
-    if(gait)gx.translate(0,Math.abs(Math.cos(e.an*.10))*-2.2);
+    if(gait)gx.translate(0,Math.abs(Math.cos(e.an*.10))*1.6);   // weight comes down on each step
     // Enraged: the whole figure runs hotter and breathes harder.
     if(p2){gx.translate(Math.sin(e.an*.5)*.8,0);}
 
@@ -6801,15 +6847,26 @@ function drawBoss(e){
     // Weapon arm: raises and the claw opens as the shot gathers.
     gx.save();
     gx.translate(SX,SY);
-    gx.rotate(-.35-wind*1.55+gait*.10);
+    const club=_bossIsClub();
+    const armR=-.35-wind*1.55+gait*.10 - back*(club?2.5:2.0) + cut*(club?3.3:2.9) + stun*.9;
+    const elbR=.45-wind*.45 - back*.25 + cut*.15;
+    gx.rotate(armR);
     limb(0,0,0,UA+1,8);
     drawBPart('uparm',0,0,0);
     gx.translate(0,UA);
-    gx.rotate(.45-wind*.45);
+    gx.rotate(elbR);
     limb(0,0,10,0,6.5);
     drawBPart('forearm',0,0,0);
-    drawBPart('club',2,FA,-.5+wind*.6);
+    // glint on the weapon at the top of the wind-up: the cue to parry
+    const wRot=-.5+wind*.6 - back*.4 + cut*.3;
+    drawBPart('club',2,FA,wRot);
+    if(e.sw&&sT>WU-8&&sT<=WU){gx.save();gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(WU-sT)/8;
+      const gl=gx.createRadialGradient(2+Math.cos(wRot)*55,FA+Math.sin(wRot)*55,0,2+Math.cos(wRot)*55,FA+Math.sin(wRot)*55,16);
+      gl.addColorStop(0,'rgba(255,255,255,1)');gl.addColorStop(1,'rgba(255,255,255,0)');gx.fillStyle=gl;gx.fillRect(-60,-60,200,200);gx.restore();}
     gx.restore();
+    // the cut itself: a crescent in the boss's own colour
+    if(e.sw&&sT>WU&&sT<WU+12){const t=(sT-WU)/12,c=_clothOf(_bpartsImg);
+      _crescent(30,30,62,-1.9+t*0.4,-1.9+Math.min(1,t*1.6)*3.0,16,'235,230,225',c.mid,1-Math.max(0,t-.6)/.4,club?1:.65,e.an);}
 
     // The orb gathers in the free hand before release, and is the projectile
     // the shot spawns — so what charges is visibly what gets thrown.
@@ -8540,7 +8597,7 @@ function startDailyBoss(){
   // Daily boss — stronger than normal
   const bHp=(300+highestLvl*5)*(1+dmgLvl*.1)*2;
   enemies.push({
-    x:VW/2-50,y:GY-115,w:100,h:110,
+    x:VW/2-50,y:GY-110,w:100,h:110,
     vx:2.5,hp:bHp,maxHp:bHp,
     patMin:80,patMax:VW-180,face:1,
     atkCD:0,an:0,type:'boss',isBoss:true,phase:1,
