@@ -88,7 +88,7 @@ const KINDS  = new Set(['new', 'same', 'd1', 'd7', 'old']);
 // the end of issue N.
 // Boss assist: tip shown after 3 losses, easier retry offered after 5, taken,
 // and the stage then cleared on the easier setting.
-const ASSISTS = new Set(['hint', 'offer', 'easier', 'cleared']);
+const ASSISTS = new Set(['hint', 'offer', 'easier', 'cleared', 'wind', 'retry']);
 // Coming back: daily gift claimed; home-screen card shown (prompt or iPhone
 // instructions), accepted, dismissed, put off, installed.
 const GIFTS = new Set(['claim']);
@@ -356,11 +356,13 @@ function renderReport(days, trendDays, extraTop) {
       <table class="walls"><tbody>${enters.map(x => `<tr><th>${esc(ENTER_LABEL[x.k])}</th>
         <td class="n">${x.n}</td><td class="pct">${Math.round((x.n / enterTotal) * 100)}%</td></tr>`).join('')}
       </tbody></table>` : '';
-    const asN = ['hint','offer','easier','cleared'].map(k => g('assist_' + k));
+    const asN = ['hint','offer','easier','cleared','wind','retry'].map(k => g('assist_' + k));
     const assistBlock = asN.some(Boolean) ? `<h3>Boss help</h3>
       <table class="walls"><tbody>
-        <tr><th>Saw a tip (3 losses to a boss)</th><td class="n">${asN[0]}</td></tr>
-        <tr><th>Offered an easier retry (5 losses)</th><td class="n">${asN[1]}</td></tr>
+        <tr><th>Got a second wind mid-fight</th><td class="n">${asN[4]}</td></tr>
+        <tr><th>Lost to a boss (saw the tip)</th><td class="n">${asN[0]}</td></tr>
+        <tr><th>Pressed Retry Boss</th><td class="n">${asN[5]}</td></tr>
+        <tr><th>Offered an easier retry (3 losses)</th><td class="n">${asN[1]}</td></tr>
         <tr><th>Took it</th><td class="n">${asN[2]}</td></tr>
         <tr><th>Then beat the boss</th><td class="n">${asN[3]}</td></tr>
       </tbody></table>` : '';

@@ -1452,9 +1452,10 @@ canvas{
     <div class="rstats" id="goStats"></div>
     <div id="goHighScore" style="font-size:11px;color:rgba(220,180,80,.7);letter-spacing:.15em;margin:4px 0;text-align:center;"></div>
     <div id="goNewBest" style="font-size:13px;color:#fbbf24;letter-spacing:.25em;display:none;text-align:center;margin-bottom:2px;">⭐ NEW PERSONAL BEST!</div>
+    <div id="goNear" style="display:none;margin:8px auto 2px;font-size:15px;color:#fca5a5;letter-spacing:.04em;text-align:center"></div>
     <div id="goTip" style="display:none;max-width:340px;margin:10px auto 16px;padding:10px 14px;border:1px solid rgba(220,180,80,.3);border-radius:6px;background:rgba(220,180,80,.08);font-size:13px;line-height:1.5;color:rgba(255,240,210,.9);text-align:left;"></div>
     <div class="rbtns">
-      <button class="rbtn pri" onclick="retryGame()">Retry Stage</button>
+      <button class="rbtn pri" id="goRetryBtn" onclick="retryGame()">Retry Stage</button>
       <button class="rbtn sec" id="goEasier" style="display:none" onclick="retryEasier()"></button>
       <button class="rbtn sec" onclick="shareScore()">📤 Share Score</button>
       <button class="rbtn sec" onclick="goMenu()">Main Menu</button>
@@ -3150,8 +3151,10 @@ function initLevel(){
     enemies.push({x:VW/2-50,y:GY-115,w:100,h:110,vx:2+(3*Math.min(Math.pow(Math.max(0,(((lvl-1)/999)-0.85)/0.15),0.5),1)),
       hp:bHp,maxHp:bHp,patMin:80,patMax:VW-180,face:1,
       isBoss:true,an:0,phase:1,shotT:65,name:bn[0],type:'boss'});
-    document.getElementById('bossIntro').classList.add('active');
-    gState='bossintro';
+    if(_windStage!==lvl){_windStage=lvl;_secondWindUsed=false;}
+    // 4) Retrying a boss skips the VS intro: straight back into the fight.
+    if(_bossRetry){_bossRetry=false;gState='playing';try{notif(bn[0]+'. Round '+((_stageLoss[lvl+'|'+diff]||0)+1)+'.');}catch(e){}}
+    else{document.getElementById('bossIntro').classList.add('active');gState='bossintro';}
   } else {
     buildLvl(cfg,GY);gState='playing';
   }
@@ -3806,6 +3809,18 @@ function update(){
     if(!_tutActive)_hintFlash(_tutInput==='touch'?'Close one! Tap the shield just before a hit lands.':'Close one! Press <kbd>Q</kbd> just before a hit lands.','bParry',200);
     if(!_tutSavedSent){_tutSavedSent=true;_count('tut',{k:'saved'});}
     updateHUD();
+  }
+  // SECOND WIND: the first time a player falls to a boss on a stage, they get
+  // back up where they fell with half health, and the boss keeps the damage.
+  // Players were quitting after their first boss loss (Dec 4).
+  if(P.hp<=0&&gState==='playing'&&!_lastRunDaily&&!_inDailyBossRun&&lvl%10===0&&!_secondWindUsed&&enemies.some(e=>e.isBoss&&e.hp>0)){
+    _secondWindUsed=true;
+    P.hp=Math.round(P.maxHp*.5);P.inv=150;P.vy=-5;P.vx=0;projs=[];
+    tStop=Math.max(tStop,24);shake(10);
+    _banner={text:'SECOND WIND',sub:'Get up. Finish it.',t:0};
+    try{sfx.special();}catch(e){}
+    try{_count('assist',{k:'wind'});}catch(e){}
+    updateHUD();return;
   }
   if(P.hp<=0&&gState==='playing'){
     _devApplyGodMode();if(_devGodMode)return;
@@ -7339,29 +7354,45 @@ function nextLevel(){
 // the fifth an offer to retry that one stage a difficulty lower. The lower
 // setting lasts until the stage is cleared or they leave for the menu, then
 // their own choice comes back. Nothing about the fight itself changes.
-var _stageLoss={},_diffRestore=null;
+var _windStage=null,_stageLoss={},_diffRestore=null,_secondWindUsed=false,_bossRetry=false;
 const BOSS_TIPS=[
   'Parry the club the moment before it lands. The boss staggers, and your next swing is a Punish that hits twice as hard.',
   'Below half health the boss moves faster and fires three shots at once. Dash through them: you can’t be hurt while dashing.',
   'Every hit you land fills your Ki bar. Save a full bar for Phase II, when the Ki strike counts the most.',
   'Don’t chase the boss. Let it come to you, parry, then hit back with the Punish.'
 ];
+const BOSS_TIP1={
+  'Iron Oni':'The Iron Oni\u2019s club comes down slow. Parry it just before it lands, then hit back: the Punish does double damage.',
+  'Shadow Twin':'The Shadow Twin copies your rhythm. Stop swinging, wait for him to attack first, then parry and punish.',
+  'Blood Shogun':'The Blood Shogun fires faster below half health. Dash straight through his shots: you can\u2019t be hurt while dashing.'
+};
 function _bossAssist(){
-  const tip=document.getElementById('goTip'),btn=document.getElementById('goEasier');
+  const tip=document.getElementById('goTip'),btn=document.getElementById('goEasier'),
+        near=document.getElementById('goNear'),rb=document.getElementById('goRetryBtn');
   if(tip)tip.style.display='none';
   if(btn)btn.style.display='none';
+  if(near)near.style.display='none';
+  if(rb)rb.textContent='Retry Stage';
   if(_lastRunDaily||lvl%10!==0)return;
   const k=lvl+'|'+diff,n=_stageLoss[k]=(_stageLoss[k]||0)+1;
-  if(n>=3&&tip){
-    tip.textContent='Tip: '+BOSS_TIPS[(n-3)%BOSS_TIPS.length];
+  const B=enemies.find(e=>e.isBoss);
+  if(rb)rb.textContent='Retry Boss';
+  if(B&&near){
+    const pct=Math.max(1,Math.ceil(B.hp/B.maxHp*100));
+    near.innerHTML=(pct<=35?'So close. ':'')+'<b>'+esc0(B.name)+'</b> had <b>'+pct+'%</b> health left.';
+    near.style.display='block';
+  }
+  if(tip){
+    const first=B&&BOSS_TIP1[B.name];
+    tip.textContent='Tip: '+(n===1&&first?first:BOSS_TIPS[(n-1)%BOSS_TIPS.length]);
     tip.style.display='block';
-    if(n===3)_count('assist',{k:'hint'});
+    if(n===1)_count('assist',{k:'hint'});
   }
   const easier={hard:'normal',normal:'easy'}[diff];
-  if(n>=5&&easier&&btn){
+  if(n>=3&&easier&&btn){
     btn.textContent='Try this stage on '+_diffName(easier);
     btn.style.display='';
-    if(n===5)_count('assist',{k:'offer'});
+    if(n===3)_count('assist',{k:'offer'});
   }
 }
 function retryEasier(){
@@ -7379,11 +7410,13 @@ function _assistRestore(cleared){
   if(cleared)notif('Back on '+_diffName(diff)+' for the next stage.');
 }
 function _assistCleared(){
-  delete _stageLoss[lvl+'|'+diff];
+  delete _stageLoss[lvl+'|'+diff];_windStage=null;
   if(_diffRestore){_count('assist',{k:'cleared'});_assistRestore(true);}
 }
+function esc0(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function retryGame(){document.getElementById('goScreen').classList.remove('active');
   if(_lastRunDaily){_lastRunDaily=false;startDailyBoss();return;}
+  if(lvl%10===0){_bossRetry=true;try{_count('assist',{k:'retry'});}catch(e){}}
   gState='playing';deaths4Ad=0;P.hp=P.maxHp;P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;combo=0;comboT=0;initLevel();}
 function goMenu(){
   try{_assistRestore(false);}catch(e){}
