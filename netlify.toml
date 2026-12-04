@@ -215,7 +215,9 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Frame-Options = "SAMEORIGIN"
+    # Only this site and itch.io may show the game inside a frame. itch.io
+    # plays the live site (Dec 4) instead of a stale uploaded copy.
+    Content-Security-Policy = "frame-ancestors 'self' https://itch.io https://*.itch.io https://*.itch.zone https://*.hwcdn.net"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
