@@ -651,6 +651,17 @@ canvas{
   #menu .mbtn{padding:6px 10px;font-size:9px;}
 }
 .ret-line{display:none;margin:12px auto 0;max-width:340px;font-size:13px;line-height:1.5;color:rgba(251,191,36,.9);text-align:center}
+/* Short screens (a phone on its side): the result screens must fit without
+   the title running off the top or the last line off the bottom. */
+@media (max-height:520px){
+  .rtitle{font-size:clamp(20px,7.5vh,34px);margin-bottom:4px;white-space:nowrap}
+  #lcGrade{font-size:clamp(28px,9vh,42px);margin:0 0 2px}
+  .rstats{margin-bottom:8px}
+  .rbtns .rbtn{padding-top:8px;padding-bottom:8px}
+  .ret-line{margin-top:6px;font-size:12px}
+  #goNear{margin-top:2px!important}
+  #goTip{margin:6px auto 8px!important;padding:6px 10px!important;font-size:12px!important}
+}
 </style>
 </head>
 <body>
@@ -2866,6 +2877,16 @@ function _drawTarge(e){
   gx.scale(-1,1);
   gx.translate(-brace*3+shove*5,-brace*2);
   gx.rotate(-brace*.16+shove*.12);
+  if(e.shieldBroken){
+    // the two halves fall away, then it is gone
+    if(!(e.shieldBreakT>0)){gx.restore();return;}
+    e.shieldBreakT--;const k=1-e.shieldBreakT/40;
+    if(_shieldImg){const t=lvl<=20?0:lvl<=40?1:2,r=SHIELDS[t],H=40,W=H*r[2]/r[3];
+      gx.globalAlpha*=1-k;gx.translate(-15,31);gx.scale(-1,1);
+      for(const sd of [-1,1]){gx.save();gx.translate(sd*k*10,k*k*30);gx.rotate(sd*k*.9);
+        gx.beginPath();gx.rect(sd<0?-W/2:0,-H/2,W/2,H);gx.clip();gx.drawImage(_shieldImg,r[0],r[1],r[2],r[3],-W/2,-H/2,W,H);gx.restore();}}
+    gx.restore();return;
+  }
   if(e.guardT>0){gx.globalAlpha*=.45;gx.rotate(.5);}   // guard broken: lowered and dim
   if(_shieldImg){
     // Tier by chapter: planks early, iron bands mid-game, elite plate late.
@@ -2874,6 +2895,12 @@ function _drawTarge(e){
     gx.translate(-15,31);
     gx.scale(-1,1);                       // undo the mirror so the crest reads right
     gx.drawImage(_shieldImg,r[0],r[1],r[2],r[3],-W/2,-H/2,W,H);
+    // cracks spread as hits land
+    const c=(e.shieldHits||0)/_shieldMax();
+    if(c>0){gx.strokeStyle='rgba(10,6,4,.85)';gx.lineWidth=.9;gx.lineCap='round';
+      const C=[[0,-2,-6,-10,-9,-17],[0,-2,5,6,7,14],[0,-2,6,-7,10,-12],[0,-2,-5,8,-8,15],[-6,-10,-2,-15,1,-19]];
+      const n=Math.min(C.length,Math.ceil(c*C.length));
+      for(let i=0;i<n;i++){const q=C[i];gx.beginPath();gx.moveTo(q[0],q[1]);gx.lineTo(q[2],q[3]);gx.lineTo(q[4],q[5]);gx.stroke();}}
     gx.restore();
     return;
   }
@@ -2888,25 +2915,41 @@ function _drawTarge(e){
   gx.restore();
 }
 function _shieldBlocks(e){
-  if(e.guardT>0)return false;
+  if(e.guardT>0||e.shieldBroken)return false;
   const side=(P.x+P.w/2)-(e.x+e.w/2);
   return side*e.face>0;                  // player is on the shield side
 }
 let _shieldHintShown=false;
 try{_shieldHintShown=localStorage.getItem('sv5_shield_hint')==='1';}catch(e){}
-function _shieldBlocked(e){
+// Shields can be broken by force: each blocked hit cracks it, a Finisher or a
+// special counts double, and the last hit shatters it for good. Heavier
+// shields on later stages take more.
+function _shieldMax(){return lvl<=20?3:lvl<=40?4:5;}
+function _shieldBlocked(e,move){
+  const heavy=move&&(move.slash||P.comboStep===2);
+  e.shieldHits=(e.shieldHits||0)+(heavy?2:1);
+  if(e.shieldHits>=_shieldMax()){
+    e.shieldBroken=true;e.shieldBreakT=40;e.guardT=SHIELD_BREAK;e.hurtT=7;
+    P.vx=-P.face*3;shake(10);_pStop=Math.max(_pStop,8);
+    if(CFG.sfx){try{noise(.12,.25,900);tone(180,'square',.08,.2,.002);}catch(err){}}
+    const sx=e.x+e.w/2+e.face*16,sy=e.y+e.h/2;
+    spawnP(sx,sy,'#8a6a45',22);spawnP(sx,sy,'#cbd5e1',10);_clashSparks(sx,sy,-e.face,14);
+    addFloat(e.x+e.w/2,e.y-10,'SHIELD BROKEN!','#fbbf24');
+    try{_countOnce('shield_break_'+lvl,'fight',{k:'shield'});}catch(err){}
+    return;
+  }
   e.hurtT=5;                             // the brace animation reads as the impact
   P.vx=-P.face*5;                        // the blade bounces off
   shake(4);
   if(CFG.sfx){try{tone(820,'square',.04,.14,.001);tone(1240,'triangle',.06,.1,.001);}catch(err){}}
   spawnP(e.x+e.w/2+e.face*16,e.y+e.h/2,'#cbd5e1',8);
   _clashSparks(e.x+e.w/2+e.face*16,e.y+e.h/2,-e.face,8);
-  addFloat(e.x+e.w/2,e.y-6,'BLOCKED','#94a3b8');
+  addFloat(e.x+e.w/2,e.y-6,'BLOCKED '+e.shieldHits+'/'+_shieldMax(),'#94a3b8');
   // Taught once, at the moment it matters, instead of in a rules screen.
   if(!_shieldHintShown){
     _shieldHintShown=true;
     try{localStorage.setItem('sv5_shield_hint','1');}catch(err){}
-    notif('Shields block from the front. Jump over, dash past or parry to get behind.');
+    notif('Shields block from the front. Keep hitting to break one, or jump over, dash past or parry to get behind.');
   }
 }
 function checkHit(move){
@@ -2921,7 +2964,7 @@ function checkHit(move){
   enemies.forEach(e=>{
     if(e.hp<=0)return;
     if(!ri(ab,e))return;
-    if(e.type==='shield'&&_shieldBlocks(e)){_shieldBlocked(e);return;}
+    if(e.type==='shield'&&_shieldBlocks(e)){_shieldBlocked(e,move);return;}
 
     e.hp-=finalDmg;e.hurtT=7;e.barT=150;e.hurtDir=(e.x+e.w/2)<(P.x+P.w/2)?-1:1;
     hit=true;

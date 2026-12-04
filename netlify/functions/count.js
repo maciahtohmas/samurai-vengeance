@@ -94,7 +94,7 @@ const ASSISTS = new Set(['hint', 'offer', 'easier', 'cleared', 'wind', 'retry'])
 const GIFTS = new Set(['claim']);
 const A2HS = new Set(['shown', 'ios', 'accepted', 'dismissed', 'later', 'installed']);
 const COMICS = new Set(['menu', 'i1', 'i2', 'i3', 'end1', 'end2', 'end3', 'o1', 'endo1', 'i4', 'end4']);
-const FIGHTK = new Set(['todome_start','todome_ok','todome_fail','perfect','rise','lunge','grade_S','grade_A','grade_B','grade_C']);
+const FIGHTK = new Set(['todome_start','todome_ok','todome_fail','perfect','rise','lunge','grade_S','grade_A','grade_B','grade_C','shield']);
 const HINTK = new Set(['move','parry','punish','attack','jump'].flatMap(h => ['saw_' + h, 'did_' + h]).concat(['trainee', 'first_kill']));
 const STOREK = new Set(['prem','season','starter'].flatMap(o => ['open','tap','signin','paid'].map(st => o + '_' + st)));
 const ENTERS = new Set(['play', 'tap', 'key', 'accept', 'decline']);
@@ -389,6 +389,7 @@ function renderReport(days, trendDays, extraTop) {
         <tr><th>TODOME finishing blow: started / landed / missed</th><td class="n">${g('fight_todome_start')} / ${g('fight_todome_ok')} / ${g('fight_todome_fail')}</td></tr>
         <tr><th>Boss grades S / A / B / C</th><td class="n">${g('fight_grade_S')} / ${g('fight_grade_A')} / ${g('fight_grade_B')} / ${g('fight_grade_C')}</td></tr>
         <tr><th>Used Perfect Parry / Rising Slash / Lunge (players per stage)</th><td class="n">${g('fight_perfect')} / ${g('fight_rise')} / ${g('fight_lunge')}</td></tr>
+        <tr><th>Broke a shield (players per stage)</th><td class="n">${g('fight_shield')}</td></tr>
       </tbody></table>` : '';
     const hintIds = [['move', 'Move'], ['attack', 'Attack'], ['jump', 'Jump'], ['parry', 'Parry now'], ['punish', 'Swing after a parry']];
     const hintBlock = hintIds.some(([h]) => g('hint_saw_' + h)) ? `<h3>Hints for new players</h3>
