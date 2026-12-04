@@ -182,6 +182,12 @@
   force = true
 
 [[redirects]]
+  from = "/indigo-ronin-4.html"
+  to = "/indigo-ronin-4"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/origins-1.html"
   to = "/origins-1"
   status = 301
