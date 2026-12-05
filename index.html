@@ -3424,17 +3424,13 @@ function buildLvl(cfg,GY){
     return r<.4?'archer':r<.6?'shield':'grunt'; // late game: lots of ranged
   }
 
-  // ── Spike density increases with level ──
-  // Toned down Dec 5 after a playtest past stage 30: 60% of platforms carried
-  // 1 to 4 spikes there, which left too few safe places to land. Now spikes
-  // stay a hazard to watch for, never most of the stage.
+  // ── Spikes ──
+  // One rule for every stage (Dec 5, Maciah's call after a playtest past
+  // stage 30): about 3 in 10 platforms carry spikes, usually one, sometimes
+  // two. The first four stages stay clear while new players learn to move.
   function pickSpikes(){
     if(lvl<5) return 0;
-    const r=Math.random();
-    if(lvl<15) return r<.25?1:0;
-    if(lvl<30) return r<.35?(Math.random()<.25?2:1):0;
-    if(lvl<50) return r<.4?(Math.random()<.35?2:1):0;
-    return r<.45?Math.floor(Math.random()*3)+1:0;
+    return Math.random()<.3?(Math.random()<.25?2:1):0;
   }
 
   // ── Vertical budget ──
