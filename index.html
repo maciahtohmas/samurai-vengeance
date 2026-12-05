@@ -1758,6 +1758,8 @@ function _seatEnemies(){
   // Remember which ledge each enemy is standing on and where along it, so the
   // two move together instead of the enemy being left in mid-air.
   const seat=new Map();
+  // Anyone mid-jump lands first, so the reflow seats them on a real ledge.
+  enemies.forEach(e=>{if(e.hop){const h=e.hop;e.x=h.tx;e.y=h.ty;e.patMin=h.lo;e.patMax=Math.max(h.lo,h.hi);e.hop=null;e.gnd=true;}});
   enemies.forEach(e=>{
     if(e.isBoss||e.type==='tengu')return;
     const l=ledges.find(l=>!l.isGround&&Math.abs((e.y+e.h)-l.y)<5&&e.x+e.w>l.x&&e.x<l.x+l.w);
@@ -4168,6 +4170,80 @@ function patrolStep(e,lockFace){
   else if(e.x>e.patMax){ e.x=e.patMax; if(!lockFace)e.face=-1; }
 }
 
+// ── Enemies change levels ──
+// Grunts and shield bearers drop down or jump up after the player. Each one
+// waits its own reaction time once you are on another level, some never
+// bother, and only one may set off every HOP_GAP to HOP_GAP+45 frames, so climbing a level
+// never sends the whole stage leaping at once. Archers hold their perch.
+const HOP_GAP=55, HOP_UP=150, HOP_REACH=170, HOP_G=.55, HOP_FROM=3;
+let _hopNext=0;
+function _ledgeOf(x,w,feet){
+  return ledges.find(l=>Math.abs(feet-l.y)<6&&x+w>l.x&&x<l.x+l.w)||null;
+}
+function _hopSpan(l){
+  return l.isGround?[40,Math.max(80,VW-74)]:[l.x+2,l.x+l.w-34];
+}
+function _hopClear(l,tx,w){
+  return !(l.spikes>0&&spikeBoxes(l).some(sb=>tx+w>sb.x-8&&tx<sb.x+sb.w+8));
+}
+function _hopPlan(e){
+  const feet=e.y+e.h,pf=P.y+P.h;
+  const cur=_ledgeOf(e.x,e.w,feet);if(!cur)return null;
+  const ex=e.x+e.w/2,px=P.x+P.w/2;
+  let best=null,bestScore=Math.abs(feet-pf)-10;
+  for(const l of ledges){
+    if(l===cur)continue;
+    const rise=feet-l.y;                       // >0 means up
+    if(rise>HOP_UP||Math.abs(rise)<20)continue;
+    const [lo,hi]=_hopSpan(l);if(hi<lo)continue;
+    const score=Math.abs(l.y-pf);
+    if(score>=bestScore)continue;
+    // Land as close to the player as the jump allows, off the spikes.
+    const want=Math.max(lo,Math.min(hi,px-e.w/2));
+    let tx=null;
+    for(const d of [0,40,-40,80,-80,120,-120]){
+      const c=Math.max(lo,Math.min(hi,want+d));
+      if(Math.abs(c+e.w/2-ex)>HOP_REACH)continue;
+      if(_hopClear(l,c,e.w)){tx=c;break;}
+    }
+    if(tx===null)continue;
+    bestScore=score;best={l,tx,lo,hi};
+  }
+  return best;
+}
+function _hopStart(e,pl){
+  const ty=pl.l.y-e.h,dy=ty-e.y,up=dy<0;
+  const T=up?34:Math.round(22+Math.min(26,Math.abs(dy)/8));
+  e.hop={t:0,T,vx:(pl.tx-e.x)/T,vy:(dy-HOP_G*T*(T-1)/2)/T,tx:pl.tx,ty,lo:pl.lo,hi:pl.hi};
+  e.face=pl.tx>e.x?1:-1;e.gnd=false;
+  if(up)_dust(e.x+e.w/2,e.y+e.h-2,e.face);
+}
+// Returns true while the enemy is in the air (it skips its patrol then).
+function _hopTick(e){
+  if(e.hop){
+    const h=e.hop;h.t++;e.x+=h.vx;e.y+=h.vy;h.vy+=HOP_G;
+    if(h.t>=h.T){
+      e.x=h.tx;e.y=h.ty;e.patMin=h.lo;e.patMax=Math.max(h.lo,h.hi);
+      e.hop=null;e.gnd=true;e.face=P.x>e.x?1:-1;
+      _dust(e.x+e.w/2,e.y+e.h-2,1);_dust(e.x+e.w/2,e.y+e.h-2,-1);
+    }
+    return true;
+  }
+  if(lvl<HOP_FROM||(e.type!=='grunt'&&e.type!=='shield')||e.trainee)return false;
+  if(e.chaser===undefined)e.chaser=Math.random()<.65;   // some hold their ground
+  if(!e.chaser)return false;
+  if(e.hopCD>0)e.hopCD--;
+  const away=P.gnd&&Math.abs((P.y+P.h)-(e.y+e.h))>20;
+  if(!away){e.reactT=undefined;return false;}
+  if(e.reactT===undefined)e.reactT=40+Math.floor(Math.random()*140);
+  if(e.reactT>0){e.reactT--;return false;}
+  if(e.hopCD>0||gt<_hopNext)return false;
+  const pl=_hopPlan(e);
+  if(!pl){e.hopCD=60;return false;}
+  _hopStart(e,pl);_hopNext=gt+HOP_GAP+Math.floor(Math.random()*45);e.hopCD=150+Math.floor(Math.random()*120);e.reactT=undefined;
+  return true;
+}
+
 function updateEnemy(e,cfg){
   if(e.hp<=0)return; // skip dead enemies
   if(_tutCalm())return; // tutorial move/jump steps: nobody gets hit learning to walk
@@ -4186,6 +4262,7 @@ function updateEnemy(e,cfg){
       else e.turnT=0;
     }
   }
+  if(_hopTick(e))return;
   patrolStep(e,_lock);
   if(e.type==='archer'){
     e.shotCD--;
@@ -4217,10 +4294,10 @@ function updateEnemy(e,cfg){
 function _separateEnemies(){
   for(let i=0;i<enemies.length;i++){
     const a=enemies[i];
-    if(a.isBoss||a.type==='tengu')continue;
+    if(a.isBoss||a.type==='tengu'||a.hop)continue;
     for(let j=i+1;j<enemies.length;j++){
       const b=enemies[j];
-      if(b.isBoss||b.type==='tengu')continue;
+      if(b.isBoss||b.type==='tengu'||b.hop)continue;
       // Only separate things standing at the same height — an enemy on the
       // platform above is allowed to be directly overhead.
       if(Math.abs((a.y+a.h)-(b.y+b.h))>6)continue;
