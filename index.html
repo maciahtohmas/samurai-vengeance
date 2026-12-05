@@ -9956,7 +9956,11 @@ function openScroll(){
 }
 function openComics(){
   try{_count('comic',{k:'menu'});_ctFlush();}catch(e){}
-  window.open('/comics','_blank','noopener');
+  // Some browsers block new tabs: in-app browsers like Facebook's, and some
+  // home-screen apps. If no tab opened, go to the comics in this tab instead.
+  // Progress is saved, and the comics page has a Play button back.
+  let w=null;try{w=window.open('/comics','_blank');}catch(e){}
+  if(w){try{w.opener=null;}catch(e){}}else{location.href='/comics';}
 }
 function _updateMenuButtons(){
   try{const cb=document.getElementById('comicsBtn');if(cb&&typeof CRAZYGAMES_BUILD!=='undefined'&&CRAZYGAMES_BUILD)cb.style.display='none';}catch(e){}
