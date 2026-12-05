@@ -9955,7 +9955,7 @@ function storyComics(){
 function openScroll(){
   const list=document.getElementById('scrollList');
   const open=STORY.filter(_storyUnlocked).length;
-  document.getElementById('scrollSub').textContent=open+' of '+STORY.length+' unlocked. Clear stages to unlock the rest.';
+  document.getElementById('scrollSub').textContent=open>=STORY.length?'All '+STORY.length+' unlocked. The story goes on in the comics.':open+' of '+STORY.length+' unlocked. Clear stages to unlock the rest.';
   list.innerHTML=STORY.map((b,i)=>_storyUnlocked(b)
     ?'<div class="sc-row" data-i="'+i+'">'+(b.img?'<img src="'+b.img+'" alt="" loading="lazy">':'<div class="sc-lock">&#9998;</div>')+'<div><div class="sc-k">'+_esc(b.k)+'</div><div class="sc-t">'+_esc(b.lines[0])+'</div></div></div>'
     :'<div class="sc-row locked"><div class="sc-lock">&#128274;</div><div><div class="sc-k">Stage '+b.at+'</div><div class="sc-t">Clear stage '+b.at+' to unlock.</div></div></div>').join('');
