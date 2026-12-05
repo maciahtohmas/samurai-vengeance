@@ -298,10 +298,12 @@ canvas{
 .st-kick{font-family:'Cinzel',serif;font-size:clamp(8px,1.6vw,11px);letter-spacing:.42em;color:rgba(220,180,80,.75);text-transform:uppercase}
 .st-line{font-family:Georgia,'Noto Serif JP',serif;font-size:clamp(16px,3.4vw,21px);line-height:1.45;color:#f4ead8;margin:0}
 .st-line+.st-line{margin-top:-2px}
+.st-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 @media (orientation:landscape) and (max-height:560px){
   .st-card{flex-direction:row;gap:22px;justify-content:center}
   .st-card img{max-height:78vh;max-width:42vw}
   .st-txt{align-items:flex-start;text-align:left}
+  .st-btns{justify-content:flex-start}
 }
 #scrollList{display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow-y:auto;padding-right:4px}
 .sc-row{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:3px;padding:8px;cursor:pointer;text-align:left}
@@ -1281,7 +1283,10 @@ canvas{
     <div class="st-txt">
       <div class="st-kick" id="stKick">The Indigo Ronin</div>
       <div id="stLines"></div>
-      <button class="rbtn pri" onclick="storyClose()" style="width:190px">Continue</button>
+      <div class="st-btns">
+        <button class="rbtn pri" onclick="storyClose()" style="width:190px">Continue</button>
+        <button class="rbtn" id="stComics" onclick="storyComics()" style="width:190px;display:none">&#128214; Comics</button>
+      </div>
     </div>
   </div>
 </div>
@@ -9892,7 +9897,7 @@ const STORY=[
    lines:['Tetsuzan left him alive in the snow. Not worth the swing.','By morning Aizumi understood that was a mistake. Not his.']},
   {at:9, img:'comic-art/indigo-ronin-1/12.jpg',k:'The first gate',
    lines:['It took until the end of winter to find the Iron Oni\'s gate.','Tetsuzan was waiting.']},
-  {at:10,img:'comic-art/indigo-ronin-2/04.jpg',k:'The swing',
+  {at:10,img:'comic-art/indigo-ronin-2/04.jpg',k:'The swing',comic:1,
    lines:['"Who sent you up the mountain?"','The Oni told him. Then Aizumi did what Tetsuzan had not done for him, and took the swing.']},
   {at:11,img:'comic-art/indigo-ronin-2/05.jpg',k:'The road down',
    lines:['He left the club where it fell.','He kept the name.']},
@@ -9904,7 +9909,7 @@ const STORY=[
    lines:['"You will want the east gate," she said.','"It is where they leave the ones who tried."']},
   {at:19,img:'comic-art/indigo-ronin-2/12.jpg',k:'The road ahead',
    lines:['Someone was standing in the road ahead, dressed the way Aizumi had dressed for nineteen years.','He had not thought there was anyone else left to wear it.']},
-  {at:20,img:null,k:'To be continued',
+  {at:20,img:null,k:'To be continued',comic:1,
    lines:['The story goes on in the comics. Issues Three and Four, and the first Origins issue, are free on the Comics page.','Keep climbing.']},
 ];
 const BOSS_STORY={
@@ -9928,6 +9933,8 @@ function _storyFill(b){
   const im=document.getElementById('stImg');
   if(b.img){im.src=b.img;im.alt=b.lines.join(' ');im.style.display='';}else{im.removeAttribute('src');im.style.display='none';}
   document.getElementById('stKick').textContent=b.k;
+  const sc=document.getElementById('stComics');
+  if(sc)sc.style.display=(b.comic&&!(typeof CRAZYGAMES_BUILD!=='undefined'&&CRAZYGAMES_BUILD))?'':'none';
   document.getElementById('stLines').innerHTML=b.lines.map(t=>'<p class="st-line">'+_esc(t)+'</p>').join('');
 }
 function _storyMaybe(l){
@@ -9941,6 +9948,10 @@ function _storyMaybe(l){
   return true;
 }
 function storyClose(){closeP('storyP');}
+function storyComics(){
+  try{_count('story',{k:'comics'});_ctFlush();}catch(e){}
+  closeP('storyP');_goComics();
+}
 function openScroll(){
   const list=document.getElementById('scrollList');
   const open=STORY.filter(_storyUnlocked).length;
@@ -9959,6 +9970,9 @@ function openComics(){
   // Some browsers block new tabs: in-app browsers like Facebook's, and some
   // home-screen apps. If no tab opened, go to the comics in this tab instead.
   // Progress is saved, and the comics page has a Play button back.
+  _goComics();
+}
+function _goComics(){
   let w=null;try{w=window.open('/comics','_blank');}catch(e){}
   if(w){try{w.opener=null;}catch(e){}}else{location.href='/comics';}
 }
