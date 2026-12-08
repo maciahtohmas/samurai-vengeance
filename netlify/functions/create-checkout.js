@@ -10,7 +10,7 @@ const Stripe = require('stripe');
 const PRODUCTS = {
   premium: {
     name: 'Samurai Vengeance Premium',
-    description: 'Remove all ads forever · Bonus coins · Cloud save',
+    description: 'One-time purchase. No ads ever · All kimono colors · Double coin rewards · Golden blade trail · Bonus starting Ki',
     amount: 299, mode: 'payment',
   },
   season: {
@@ -20,7 +20,7 @@ const PRODUCTS = {
   },
   starter: {
     name: 'Samurai Vengeance Starter Bundle',
-    description: 'Premium + 500 Coins + Bronze skin — one-time offer',
+    description: 'One-time purchase. Premium + 500 coins + Vitality upgrade + Bronze skin',
     amount: 99, mode: 'payment',
   },
 };

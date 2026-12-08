@@ -737,7 +737,7 @@ canvas{
   </div>
 </div>
 <button id="pauseBtn" onclick="doPause()">❙❙</button>
-<button id="helpBtn" onclick="openTutorial()" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:clamp(68px,16vw,104px);pointer-events:auto;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);padding:8px 14px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:.1em;border-radius:2px;cursor:pointer;display:none;">📖 Instructions</button>
+<button id="helpBtn" onpointerdown="openTutorial()" onclick="openTutorial()" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:clamp(68px,16vw,104px);pointer-events:auto;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);padding:8px 14px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:.1em;border-radius:2px;cursor:pointer;display:none;">📖 Instructions</button>
 <div id="combo" style="opacity:0"><div class="combo-x" id="comboX">×0</div><div class="combo-label">HIT COMBO</div></div>
 <div id="notif"></div>
 
@@ -1271,6 +1271,7 @@ canvas{
       <li>Double Coin Rewards</li><li>Golden Blade Trail</li><li>Bonus Starting Ki</li>
     </ul>
     <button id="premBuyBtn" class="prem-buy" onclick="buyPrem()">Unlock Premium · $2.99</button>
+    <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.55);margin-top:6px;">One-time purchase. No subscription.</div>
     <button class="mbtn" style="width:100%;margin-top:8px;text-align:center" onclick="closeP('premP')">Not Now</button>
   </div>
 </div>
@@ -4029,7 +4030,7 @@ function update(){
   // player on Warrior did every step, move to dash, and still lost stage 1:
   // the worst possible first run. Health stops at 1 instead, with a short
   // breather and a parry tip, until the tutorial ends.
-  if(P.hp<=0&&gState==='playing'&&(_tutActive||_hintsSafe)&&lvl===1){
+  if(P.hp<=0&&gState==='playing'&&(_tutActive||_hintsSafe)&&lvl===1&&!_inDailyBossRun){
     P.hp=1;P.inv=Math.max(P.inv,90);P.vy=Math.min(P.vy,-4);
     addFloat(P.x+P.w/2,P.y-10,'SAVED','#60a5fa');
     _tutSavedT=240;_tutLastHtml='';
@@ -7558,7 +7559,7 @@ function updateHUD(){
 function continueGame(){
   if(highestLvl<=1){startGame(diff||'normal');return;}
   // Restore last session: keep diff, restore level, full HP
-  gState='playing';paused=false;maxCombo=0;
+  gState='playing';_resetRunUI();maxCombo=0;
   // coins is the saved shop balance, not a per-run count (that is lvlCoins
   // and _sessionRunCoins). Zeroing it here wiped unspent coins, including the
   // 500 from a paid Starter Bundle, every time a run started.
@@ -7601,8 +7602,18 @@ window.chooseDifficulty=chooseDifficulty;
 window.diffContinue=diffContinue;
 window.diffStartNew=diffStartNew;
 
+// Every way into a fight (Play, Continue, Daily Boss, dev jump) starts from a
+// clean slate. A player (Dec 8) came back from the menu to a stage that was
+// paused with no pause screen and a leftover x7 combo, and the keyboard did
+// nothing: the paused flag from the previous run was never cleared.
+function _resetRunUI(){
+  paused=false;try{_panelPaused.clear();}catch(e){}
+  combo=0;comboT=0;
+  const ps=document.getElementById('pauseScreen');if(ps)ps.classList.remove('active');
+  const pb=document.getElementById('pauseBtn');if(pb)pb.textContent='\u2759\u2759';
+}
 function startGame(d, fromLvl){
-  _acquireWakeLock();
+  _acquireWakeLock();_resetRunUI();
   try{document.getElementById('giftP').classList.remove('active');}catch(e){}
   diff=d;lvl=Math.max(1,Math.min(highestLvl||1, fromLvl||1));maxCombo=0;gState='playing';P.hp=0;
   saveData();
@@ -7934,6 +7945,9 @@ async function _cloudLoad(){
         // re-granted it on every single sign-in.
         if(d.starterCoins>0&&!d.starterCoinsClaimed){
           coins+=d.starterCoins;
+          // The offer card promises a free Vitality upgrade, which was never
+          // granted. It rides on the same one-shot claim as the coins.
+          if(hpLvl<5){hpLvl++;try{saveData();updateHUD();}catch(e){}}
           try{await _fb.setDoc(`players/${_user.uid}`,{starterCoinsClaimed:true},{merge:true});}catch(e){}
         }
       }
@@ -8934,7 +8948,14 @@ function checkDailyBoss(){
 
 function startDailyBoss(){
   closeP('menu');
-  gState='playing';paused=false;
+  gState='playing';_resetRunUI();
+  // The Daily Boss runs on whatever stage the player was on. For a new player
+  // that is stage 1 with the tutorial safety net still on, so health stopped
+  // at 1 and they could neither die nor get a retry screen, and a training
+  // ninja spawned into the arena so the fight never ended (Dec 8 report).
+  // The boss fight is never part of the tutorial.
+  _hintsSafe=false;_hintsOn=false;_hintCur=null;_hintTrainee=null;_hintFlashT=0;_slowT=0;
+  try{_hintHide();}catch(e){}
   document.getElementById('menu').classList.remove('active');
   document.getElementById('hud').style.display='block';
   document.getElementById('pauseBtn').style.display='block';
@@ -9409,7 +9430,7 @@ function tutSkip(){
 // straight away; a small pill appears next to the right button only at the
 // moment it is needed, and goes as soon as the player does the thing. Each
 // hint is learned once per player and never shown again after that.
-let _hintTrainee=null,_hintsOn=false,_hintsSafe=false,_slowT=0,_hintCur=null,_hintT=0,_hintFlashT=0,_hintFirstStageT=0;
+let _hintHidden=false,_hintTrainee=null,_hintsOn=false,_hintsSafe=false,_slowT=0,_hintCur=null,_hintT=0,_hintFlashT=0,_hintFirstStageT=0;
 const HINT_KEY='sv5_hints';
 function _hintsLearned(){try{return JSON.parse(localStorage.getItem(HINT_KEY)||'{}');}catch(e){return {};}}
 function _hintLearn(id){try{const h=_hintsLearned();h[id]=1;localStorage.setItem(HINT_KEY,JSON.stringify(h));}catch(e){}}
@@ -9467,7 +9488,13 @@ function _hintFlash(html,btnId,frames){_hintCur=null;_hintFlashT=frames||150;_hi
 function _hintTick(){
   if(_slowT>0)_slowT--;
   const live=gState==='playing'&&!paused&&!_tutActive;
-  if(!live){if(_hintCur||_hintFlashT){_hintHide();_hintCur=null;_hintFlashT=0;}return;}
+  // Pausing (or opening Instructions) used to drop the current hint, and the
+  // list then restarted from the top, so a player on the jump hint was sent
+  // back to parry. Keep the hint and show it again on resume.
+  if(!live){if(_hintCur||_hintFlashT){_hintHide();_hintFlashT=0;_hintHidden=!!_hintCur;}return;}
+  if(_hintHidden){_hintHidden=false;if(_hintCur)_hintShow(_hintCur.text(),_hintCur.btn);}
+  // A parry the player pulls off on their own counts, hint or no hint.
+  if(P.punishT>0&&!_hintsLearned().parry)_hintLearn('parry');
   if(_hintFlashT>0){if(--_hintFlashT===0)_hintHide();return;}
   if(!_hintsOn)return;
   _hintFirstStageT++;
@@ -10080,8 +10107,14 @@ function _updateMenuButtons(){
 // DEV / TEST MODE
 // ════════════════════════════════════════════════════
 let _devGodMode=false,_devHoldTimer=null;
+// Dev tools are for testing, not for players. They used to be reachable on
+// the live site by holding the pause title for 3 seconds, and from the
+// console as window.devAddCoins and friends. Now they only exist on a local
+// copy, or on a browser where the developer has set sv5_dev=1.
+const DEV_OK=(()=>{try{return /^(localhost|127\.0\.0\.1)$/.test(location.hostname)||localStorage.getItem('sv5_dev')==='1';}catch(e){return false;}})();
 
 function openDevMode(){
+  if(!DEV_OK)return;
   _devPsLabel();_devPrLabel();
   const btn=document.getElementById('devGodBtn');
   if(btn){btn.textContent=`🛡 God Mode ${_devGodMode?'ON ✓':'OFF'}`;btn.style.background=_devGodMode?'rgba(100,220,100,.15)':'rgba(255,255,255,.06)';}
@@ -10093,7 +10126,7 @@ function devJumpTo(){
   devJumpToLvl(Math.max(1,Math.min(1000,parseInt(input.value)||1)));
 }
 function devJumpToLvl(target){
-  closeP('devP');
+  if(!DEV_OK)return;closeP('devP');
   gState='playing';paused=false;maxCombo=0;deaths4Ad=0;
   _sessionNoHit=true;_sessionRunCoins=0;_sessionParries=0;_prevLvlCoins=0;
   document.getElementById('menu').classList.remove('active');
@@ -10106,17 +10139,17 @@ function devJumpToLvl(target){
   lvl=target;coins=9999;P.hp=0;initLevel();
   notif(`🔧 DEV: Stage ${target}`);
 }
-function devAddCoins(){coins+=9999;updateHUD();notif('🔧 +9999 coins');}
-function devMaxUpgrades(){hpLvl=dmgLvl=sprLvl=dshLvl=pryLvl=5;saveData();updateHUD();_refreshShopUI();notif('🔧 All upgrades MAX');}
-function devFillKi(){P.focus=P.maxFocus;updateHUD();notif('🔧 Ki filled');}
+function devAddCoins(){if(!DEV_OK)return;coins+=9999;updateHUD();notif('🔧 +9999 coins');}
+function devMaxUpgrades(){if(!DEV_OK)return;hpLvl=dmgLvl=sprLvl=dshLvl=pryLvl=5;saveData();updateHUD();_refreshShopUI();notif('🔧 All upgrades MAX');}
+function devFillKi(){if(!DEV_OK)return;P.focus=P.maxFocus;updateHUD();notif('🔧 Ki filled');}
 function devGodMode(){
-  _devGodMode=!_devGodMode;
+  if(!DEV_OK)return;_devGodMode=!_devGodMode;
   const btn=document.getElementById('devGodBtn');
   if(btn){btn.textContent=`🛡 God Mode ${_devGodMode?'ON ✓':'OFF'}`;btn.style.background=_devGodMode?'rgba(100,220,100,.15)':'rgba(255,255,255,.06)';}
   notif(`🔧 God Mode ${_devGodMode?'ON':'OFF'}`);
 }
-function devKillAll(){enemies.forEach(e=>{e.hp=0;dropCoins(e);});enemies=[];updateHUD();notif('🔧 All enemies killed');}
-function devNextLevel(){closeP('devP');nextLevel();notif('🔧 Skipped to next level');}
+function devKillAll(){if(!DEV_OK)return;enemies.forEach(e=>{e.hp=0;dropCoins(e);});enemies=[];updateHUD();notif('🔧 All enemies killed');}
+function devNextLevel(){if(!DEV_OK)return;closeP('devP');nextLevel();notif('🔧 Skipped to next level');}
 function _devApplyGodMode(){if(_devGodMode&&P.hp<P.maxHp){P.hp=P.maxHp;P.inv=10;}}
 
 // ── Death curve ──────────────────────────────────────────────────
@@ -10222,6 +10255,7 @@ window.devParryReach=devParryReach;
 // title is only reachable while the pause overlay is up, so it can't be
 // triggered accidentally mid-combat.
 (function(){
+  if(!DEV_OK)return;
   const title=document.querySelector('#pauseScreen .ptitle');if(!title)return;
   const arm=()=>{
     if(!paused)return;
@@ -10239,9 +10273,11 @@ window.devParryReach=devParryReach;
   title.addEventListener('mouseleave',disarm);
 })();
 
+if(DEV_OK){
 window.openDevMode=openDevMode;window.devJumpTo=devJumpTo;window.devJumpToLvl=devJumpToLvl;
 window.devAddCoins=devAddCoins;window.devMaxUpgrades=devMaxUpgrades;window.devFillKi=devFillKi;
 window.devGodMode=devGodMode;window.devKillAll=devKillAll;window.devNextLevel=devNextLevel;
+}
 
 function openFeedback(){
   const msg = document.getElementById('fbMsg');
