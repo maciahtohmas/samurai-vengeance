@@ -107,3 +107,4 @@ Hold these until after you separate in January, or until your chain of command a
 | Dec 9, 2026 | 11 | The Indie Finder, submit@theindiefinder.com | |
 | Dec 9, 2026 | 12 | 24indie, submit@24indie.com | |
 | Dec 9, 2026 | 13 | Indie Games Showcase, info@indie-games.eu | |
+| Dec 9, 2026 | 14 | Winchester Gaming and Tech, editor@winchestergamingandtech.com | |
