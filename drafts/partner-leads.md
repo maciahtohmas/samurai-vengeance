@@ -1,0 +1,103 @@
+# Samurai Vengeance partner and press leads
+
+Compiled Dec 9, 2026 from web search. Every address below was shown on the outlet's own page or a page quoting it, but some sources are old. Open the outlet's contact page and confirm the address before sending. Send 5 to 10 a day, one personal email each, never a mass BCC.
+
+Status key: Email = address found. Form = use their form or contact page. Hold = wait, see note.
+
+## 1. Veteran gaming groups (start here, best fit)
+
+| # | Who | Contact | Status | Notes |
+|---|---|---|---|---|
+| 1 | Stack Up | admin@stackup.org | Email | Veterans gaming charity. Supply Crates, The Stacks events, Discord. Source: JustGiving page. |
+| 2 | REGIMENT | admin@regiment.gg | Email | Veteran gaming community and foundation, Cincinnati. Source: VA News. |
+| 3 | REGIMENT, CEO Chris Earl | chris@regiment.gg | Email | From a 2023 American Legion newsletter, may be old. Try only if #2 doesn't reply. |
+| 4 | American Legion Gaming | americanlegion.gg contact page | Form | ALG Veterans & Video Games Foundation, CEO Jared Morgan. |
+| 5 | VFW Combat Tested Gaming | vfw.org/gaming, Discord | Form | VFW gaming league for veterans. |
+| 6 | Warrior GMR Foundation | warriorgmrfoundation.org, Discord | Form | Veteran wellness through gaming, Phoenix. |
+| 7 | AbleGamers | ablegamers.org contact page | Form | Gaming for players with disabilities, including veterans. |
+| 8 | Operation Supply Drop | official site contact page | Form | Sends games to deployed troops. |
+| 9 | Angry Vet Gaming | find contact | Form | Small veteran gaming nonprofit, Loveland, Ohio. |
+
+## 2. Indie game sites that publish submission emails
+
+| # | Who | Contact | Status | Notes |
+|---|---|---|---|---|
+| 10 | Indie Game Buzz | games@indiegamebuzz.com | Email | Subject: Game Submission: Samurai Vengeance |
+| 11 | The Indie Finder | submit@theindiefinder.com | Email | Subject: SUBMISSION - Samurai Vengeance - Billfiti Studios |
+| 12 | 24indie | submit@24indie.com | Email | Wants description, screenshots, platform, links. |
+| 13 | Indie Games Showcase | info@indie-games.eu | Email | |
+| 14 | Winchester Gaming and Tech | editor@winchestergamingandtech.com | Email | Does not take payment for reviews. |
+| 15 | Digital Underground | info@digitalunderground.net | Email | PC game reviews. |
+| 16 | IndiePump | info@indiepump.com | Email | Also has a submit dashboard. |
+| 17 | Destructoid | tips@destructoid.com | Email | Big site, long shot. |
+| 18 | GameGrin | press@gamegrin.com | Email | From an undated press list. Confirm first. |
+| 19 | Gaminerd | review request form, or newsroom@gaminerd.com | Form | Form first. |
+| 20 | Indie Innovators podcast | info@indieinnovators.com | Email | Developer interviews. Good fit for the Marine story. |
+
+## 3. Indie game sites with a form or contact page
+
+| # | Who | Contact | Status | Notes |
+|---|---|---|---|---|
+| 21 | JayIsGames | jayisgames.com game submission form | Form | Reviews casual web games. Strong fit for a browser game. |
+| 22 | Indie Game Reviewer | indiegamereviewer.com Get Reviewed form | Form | |
+| 23 | Gamezebo | gamezebo.com/contact | Form | |
+| 24 | Indie Games Plus | indiegamesplus.com/contact | Form | Treat as an email pitch. |
+| 25 | Warp Door | warpdoor.com/about | Form | Staff emails on the About page. |
+| 26 | IndieForGames | Submit Your Game page | Form | Free feature. |
+| 27 | PC Gamer Indie GIF Showcase | pcgamer.com submission post | Form | Needs a short GIF of gameplay. |
+| 28 | GameSpew | gamespew.com/contact | Form | |
+| 29 | Indie Games Developer magazine | indiegamesdeveloper.com | Form | Says coverage is free, queue may be long. Skip any paid extras. |
+| 30 | The Indie Informer | theindieinformer.com | Form | |
+| 31 | Virtual Moose | weekly indie roundup | Form | Smaller games from Steam and itch. |
+| 32 | Noisy Pixel | noisypixel.net contact | Form | |
+| 33 | Siliconera | siliconera.com about page | Form | |
+| 34 | Pocket Gamer | pocketgamer.com contact page | Form | Mobile focus. The game plays on phones. |
+| 35 | 18ws Indie Spotlight | 18ws.com | Form | |
+| 36 | Honest Indies Podcast | Substack | Form | Developer interviews. |
+| 37 | Fresh Juice indie podcast | podcast page | Form | Developer interviews. |
+| 38 | Indie-Credible Podcast | indie-credible.com | Form | Weekly news and interviews. |
+
+## 4. YouTube creators (business email is on each channel's About page)
+
+| # | Who | Notes |
+|---|---|---|
+| 39 | Nookrium | Has a Free Games playlist. |
+| 40 | Jupiter Hadley | Covers small and game jam games, many in the browser. |
+| 41 | Indie James | Longplays of lesser-known indies. |
+| 42 | Best Indie Games | Indie spotlight channel. |
+| 43 | Wanderbots | Indie coverage. |
+
+## 5. Military news (Hold)
+
+Hold these until after you separate in January, or until your chain of command approves. Marine Corps guidance routes external media engagements by service members through approval, delegated to the first general officer in the chain. Your SJA or ethics counsel can confirm what applies to a personal business.
+
+| # | Who | Contact | Status |
+|---|---|---|---|
+| 44 | Task & Purpose | tips@taskandpurpose.com | Hold |
+| 45 | Military Times and Marine Corps Times | tips@militarytimes.com | Hold |
+| 46 | Military.com, Marine Corps reporter Drew F. Lawrence | drew.lawrence@military.com | Hold |
+| 47 | Coffee or Die | coffeeordie.com How to Pitch page | Hold |
+| 48 | We Are The Mighty | find contact | Hold |
+| 49 | Stars and Stripes | stripes.com contact | Hold |
+
+## 6. San Diego local (Hold for the same reason)
+
+| # | Who | Contact | Status |
+|---|---|---|---|
+| 50 | Times of San Diego | news@timesofsandiego.com | Hold |
+| 51 | San Diego Union-Tribune | local@sduniontribune.com | Hold. From an undated list. |
+| 52 | Voice of San Diego | tip form | Hold |
+| 53 | NBC 7 San Diego | contact form, 619-231-3939 | Hold |
+| 54 | 10News KGTV | news tips page | Hold |
+| 55 | IGDA San Diego chapter | igda.org chapter contact form | Form. Not press, fine anytime. Monthly mixer last Wednesday. |
+
+## Left off on purpose
+
+- Game portals such as Poki, CrazyGames, Playgama, Kongregate and Newgrounds. On Nov 19 you decided to wait until a platform reaches out.
+- RPGamer covers RPGs only. RETRONUKE covers pixel art only.
+- Paid review or "media list" services.
+
+## Log
+
+| Date | # | Sent | Reply |
+|---|---|---|---|
