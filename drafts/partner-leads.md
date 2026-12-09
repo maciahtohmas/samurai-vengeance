@@ -105,3 +105,4 @@ Hold these until after you separate in January, or until your chain of command a
 | Dec 9, 2026 | 2 | REGIMENT, admin@regiment.gg | |
 | Dec 9, 2026 | 10 | Indie Game Buzz, games@indiegamebuzz.com | Their auto-reply failed with a server config error. Main email likely delivered. Do not resend. |
 | Dec 9, 2026 | 11 | The Indie Finder, submit@theindiefinder.com | |
+| Dec 9, 2026 | 12 | 24indie, submit@24indie.com | |
