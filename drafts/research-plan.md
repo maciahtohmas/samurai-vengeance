@@ -1,0 +1,40 @@
+# Samurai Vengeance research sessions
+
+Started Dec 9, 2026, at Maciah's request, modeled on the CivForward 30-day research plan.
+Goal: make the game better a little at a time, using real sources and the game's own numbers.
+
+## Rules for every session
+
+1. Take the next session in the table that has no row in the log.
+2. Research first. Prefer primary sources: talks and postmortems by the people who made the game, GDC Vault, platform docs (Google H5 Games Ads, Poki, CrazyGames, MDN, web.dev), Game Accessibility Guidelines, and the game's own stats page and death curve.
+3. Play the part of the game the session is about in a headless browser and note what is weak.
+4. Make one to three small, safe improvements on main. Keep the existing style of the code: comment the reason, not the change.
+5. Run the syntax check and the tests that touch that area (story, boss retry, soak, tutorial, hints, plus a new test if the change needs one). Never leave main broken.
+6. Commit and push to main. **Never push to release.** The live site changes only on a release day that Maciah approves with his current credit number.
+7. Add a row to the log and tell Maciah in a few plain lines what was found, what changed, and anything that needs his decision or his eyes in the test copy.
+8. Nothing that costs Netlify credits: no new functions, no scheduled builds, no deploy previews.
+9. Plain words, no em dashes in anything a player will read.
+
+## Sessions
+
+| # | Topic | Questions to answer |
+|---|---|---|
+| 1 | First 60 seconds | Where do new players drop off? Compare tutorial and hint stats with what top browser action games do in their first minute. |
+| 2 | Bug and exploit sweep | Play every menu path the way Adam did: Daily Boss, Premium, pause, menu, back. Look for stuck states, soft locks and free rewards. |
+| 3 | Game feel | Hitstop, screen shake, input buffering, coyote time, attack and parry timing windows. What do respected action games use? |
+| 4 | Phone controls | Button size and spacing, thumb reach, accidental taps, landscape versus portrait. |
+| 5 | Performance on low-end phones | The stage 1 and 2 hitch, image loading, frame time on a throttled CPU. |
+| 6 | Difficulty curve | Use the death curve. Which stages are walls? How do good games pace difficulty and recover after a spike? |
+| 7 | Boss fights | Telegraphs, phases, fairness, the finishing move prompt. Is each boss readable on a phone? |
+| 8 | Enemy behavior | Variety, how enemies change levels, archers and tengu. What makes a small set of enemies stay interesting? |
+| 9 | Coming back tomorrow | Daily Boss, streak gift, weekly champion. Which return reasons work in browser games without being pushy? |
+| 10 | Accessibility | Game Accessibility Guidelines basics: key remapping, colorblind safety, reduced motion, readable text, pause anywhere. |
+| 11 | Store and ads honesty | Premium and Starter wording, Stripe page, ad placement against Google H5 Games Ads policy. |
+| 12 | Leaderboard and saves | Firestore rules, what the client can write, how believable scores are checked before crowning. |
+| 13 | Sound | Hit sounds, parry feedback, music loops, volume defaults, mute memory. |
+| 14 | Wrap-up | What changed, what moved in the numbers, and the next 14 topics. |
+
+## Log
+
+| # | Date | What was found | What changed | Commit |
+|---|---|---|---|---|
