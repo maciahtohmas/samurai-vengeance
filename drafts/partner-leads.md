@@ -67,28 +67,28 @@ Status key: Email = address found. Form = use their form or contact page. Hold =
 | 42 | Best Indie Games | Indie spotlight channel. |
 | 43 | Wanderbots | Indie coverage. |
 
-## 5. Military news (Hold)
+## 5. Military news
 
-Hold these until after you separate in January, or until your chain of command approves. Marine Corps guidance routes external media engagements by service members through approval, delegated to the first general officer in the chain. Your SJA or ethics counsel can confirm what applies to a personal business.
-
-| # | Who | Contact | Status |
-|---|---|---|---|
-| 44 | Task & Purpose | tips@taskandpurpose.com | Hold |
-| 45 | Military Times and Marine Corps Times | tips@militarytimes.com | Hold |
-| 46 | Military.com, Marine Corps reporter Drew F. Lawrence | drew.lawrence@military.com | Hold |
-| 47 | Coffee or Die | coffeeordie.com How to Pitch page | Hold |
-| 48 | We Are The Mighty | find contact | Hold |
-| 49 | Stars and Stripes | stripes.com contact | Hold |
-
-## 6. San Diego local (Hold for the same reason)
+Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project: no uniform photos, no unit, no official-sounding claims. Marine Corps guidance routes external media engagements by service members through approval, delegated to the first general officer in the chain. Your SJA or ethics counsel can confirm what applies to a personal business.
 
 | # | Who | Contact | Status |
 |---|---|---|---|
-| 50 | Times of San Diego | news@timesofsandiego.com | Hold |
-| 51 | San Diego Union-Tribune | local@sduniontribune.com | Hold. From an undated list. |
-| 52 | Voice of San Diego | tip form | Hold |
-| 53 | NBC 7 San Diego | contact form, 619-231-3939 | Hold |
-| 54 | 10News KGTV | news tips page | Hold |
+| 44 | Task & Purpose | tips@taskandpurpose.com | Email |
+| 45 | Military Times and Marine Corps Times | tips@militarytimes.com | Email |
+| 46 | Military.com, Marine Corps reporter Drew F. Lawrence | drew.lawrence@military.com | Email |
+| 47 | Coffee or Die | coffeeordie.com How to Pitch page | Form |
+| 48 | We Are The Mighty | find contact | Form |
+| 49 | Stars and Stripes | stripes.com contact | Form |
+
+## 6. San Diego local
+
+| # | Who | Contact | Status |
+|---|---|---|---|
+| 50 | Times of San Diego | news@timesofsandiego.com | Email |
+| 51 | San Diego Union-Tribune | local@sduniontribune.com | Email | From an undated list. Confirm first. |
+| 52 | Voice of San Diego | tip form | Form |
+| 53 | NBC 7 San Diego | contact form, 619-231-3939 | Form |
+| 54 | 10News KGTV | news tips page | Form |
 | 55 | IGDA San Diego chapter | igda.org chapter contact form | Form. Not press, fine anytime. Monthly mixer last Wednesday. |
 
 ## Left off on purpose
