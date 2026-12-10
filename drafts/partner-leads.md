@@ -30,7 +30,7 @@ Status key: Email = address found. Form = use their form or contact page. Hold =
 | 15 | Digital Underground | info@digitalunderground.net | Email | PC game reviews. |
 | 16 | IndiePump | info@indiepump.com | Email | Also has a submit dashboard. |
 | 17 | Destructoid | tips@destructoid.com | Email | Big site, long shot. |
-| 18 | GameGrin | press@gamegrin.com | Email | From an undated press list. Confirm first. |
+| 18 | GameGrin | gamegrin.com/about-us/contact-us | Form | Dec 10: press@ address could not be confirmed. Use their contact form. |
 | 19 | Gaminerd | review request form, or newsroom@gaminerd.com | Form | Form first. |
 | 20 | Indie Innovators podcast | info@indieinnovators.com | Email | Developer interviews. Good fit for the Marine story. |
 
