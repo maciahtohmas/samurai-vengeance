@@ -7778,6 +7778,7 @@ function nextLevel(){
   _checkTutorialPrompt();
   _logEvent('level_complete',{stage:lvl,difficulty:(diff||'normal')});
   _count('s_clear',{v:lvl});
+  if(lvl===1)_refCredit();
   document.getElementById('lcScreen').classList.remove('active');
   lvl++;highestLvl=Math.max(lvl,highestLvl);
   _count('s_start',{v:lvl});
@@ -9233,9 +9234,14 @@ function _checkReferral(){
   if(!ref)return;
   const alreadyUsed=localStorage.getItem('sv5_ref_used');
   if(alreadyUsed)return;
+  // Your own link does nothing.
+  let mine='';try{mine=localStorage.getItem('sv5_guest_id')||'';}catch(e){}
+  if(ref===mine||(_user&&ref===_user.uid)){history.replaceState({},'',location.pathname);return;}
   // Give reward on first load with ref param
   coins+=200;saveData();updateHUD();
   localStorage.setItem('sv5_ref_used','1');
+  // The sharer is paid once this player clears stage 1 (see _refCredit).
+  try{if(/^[A-Za-z0-9]{6,40}$/.test(ref))localStorage.setItem('sv5_ref_from',ref);}catch(e){}
   notif('🎁 Referral bonus! +200 coins');
   history.replaceState({},'',location.pathname);
   // Tell the referrer they succeeded (via Firestore)
@@ -9255,10 +9261,41 @@ function getMyReferralLink(){
 
 async function copyReferralLink(){
   const link=getMyReferralLink();
+  try{localStorage.setItem('sv5_ref_shared','1');}catch(e){}
   try{
     await navigator.clipboard.writeText(link);
-    notif('🔗 Referral link copied! Share it for +200 coins each');
+    notif('🔗 Link copied! You get 200 coins for each friend who clears stage 1, and they get 200 too');
   }catch(e){notif('Link: '+link);}
+}
+// A referred player who clears stage 1 earns their sharer a credit, once.
+function _refCredit(){
+  try{
+    const from=localStorage.getItem('sv5_ref_from');
+    if(!from||localStorage.getItem('sv5_ref_sent'))return;
+    localStorage.setItem('sv5_ref_sent','1');
+    fetch('/api/count',{method:'POST',body:JSON.stringify({e:'ref_ok',r:from}),keepalive:true,
+      headers:{'Content-Type':'text/plain'}}).catch(()=>{});
+  }catch(e){}
+}
+// Sharers collect their coins on their next visit. Only players who have
+// copied their link ever ask, so everyone else costs nothing.
+let _refClaimed=false;
+function _refClaim(){
+  if(_refClaimed)return;_refClaimed=true;
+  let ids=[];
+  try{
+    if(!localStorage.getItem('sv5_ref_shared'))return;
+    const g=localStorage.getItem('sv5_guest_id');if(g)ids.push(g);
+  }catch(e){return;}
+  if(_user&&_user.uid&&ids.indexOf(_user.uid)<0)ids.push(_user.uid);
+  ids.forEach(id=>{
+    fetch('/api/count?refclaim='+encodeURIComponent(id),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+      const n=d&&Math.max(0,Math.min(50,d.n|0));
+      if(!n)return;
+      coins+=200*n;saveData();updateHUD();
+      notif(`🔗 ${n} friend${n>1?'s':''} played from your link! +${200*n} coins`);
+    }).catch(()=>{});
+  });
 }
 window.copyReferralLink=copyReferralLink;
 
@@ -10779,6 +10816,7 @@ function enterGame(how){
   if(gState==='menu')document.getElementById('menu').classList.add('active');
   _countOnce('menu','menu');
   if(fromSplash)_countOnce('enter','enter',{k:how});
+  setTimeout(()=>{try{_refClaim();}catch(e){}},2500);
   try{_refreshStarterBtn()}catch(e){}
   try{_updateMenuButtons()}catch(e){}
   try{layoutTouchControls()}catch(e){}

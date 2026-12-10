@@ -561,6 +561,52 @@ async function topForWeek(db, wk) {
     });
   } catch (e) { return []; }
 }
+// ── Referrals ────────────────────────────────────────────────────
+// A sharer earns coins only when a friend they brought clears stage 1, so
+// opening your own link does nothing useful. Credits are capped per sharer
+// per week because the endpoint is public. refcredit/{id} holds: pending
+// (coins not yet paid out, in friends), total, one field per week and one
+// per month (for picking giveaway winners on the stats page).
+const REF_ID = /^[A-Za-z0-9]{6,40}$/;
+const REF_WEEK_CAP = 5;
+function monKey(d) {
+  const s = (d || new Date()).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+  return 'm' + s.slice(0, 4) + s.slice(5, 7);
+}
+async function recordReferral(db, id) {
+  if (!REF_ID.test(id || '')) return;
+  const ref = db.collection('refcredit').doc(id), wk = wkKey(), mon = monKey();
+  await db.runTransaction(async tx => {
+    const cur = await tx.get(ref);
+    const v = cur.exists ? cur.data() : {};
+    if ((v[wk] || 0) >= REF_WEEK_CAP) return;
+    tx.set(ref, { pending: (v.pending || 0) + 1, total: (v.total || 0) + 1,
+      [wk]: (v[wk] || 0) + 1, [mon]: (v[mon] || 0) + 1 }, { merge: true });
+  });
+}
+async function claimReferral(db, id) {
+  if (!REF_ID.test(id || '')) return 0;
+  const ref = db.collection('refcredit').doc(id);
+  return db.runTransaction(async tx => {
+    const cur = await tx.get(ref);
+    const n = cur.exists ? Math.min(50, cur.data().pending || 0) : 0;
+    if (n) tx.set(ref, { pending: 0 }, { merge: true });
+    return n;
+  });
+}
+async function topSharers(db) {
+  try {
+    const mon = monKey();
+    const q = await db.collection('refcredit').orderBy(mon, 'desc').limit(5).get();
+    const rows = q.docs.map(x => ({ id: x.id, n: x.data()[mon] || 0, total: x.data().total || 0 }));
+    if (!rows.length) return rows;
+    const lbs = await db.getAll(...rows.map(r => db.collection('leaderboard').doc(r.id)));
+    lbs.forEach((d, i) => { rows[i].name = d.exists ? String(d.data().name || '').slice(0, 40) : ''; });
+    await attachEmails(rows.map(r => Object.assign(r, { uid: r.id })));
+    return rows;
+  } catch (e) { return []; }
+}
+
 // The contest rules promise to email the winner at their account address.
 // Only the owner sees this page (it needs COUNTER_KEY), so the address is
 // shown here and nowhere else. A failed lookup just leaves it blank.
@@ -574,7 +620,7 @@ async function attachEmails(list) {
   } catch (e) {}
   return list;
 }
-function renderChampionAdmin(key, lastWk, thisWk, lastTop, thisTop, champs) {
+function renderChampionAdmin(key, lastWk, thisWk, lastTop, thisTop, champs, sharers) {
   const crowned = new Set(champs.history.map(h => h.week));
   const rows = (list, wk, canCrown) => list.length ? list.map((r, i) => `<tr><th>${i + 1}. ${esc(r.name)}${r.email ? `<br><a href="mailto:${esc(r.email)}" style="font-size:12px;color:var(--gold);word-break:break-all">${esc(r.email)}</a>` : (canCrown ? '<br><span style="font-size:12px;opacity:.6">no email on account</span>' : '')}</th>
       <td class="n">${r.stage}</td><td class="n">&times;${r.combo}</td><td class="n">${r.allTime}</td>
@@ -594,6 +640,9 @@ function renderChampionAdmin(key, lastWk, thisWk, lastTop, thisTop, champs) {
   <h3>This week so far (${thisWk})</h3>
   <table class="walls">${head}<tbody>${rows(thisTop, thisWk, false)}</tbody></table>
   ${hist ? `<h3>Past champions</h3><table class="walls"><tbody>${hist}</tbody></table>` : ''}
+  <h3>Top sharers this month</h3>
+  ${(sharers || []).length ? `<table class="walls"><thead><tr><th></th><th>friends</th><th>all-time</th></tr></thead><tbody>${sharers.map((r, i) => `<tr><th>${i + 1}. ${esc(r.name || 'Guest player')}${r.email ? `<br><a href="mailto:${esc(r.email)}" style="font-size:12px;color:var(--gold);word-break:break-all">${esc(r.email)}</a>` : ''}</th><td class="n">${r.n}</td><td class="n">${r.total}</td></tr>`).join('')}</tbody></table>
+  <p class="note">A friend counts when they clear stage 1 from the sharer's link, at most ${REF_WEEK_CAP} a week per sharer. Guests have no email; only signed-in players can be contacted.</p>` : '<p class="empty">Nobody has brought a friend yet this month.</p>'}
   <h3>Name a stage (monthly prize)</h3>
   <form method="post" action="?key=${encodeURIComponent(key)}&action=stage" style="display:flex;gap:6px;flex-wrap:wrap">
     <input name="stage" inputmode="numeric" placeholder="Stage" style="width:70px">
@@ -668,6 +717,12 @@ function renderErrors(errDays) {
 
 exports.handler = async (event) => {
   // ---- READ ----
+  if (event.httpMethod === 'GET' && (event.queryStringParameters || {}).refclaim) {
+    const db = getDb();
+    let n = 0;
+    if (db) { try { n = await claimReferral(db, event.queryStringParameters.refclaim); } catch (e) {} }
+    return { statusCode: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify({ n }) };
+  }
   if (event.httpMethod === 'GET' && (event.queryStringParameters || {}).champions) {
     const db = getDb();
     if (!db) return { statusCode: 503, body: '{}' };
@@ -700,8 +755,8 @@ exports.handler = async (event) => {
       errHtml = renderErrors(es.map(x => ({ data: x.exists ? x.data() : {} })));
     } catch (e) { errHtml = ''; }
     const thisWk = wkKey(), lastWk = wkKey(new Date(Date.now() - 7 * 864e5));
-    const [champs, lastTop, thisTop] = await Promise.all([readChampions(db), topForWeek(db, lastWk).then(attachEmails), topForWeek(db, thisWk).then(attachEmails)]);
-    const admin = renderChampionAdmin(key, lastWk, thisWk, lastTop, thisTop, champs);
+    const [champs, lastTop, thisTop, sharers] = await Promise.all([readChampions(db), topForWeek(db, lastWk).then(attachEmails), topForWeek(db, thisWk).then(attachEmails), topSharers(db)]);
+    const admin = renderChampionAdmin(key, lastWk, thisWk, lastTop, thisTop, champs, sharers);
     return {
       statusCode: 200,
       headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
@@ -779,6 +834,14 @@ exports.handler = async (event) => {
     if (db0) {
       try { await recordErrors(db0, errs, (event.headers || {})['user-agent']); }
       catch (err) { console.error('Error report write failed:', err.message); }
+    }
+  }
+  const refs = items.filter(it => it && it.e === 'ref_ok' && typeof it.r === 'string').slice(0, 1);
+  if (refs.length) {
+    const dbr = getDb();
+    if (dbr) {
+      try { await recordReferral(dbr, refs[0].r); }
+      catch (err) { console.error('Referral write failed:', err.message); }
     }
   }
   if (!Object.keys(inc).length) {
