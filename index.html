@@ -210,6 +210,10 @@ canvas{
 
 /* ── MENU ── */
 #menu .ov-bg{background:radial-gradient(ellipse at 50% 35%,rgba(120,10,30,.7),rgba(0,0,10,.97));}
+/* Attract loop: a real boss fight plays faintly behind the menu. */
+#menuVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;pointer-events:none;filter:saturate(.85) blur(.6px);}
+#menuVid.on{opacity:1;}
+#menu.vid .ov-bg{background:radial-gradient(ellipse at 50% 42%,rgba(20,2,8,.42),rgba(0,0,10,.85) 85%);}
 #menu{overflow-y:auto;}@keyframes rotateSlow{to{transform:translate(-50%,-50%) rotate(360deg);}}
 .title-jp{font-family:'Noto Serif JP',serif;font-weight:300;font-size:clamp(9px,1.8vw,12px);letter-spacing:.8em;color:rgba(220,180,80,.5);margin-bottom:10px;}
 .title-en{font-family:'Cinzel Decorative',serif;font-size:clamp(24px,7vw,62px);line-height:.88;text-align:center;background:linear-gradient(180deg,#fff5cc 0%,#e8c840 30%,#c9952a 65%,#6b4a0a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(220,150,40,.4));}
@@ -743,6 +747,7 @@ canvas{
 
 <!-- MENU -->
 <div class="ov" id="menu">
+  <video id="menuVid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="ov-bg"></div>
   <svg class="menu-mandala" viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="white" stroke-width="1.5"/><circle cx="100" cy="100" r="68" fill="none" stroke="white" stroke-width=".8"/><circle cx="100" cy="100" r="28" fill="none" stroke="white" stroke-width="1.5"/><line x1="12" y1="100" x2="188" y2="100" stroke="white" stroke-width=".8"/><line x1="100" y1="12" x2="100" y2="188" stroke="white" stroke-width=".8"/><polygon points="100,18 112,52 148,52 120,73 131,107 100,86 69,107 80,73 52,52 88,52" fill="none" stroke="white" stroke-width="1.2"/></svg>
   <div class="ov-content">
@@ -11027,6 +11032,30 @@ requestAnimationFrame(()=>{
 });
 
 
+
+// Attract loop behind the main menu. Loads only once the menu is on screen,
+// plays only while it is, and stays off for reduced motion or data saver.
+(function(){
+  const v=document.getElementById('menuVid'),m=document.getElementById('menu');if(!v||!m)return;
+  let ok=true;
+  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok=false;}catch(e){}
+  try{if(navigator.connection&&navigator.connection.saveData)ok=false;}catch(e){}
+  if(!ok){v.remove();return;}
+  let loaded=false;
+  function sync(){
+    const show=m.classList.contains('active')&&!document.hidden;
+    if(show){
+      if(!loaded){loaded=true;
+        v.innerHTML='<source src="/bg/attract.webm" type="video/webm"><source src="/bg/attract.mp4" type="video/mp4">';
+        v.addEventListener('playing',()=>{v.classList.add('on');m.classList.add('vid');},{once:true});
+        v.load();}
+      const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});
+    }else if(!v.paused)v.pause();
+  }
+  new MutationObserver(sync).observe(m,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',sync);
+  sync();
+})();
 </script>
 </body>
 </html>
