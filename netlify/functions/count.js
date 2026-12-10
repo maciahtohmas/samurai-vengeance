@@ -561,9 +561,22 @@ async function topForWeek(db, wk) {
     });
   } catch (e) { return []; }
 }
+// The contest rules promise to email the winner at their account address.
+// Only the owner sees this page (it needs COUNTER_KEY), so the address is
+// shown here and nowhere else. A failed lookup just leaves it blank.
+async function attachEmails(list) {
+  try {
+    if (!list.length) return list;
+    const r = await admin.auth().getUsers(list.map(x => ({ uid: x.uid })));
+    const m = {};
+    r.users.forEach(u => { m[u.uid] = u.email || ''; });
+    list.forEach(x => { x.email = m[x.uid] || ''; });
+  } catch (e) {}
+  return list;
+}
 function renderChampionAdmin(key, lastWk, thisWk, lastTop, thisTop, champs) {
   const crowned = new Set(champs.history.map(h => h.week));
-  const rows = (list, wk, canCrown) => list.length ? list.map((r, i) => `<tr><th>${i + 1}. ${esc(r.name)}</th>
+  const rows = (list, wk, canCrown) => list.length ? list.map((r, i) => `<tr><th>${i + 1}. ${esc(r.name)}${r.email ? `<br><a href="mailto:${esc(r.email)}" style="font-size:12px;color:var(--gold);word-break:break-all">${esc(r.email)}</a>` : (canCrown ? '<br><span style="font-size:12px;opacity:.6">no email on account</span>' : '')}</th>
       <td class="n">${r.stage}</td><td class="n">&times;${r.combo}</td><td class="n">${r.allTime}</td>
       <td>${canCrown && !crowned.has(wk) ? `<form method="post" action="?key=${encodeURIComponent(key)}&action=crown" style="margin:0">
         <input type="hidden" name="uid" value="${esc(r.uid)}"><input type="hidden" name="week" value="${wk}">
@@ -687,7 +700,7 @@ exports.handler = async (event) => {
       errHtml = renderErrors(es.map(x => ({ data: x.exists ? x.data() : {} })));
     } catch (e) { errHtml = ''; }
     const thisWk = wkKey(), lastWk = wkKey(new Date(Date.now() - 7 * 864e5));
-    const [champs, lastTop, thisTop] = await Promise.all([readChampions(db), topForWeek(db, lastWk), topForWeek(db, thisWk)]);
+    const [champs, lastTop, thisTop] = await Promise.all([readChampions(db), topForWeek(db, lastWk).then(attachEmails), topForWeek(db, thisWk).then(attachEmails)]);
     const admin = renderChampionAdmin(key, lastWk, thisWk, lastTop, thisTop, champs);
     return {
       statusCode: 200,
