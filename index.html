@@ -4047,6 +4047,10 @@ function update(){
       return;
     }
     gState='lvlcmp';
+    // Count the win here, at the real clear. s_clear only fires when the
+    // player presses Continue, so people who won and then left were missed.
+    _count('s_won',{v:lvl});
+    if(lvl===1){try{_refCredit();}catch(e){}}
     try{_assistCleared();}catch(e){}
     if(lvl===1&&_hintsSafe){_tutMarkDone();_hintsSafe=false;}
     try{_returnLine();_a2hsMaybe();}catch(e){}
@@ -7778,7 +7782,6 @@ function nextLevel(){
   _checkTutorialPrompt();
   _logEvent('level_complete',{stage:lvl,difficulty:(diff||'normal')});
   _count('s_clear',{v:lvl});
-  if(lvl===1)_refCredit();
   document.getElementById('lcScreen').classList.remove('active');
   lvl++;highestLvl=Math.max(lvl,highestLvl);
   _count('s_start',{v:lvl});

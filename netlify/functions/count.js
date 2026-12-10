@@ -76,7 +76,7 @@ function getDb() {
 // An allowlist, not a filter. The endpoint is public, so without this anyone
 // could invent field names and grow the document without limit.
 const SIMPLE = new Set(['arrived', 'menu', 'pad']);
-const STAGED = new Set(['s_start', 's_clear', 'death', 'quit']);
+const STAGED = new Set(['s_start', 's_won', 's_clear', 'death', 'quit']);
 const DIFFS  = new Set(['easy', 'normal', 'hard']);
 // Which bucket a visitor fell into, derived on the client from storage the
 // game already keeps for the streak feature. 'same' = a second session today.
@@ -287,7 +287,8 @@ function renderReport(days, trendDays, extraTop) {
       row('Got past the splash', g('menu'), arrived),
       row('Started a run', started, arrived),
       row('Began stage 1', g('s_start_1'), arrived),
-      row('Cleared stage 1', g('s_clear_1'), arrived),
+      row('Won stage 1', g('s_won_1'), arrived),
+      row('Went on to stage 2', g('s_clear_1'), arrived),
     ].join('');
 
     const diffs = DIFFS_ORDER.map(k => {
@@ -301,7 +302,7 @@ function renderReport(days, trendDays, extraTop) {
     for (let i = 1; i <= 100; i++) {
       const s = g('s_start_' + i);
       if (!s) continue;
-      const c = g('s_clear_' + i);
+      const c = Math.max(g('s_won_' + i), g('s_clear_' + i));
       const lost = g('death_' + i) + g('quit_' + i);
       walls.push({ i, s, c, lost, rate: s ? lost / s : 0 });
     }

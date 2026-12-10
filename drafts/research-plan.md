@@ -38,3 +38,4 @@ Goal: make the game better a little at a time, using real sources and the game's
 
 | # | Date | What was found | What changed | Commit |
 |---|---|---|---|---|
+| 1 | Dec 10, 2026 | First 60 seconds. A good player clears stage 1 in about 3 s, the tutorial in about 10 s, first kill at 4.2 s. Live stats (Dec 7 to 9): 10 began stage 1, 2 counted as cleared. The "cleared" count only fired when the player pressed Continue, so anyone who won and then left on the complete or story screen was never counted. The referral credit had the same gap. | New s_won event fires at the real clear; stats page shows "Won stage 1" and "Went on to stage 2"; stage table uses the higher of the two. Referral credit now fires at the real stage 1 win. | see git log |
