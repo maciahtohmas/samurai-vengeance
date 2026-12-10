@@ -112,3 +112,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 10, 2026 | 16 | IndiePump, info@indiepump.com | |
 | Dec 10, 2026 | 17 | Destructoid, tips@destructoid.com | |
 | Dec 10, 2026 | 20 | Indie Innovators podcast, info@indieinnovators.com | |
+| Dec 10, 2026 | 44 | Task & Purpose, tips@taskandpurpose.com | |
