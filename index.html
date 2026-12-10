@@ -213,7 +213,9 @@ canvas{
 /* Splash gameplay clip: phones held upright only. */
 #splashVid,#splashCap{display:none;}
 @media (orientation:portrait){
-  #splashVid{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-top:14px;background:#0a0306;opacity:0;transition:opacity .8s ease;border-top:1px solid rgba(220,180,80,.25);border-bottom:1px solid rgba(220,180,80,.25);}
+  #splashScreen{padding-bottom:96px;box-sizing:border-box;}
+  #splashPlay{position:static !important;margin-top:16px;}
+  #splashVid{display:block;width:100%;height:clamp(120px,calc(100dvh - 56.25vw - 260px),56.25vw);object-fit:cover;margin-top:12px;background:#0a0306;opacity:0;transition:opacity .8s ease;border-top:1px solid rgba(220,180,80,.25);border-bottom:1px solid rgba(220,180,80,.25);}
   #splashVid.on{opacity:1;}
   #splashCap{display:block;margin-top:10px;font-family:Georgia,serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(240,200,110,.75);text-align:center;}
 }
