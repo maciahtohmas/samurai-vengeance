@@ -116,3 +116,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 10, 2026 | 45 | Military Times and Marine Corps Times, tips@militarytimes.com | |
 | Dec 11, 2026 | 46 | Military.com, drew.lawrence@military.com | BOUNCED: account inactive. Use the current Marine Corps reporter on 365.military.com/about-us/tips. |
 | Dec 11, 2026 | 50 | Times of San Diego, news@timesofsandiego.com | |
+| Dec 11, 2026 | 4 | American Legion Gaming, hq@americanlegion.gg (site now algvets.org, no form) | |
