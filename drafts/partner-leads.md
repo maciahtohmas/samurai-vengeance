@@ -117,3 +117,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 11, 2026 | 46 | Military.com, drew.lawrence@military.com | BOUNCED: account inactive. Use the current Marine Corps reporter on 365.military.com/about-us/tips. |
 | Dec 11, 2026 | 50 | Times of San Diego, news@timesofsandiego.com | |
 | Dec 11, 2026 | 4 | American Legion Gaming, hq@americanlegion.gg (site now algvets.org, no form) | |
+| Dec 11, 2026 | 5 | VFW Combat Tested Gaming, vfw.org contact form (Programs > Other, asked to pass to CTG). Discord post still optional. | |
