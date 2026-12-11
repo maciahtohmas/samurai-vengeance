@@ -75,7 +75,7 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 |---|---|---|---|
 | 44 | Task & Purpose | tips@taskandpurpose.com | Email |
 | 45 | Military Times and Marine Corps Times | tips@militarytimes.com | Email |
-| 46 | Military.com, Marine Corps reporter Drew F. Lawrence | drew.lawrence@military.com | Email |
+| 46 | Military.com, current Marine Corps reporter | 365.military.com/about-us/tips | Form | drew.lawrence@military.com bounced Dec 11 (inactive). |
 | 47 | Coffee or Die | coffeeordie.com How to Pitch page | Form |
 | 48 | We Are The Mighty | find contact | Form |
 | 49 | Stars and Stripes | stripes.com contact | Form |
@@ -114,5 +114,5 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 10, 2026 | 20 | Indie Innovators podcast, info@indieinnovators.com | |
 | Dec 10, 2026 | 44 | Task & Purpose, tips@taskandpurpose.com | Auto-reply: tips now go through taskandpurpose.com/got-a-tip/ form. Resubmitted there. |
 | Dec 10, 2026 | 45 | Military Times and Marine Corps Times, tips@militarytimes.com | |
-| Dec 11, 2026 | 46 | Military.com, drew.lawrence@military.com | |
+| Dec 11, 2026 | 46 | Military.com, drew.lawrence@military.com | BOUNCED: account inactive. Use the current Marine Corps reporter on 365.military.com/about-us/tips. |
 | Dec 11, 2026 | 50 | Times of San Diego, news@timesofsandiego.com | |
