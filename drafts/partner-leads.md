@@ -13,7 +13,7 @@ Status key: Email = address found. Form = use their form or contact page. Hold =
 | 3 | REGIMENT, CEO Chris Earl | chris@regiment.gg | Email | From a 2023 American Legion newsletter, may be old. Try only if #2 doesn't reply. |
 | 4 | American Legion Gaming | americanlegion.gg contact page | Form | ALG Veterans & Video Games Foundation, CEO Jared Morgan. |
 | 5 | VFW Combat Tested Gaming | vfw.org/gaming, Discord | Form | VFW gaming league for veterans. |
-| 6 | Warrior GMR Foundation | warriorgmrfoundation.org, Discord | Form | Veteran wellness through gaming, Phoenix. |
+| 6 | Warrior GMR Foundation | info@warriorgmrfoundation.org | Email | Veteran wellness through gaming, Phoenix. |
 | 7 | AbleGamers | ablegamers.org contact page | Form | Gaming for players with disabilities, including veterans. |
 | 8 | Operation Supply Drop | official site contact page | Form | Sends games to deployed troops. |
 | 9 | Angry Vet Gaming | find contact | Form | Small veteran gaming nonprofit, Loveland, Ohio. |
@@ -118,3 +118,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 11, 2026 | 50 | Times of San Diego, news@timesofsandiego.com | |
 | Dec 11, 2026 | 4 | American Legion Gaming, hq@americanlegion.gg (site now algvets.org, no form) | |
 | Dec 11, 2026 | 5 | VFW Combat Tested Gaming, vfw.org contact form (Programs > Other, asked to pass to CTG). Discord post still optional. | |
+| Dec 11, 2026 | 6 | Warrior GMR Foundation, info@warriorgmrfoundation.org | |
