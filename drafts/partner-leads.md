@@ -85,7 +85,7 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | # | Who | Contact | Status |
 |---|---|---|---|
 | 50 | Times of San Diego | news@timesofsandiego.com | Email |
-| 51 | San Diego Union-Tribune | local@sduniontribune.com | Email | From an undated list. Confirm first. |
+| 51 | San Diego Union-Tribune | sandiegouniontribune.com contact or tips page | Form | Email local@sduniontribune.com could not be confirmed (Dec 11). Use their site. |
 | 52 | Voice of San Diego | tip form | Form |
 | 53 | NBC 7 San Diego | contact form, 619-231-3939 | Form |
 | 54 | 10News KGTV | news tips page | Form |
