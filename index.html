@@ -3136,8 +3136,9 @@ function checkHit(move){
     gx.fillRect(0,0,VW,VH);gx.restore();
   }
 
-  // Stats
-  if(typeof onKill==='function'&&hit) onKill(false);
+  // No kill stat here. This ran on every swing that landed, so each hit
+  // counted as a kill and the kill achievements, daily challenges and the
+  // Total Kills board ran far ahead of real kills. dropCoins() counts kills.
 }
 function doJump(){if(_fin)return;if(_todome){_todomeInput('jump');return;}if(gState==='playing'&&P.jumps>0&&tStop<=0&&!paused){P.vy=P.jp;P.gnd=false;P.jumps--;sfx.jump();spawnP(P.x+P.w/2,P.y+P.h,P.jumps===1?'#4a5568':'#e2e8f0',5);}}
 function doDash(){if(_todome||_fin)return;if(gState==='playing'&&P.dashCD<=0&&tStop<=0&&!paused){P.dash=true;P.dashT=8+dshLvl*2;P.dashCD=42;P.inv=P.dashT+6;sfx.dash();shake(4);spawnP(P.x+P.w/2,P.y+P.h/2,'rgba(255,255,255,.6)',7);}}
@@ -8385,9 +8386,9 @@ function saveST(){
   ST.playtimeMin+=mins;_sessionStart=Date.now();
   try{localStorage.setItem('sv5_stats',JSON.stringify(ST));}catch(e){}
 }
+// dropCoins() already counts the kill and the boss, so counting again here
+// doubled both (a boss won counted twice, a daily boss three times).
 function onKill(isBoss){
-  ST.kills++;
-  if(isBoss)ST.bossesSlain++;
   dailyCheck();
 }
 function onParry(){
@@ -9028,9 +9029,10 @@ function startDailyBoss(){
 window.startDailyBoss=startDailyBoss;
 
 function _completeDailyBoss(){
+  // Once a day. The kill itself is already counted in dropCoins().
+  if(_dailyBossDefeated&&_dailyBossKey===_getDailyBossKey())return;
   const reward=500+Math.floor(highestLvl/10)*50;
   coins+=reward;
-  ST.bossesSlain++;
   saveData();_cloudSave();
   const saved={key:_getDailyBossKey(),defeated:true};
   localStorage.setItem('sv5_daily_boss',JSON.stringify(saved));

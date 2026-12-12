@@ -1,0 +1,12 @@
+# Headless test scripts
+
+Run from anywhere with Playwright on the path, passing the repo folder:
+
+    NODE_PATH=$(npm root -g) node drafts/tests/sweep.js .
+
+- sweep.js: Daily Boss retry, pause > menu > Premium > Continue, gift claimed twice.
+- s1.js: a bot beats the Daily Boss; checks the reward and boss count happen once.
+- kills.js: a bot clears stage 3 and stage 10; kill and boss counts must match.
+- record-clip.js: records a tall gameplay clip (repo, outdir, stage, frames), used for TikTok.
+
+Kept here because the cloud machine resets and scratch files are lost.
