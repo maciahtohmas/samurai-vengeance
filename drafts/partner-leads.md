@@ -121,3 +121,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 11, 2026 | 6 | Warrior GMR Foundation, info@warriorgmrfoundation.org | BOUNCED: no such user, even though their site lists it. Try the chat bubble or Get Involved form on their site, or Discord. |
 | Dec 13, 2026 | 7 | AbleGamers, contactus@ablegamers.org (asked for accessibility feedback) | |
 | Dec 13, 2026 | 18 | GameGrin, contact form | |
+| Dec 13, 2026 | 19 | Gaminerd, review request form | |
