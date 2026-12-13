@@ -15,7 +15,7 @@ Status key: Email = address found. Form = use their form or contact page. Hold =
 | 5 | VFW Combat Tested Gaming | vfw.org/gaming, Discord | Form | VFW gaming league for veterans. |
 | 6 | Warrior GMR Foundation | site chat bubble, Get Involved form, Discord | Form | info@ bounced Dec 11. | Veteran wellness through gaming, Phoenix. |
 | 7 | AbleGamers | contactus@ablegamers.org (listed on their contact page) | Email | Gaming for players with disabilities, including veterans. |
-| 8 | Operation Supply Drop | official site contact page | Form | Sends games to deployed troops. |
+| 8 | Operation Supply Drop | weareosd.org | Skip | Dec 13: site redirects to weareosd.org and loads blank. Looks inactive. Recheck in a few months. |
 | 9 | Angry Vet Gaming | find contact | Form | Small veteran gaming nonprofit, Loveland, Ohio. |
 
 ## 2. Indie game sites that publish submission emails
