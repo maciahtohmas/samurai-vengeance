@@ -123,3 +123,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 13, 2026 | 18 | GameGrin, contact form | |
 | Dec 13, 2026 | 19 | Gaminerd, review request form | |
 | Dec 13, 2026 | 21 | JayIsGames, contact@jayisgames.com (they also sell paid promotion; not requested) | |
+| Dec 13, 2026 | 22 | Indie Game Reviewer, Get Reviewed form (TikTok clip as trailer) | |
