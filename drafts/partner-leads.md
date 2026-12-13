@@ -38,7 +38,7 @@ Status key: Email = address found. Form = use their form or contact page. Hold =
 
 | # | Who | Contact | Status | Notes |
 |---|---|---|---|---|
-| 21 | JayIsGames | jayisgames.com game submission form | Form | Reviews casual web games. Strong fit for a browser game. |
+| 21 | JayIsGames | contact@jayisgames.com (submit page now says email) | Email | Reviews casual web games. Strong fit for a browser game. |
 | 22 | Indie Game Reviewer | indiegamereviewer.com Get Reviewed form | Form | |
 | 23 | Gamezebo | gamezebo.com/contact | Form | |
 | 24 | Indie Games Plus | indiegamesplus.com/contact | Form | Treat as an email pitch. |
@@ -122,3 +122,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 13, 2026 | 7 | AbleGamers, contactus@ablegamers.org (asked for accessibility feedback) | |
 | Dec 13, 2026 | 18 | GameGrin, contact form | |
 | Dec 13, 2026 | 19 | Gaminerd, review request form | |
+| Dec 13, 2026 | 21 | JayIsGames, contact@jayisgames.com (they also sell paid promotion; not requested) | |
