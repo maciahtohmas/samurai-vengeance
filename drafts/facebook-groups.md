@@ -14,3 +14,4 @@ Skip for game posts (off topic, likely against their rules): Military to Civilia
 ## Log
 | Date | Clip | Groups |
 |---|---|---|
+| Dec 13, 2026 | Dec 12 TikTok clip (stage fight, stage 10 boss, finisher, end card). Caption: "I'm a Marine who built this samurai game alone..." | All 5 game groups |
