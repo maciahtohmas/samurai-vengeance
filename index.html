@@ -5068,6 +5068,7 @@ function drawGame(){
   // Health bars last, in world space — drawn inside drawEnemy they would be
   // mirrored along with the body whenever an enemy faced left.
   enemies.forEach(e=>{if(!e.isBoss)drawEnemyHpBar(e);});
+  _drawSense();
 
   // Particles
   particles.forEach(p=>{
@@ -8189,6 +8190,43 @@ function _lightOf(img){
     const k=v=>Math.round(v/m*140);
     return `rgba(${k(r)},${k(g)},${k(b)},.13)`;
   }catch(e){return null;}
+}
+// Threat sense: an arc around the player on the side a shot is coming from.
+// Faint red while an archer draws on you, brighter as an arrow or orb closes,
+// and white-gold once it is inside parry reach (the same CUE_PROJ radius the
+// parry uses), so the ring tells you exactly when the parry will land.
+function _drawSense(){
+  if(gState!=='playing'||paused||_fin||_todome||P.hp<=0)return;
+  const px=P.x+P.w/2,py=P.y+P.h/2,th=[];
+  for(const e of enemies){
+    if(e.type!=='archer'||e.hp<=0||e.dieAt||!(e.shotCD<28))continue;
+    const dx=e.x+e.w/2-px,dy=e.y+e.h/3-py;
+    if(Math.hypot(dx,dy)>=550)continue;
+    th.push({a:Math.atan2(dy,dx),k:.25+.35*(28-e.shotCD)/28,now:false});
+  }
+  for(const q of projs){
+    if(q.done)continue;
+    const dx=q.x-px,dy=q.y-py,d=Math.hypot(dx,dy),sp=Math.hypot(q.vx,q.vy)||1;
+    if(d>520||dx*q.vx+dy*q.vy>=0)continue;            // far, or heading away
+    const now=d<=CUE_PROJ;
+    th.push({a:Math.atan2(dy,dx),k:now?1:Math.max(.35,1-(d/sp)/50),now});
+  }
+  if(!th.length)return;
+  const t=performance.now()/1000,R=P.h*.7;
+  gx.save();gx.lineCap='round';
+  for(const h of th){
+    const pulse=h.now?.85+.15*Math.sin(t*28):.8+.2*Math.sin(t*12);
+    const al=Math.min(1,h.k*pulse),w=.5+.25*h.k;
+    const col=h.now?'255,236,180':'225,45,45';
+    // soft outer glow, then the hard edge, then a thinner echo outside it
+    gx.strokeStyle=`rgba(${col},${al*.25})`;gx.lineWidth=h.now?14:10;
+    gx.beginPath();gx.arc(px,py,R,h.a-w,h.a+w);gx.stroke();
+    gx.strokeStyle=`rgba(${col},${al})`;gx.lineWidth=h.now?4.5:3;
+    gx.beginPath();gx.arc(px,py,R,h.a-w,h.a+w);gx.stroke();
+    gx.strokeStyle=`rgba(${col},${al*.6})`;gx.lineWidth=1.5;
+    gx.beginPath();gx.arc(px,py,R+8,h.a-w*.6,h.a+w*.6);gx.stroke();
+  }
+  gx.restore();
 }
 function _contactShadow(x,y,w,a){
   if(a<=0)return;
