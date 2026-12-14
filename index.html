@@ -298,7 +298,7 @@ canvas{
 .prem-buy:active{opacity:.8;}
 
 /* ── RESULTS ── */
-.rtitle{font-family:'Cinzel Decorative',serif;font-size:clamp(26px,9vw,60px);text-align:center;letter-spacing:.06em;margin-bottom:clamp(10px,3vh,22px);}
+.rtitle{font-family:'Cinzel Decorative',serif;font-size:clamp(22px,8vw,60px);text-align:center;letter-spacing:.06em;margin-bottom:clamp(10px,3vh,22px);}
 .rtitle.defeat{color:#ef4444;filter:drop-shadow(0 0 25px rgba(239,68,68,.5));}
 .rtitle.victory{background:linear-gradient(180deg,#fff8e0,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 25px rgba(251,191,36,.4));}
 .rstats{text-align:center;color:rgba(255,255,255,.4);font-size:clamp(12px,2.2vw,12px);letter-spacing:.2em;margin-bottom:clamp(14px,3.5vh,26px);}
@@ -469,7 +469,7 @@ canvas{
 .tb.parry-cd{opacity:.38;}
 
 /* ── NOTIF ── */
-#notif{position:fixed;top:clamp(60px,10vh,80px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);width:max-content;background:rgba(0,0,0,.92);border:1px solid rgba(220,180,80,.3);color:#fbbf24;font-size:clamp(12px,2.2vw,12px);letter-spacing:.2em;padding:7px 18px;border-radius:2px;display:none;z-index:600;white-space:nowrap;}
+#notif{position:fixed;top:clamp(60px,10vh,80px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);width:max-content;background:rgba(0,0,0,.92);border:1px solid rgba(220,180,80,.3);color:#fbbf24;font-size:clamp(12px,2.2vw,12px);letter-spacing:.2em;padding:7px 18px;border-radius:2px;display:none;z-index:600;white-space:normal;text-align:center;line-height:1.5;}
 
 /* ══ AUTH ══ */
 .auth-card{background:rgba(4,0,10,.98);border:1px solid rgba(220,180,80,.2);border-radius:8px;padding:clamp(20px,5vw,32px);max-width:360px;width:92%;pointer-events:auto;max-height:92vh;overflow-y:auto;}
@@ -753,7 +753,6 @@ canvas{
   .mg-label{display:none;}
   .mg-row .mbtn{width:auto;white-space:nowrap;}
   #menu .menu-btns .mbtn{font-size:12px;padding:6px 9px;}
-}
 }
 .ret-line{display:none;margin:12px auto 0;max-width:340px;font-size:13px;line-height:1.5;color:rgba(251,191,36,.9);text-align:center}
 /* Short screens (a phone on its side): the result screens must fit without
@@ -7925,6 +7924,11 @@ function loop(ts){
     // Still behind after five catch-up steps: this device cannot keep up, so
     // drop the backlog rather than accumulating a debt it will never repay.
     if(steps>=5)_acc=0;
+    // update() stops running on the stage clear, game over and other screens,
+    // so the hint check inside it never got to hide the pill there. The pill
+    // sat on top of those screens. Hide it from here whenever play is not live.
+    if(gState!=='playing'||paused){const hp=document.getElementById('hintPill');
+      if(hp&&hp.classList.contains('on')){if(_hintCur||_hintFlashT){_hintFlashT=0;_hintHidden=!!_hintCur;}_hintHide();}}
   }
   catch(err){ console.error('[loop] frame error:',err); _reportErr(err,'update'); }
   requestAnimationFrame(loop);
