@@ -158,6 +158,18 @@ canvas{
 
 .bar-icon{font-size:9px;width:14px;text-align:center;opacity:.7;}
 .bar-outer{width:clamp(100px,22vw,200px);height:7px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.08);border-radius:1px;overflow:hidden;}
+/* Health and Ki are read mid-fight at a glance, so they get real size and a
+   frame that shows against a dark stage. Health pulses red when low; Ki glows
+   when the special is ready. */
+#hpOuter{height:11px;width:clamp(130px,26vw,220px);border:1px solid rgba(255,255,255,.32);background:rgba(20,0,0,.72);box-shadow:0 0 0 1px rgba(0,0,0,.6);}
+#kiOuter{height:8px;width:clamp(110px,22vw,190px);border:1px solid rgba(120,170,255,.35);background:rgba(0,8,30,.72);box-shadow:0 0 0 1px rgba(0,0,0,.6);}
+.bar-row .bar-icon{font-size:11px;opacity:.95;}
+#hpOuter.low{animation:hpLow .8s ease-in-out infinite;border-color:#ff5a5a;}
+@keyframes hpLow{0%,100%{box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 4px rgba(255,40,40,.4)}50%{box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 12px rgba(255,40,40,.95)}}
+#kiOuter.full{border-color:#9cc4ff;animation:kiFull 1.4s ease-in-out infinite;}
+#kiOuter.full #kiBar{background:linear-gradient(90deg,#3b82f6,#9cc4ff,#ffffff);}
+@keyframes kiFull{0%,100%{box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 5px rgba(120,170,255,.5)}50%{box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 13px rgba(160,200,255,1)}}
+@media (prefers-reduced-motion:reduce){#hpOuter.low,#kiOuter.full{animation:none;box-shadow:0 0 8px rgba(255,255,255,.5)}}
 .bar-inner{height:100%;border-radius:1px;transition:width .15s;}
 #hpBar{background:linear-gradient(90deg,#5a0000,#e53e3e,#ff6060);}
 #kiBar{background:linear-gradient(90deg,#001a4a,#3b82f6,#60a5fa);}
@@ -606,12 +618,14 @@ canvas{
      axis landscape actually has, it costs about a third of that. */
   #hud{padding:4px 10px;}
   .hud-left{display:flex;align-items:center;gap:9px;flex-wrap:nowrap;}
-  .game-title{font-size:10px;white-space:nowrap;}
+  .game-title{display:none;}   /* the name is on every other screen; mid-fight the room goes to health */
   .stage-line{margin:0;white-space:nowrap;}
   .bars{flex-direction:row;align-items:center;gap:7px;min-width:0;max-width:none;}
   .bar-row{gap:4px;}
   .bar-outer{height:5px;width:clamp(44px,6.5vw,74px);}
   .bar-icon{width:11px;font-size:8px;}
+  #hpOuter{height:9px;width:clamp(96px,15vw,150px);}
+  #kiOuter{height:7px;width:clamp(72px,11vw,110px);}
   #chainDots{margin:0 0 0 2px !important;}
 }
 
@@ -741,8 +755,8 @@ canvas{
     <div class="game-title">SAMURAI VENGEANCE</div>
     <div class="stage-line">STAGE <span id="lvl">1</span> &nbsp;·&nbsp; <span class="coin-hud">🪙 <span id="cns">0</span></span></div>
     <div class="bars">
-      <div class="bar-row"><span class="bar-icon" style="color:#e53e3e">♥</span><div class="bar-outer"><div class="bar-inner" id="hpBar" style="width:100%"></div></div></div>
-      <div class="bar-row"><span class="bar-icon" style="color:#60a5fa">気</span><div class="bar-outer"><div class="bar-inner" id="kiBar" style="width:0%"></div></div></div>
+      <div class="bar-row"><span class="bar-icon" style="color:#e53e3e">♥</span><div class="bar-outer" id="hpOuter"><div class="bar-inner" id="hpBar" style="width:100%"></div></div></div>
+      <div class="bar-row"><span class="bar-icon" style="color:#60a5fa">気</span><div class="bar-outer" id="kiOuter"><div class="bar-inner" id="kiBar" style="width:0%"></div></div></div>
       <div class="bar-row"><span class="bar-icon" style="color:#fbbf24">⚔</span><div class="bar-outer"><div class="bar-inner" id="comboBar" style="width:0%"></div></div></div>
       <div id="chainDots" style="display:flex;gap:4px;margin-top:3px;margin-left:22px;">
         <div class="cdot" id="cd0"></div>
@@ -760,7 +774,7 @@ canvas{
   </div>
 </div>
 <button id="pauseBtn" onclick="doPause()">❙❙</button>
-<button id="helpBtn" onpointerdown="openTutorial()" onclick="openTutorial()" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:clamp(68px,16vw,104px);pointer-events:auto;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);padding:8px 14px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:.1em;border-radius:2px;cursor:pointer;display:none;">📖 Instructions</button>
+<button id="helpBtn" aria-label="How to play" onpointerdown="openTutorial()" onclick="openTutorial()" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:clamp(68px,16vw,104px);pointer-events:auto;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);width:34px;height:34px;padding:0;font-family:'Cinzel',serif;font-size:16px;font-weight:700;border-radius:50%;cursor:pointer;display:none;">?</button>
 <div id="combo" style="opacity:0"><div class="combo-x" id="comboX">×0</div><div class="combo-label">HIT COMBO</div></div>
 <div id="notif"></div>
 
@@ -7714,6 +7728,9 @@ function loop(ts){
 function updateHUD(){
   document.getElementById('hpBar').style.width=(P.hp/P.maxHp*100)+'%';
   document.getElementById('kiBar').style.width=(P.focus/P.maxFocus*100)+'%';
+  {const ho=document.getElementById('hpOuter'),ko=document.getElementById('kiOuter');
+   if(ho)ho.classList.toggle('low',P.hp>0&&P.hp/P.maxHp<=.3);
+   if(ko)ko.classList.toggle('full',P.focus>=P.maxFocus);}
   document.getElementById('comboBar').style.width=(Math.min(combo/20,1)*100)+'%';
   document.getElementById('cns').textContent=coins;
   const _sn=_stageName(lvl);
@@ -7752,7 +7769,7 @@ function continueGame(){
   _sessionNoHit=true;_sessionRunCoins=0;_sessionParries=0;_prevLvlCoins=0;
   document.getElementById('menu').classList.remove('active');
   document.getElementById('hud').style.display='block';
-  document.getElementById('pauseBtn').style.display='block';const hb=document.getElementById('helpBtn');if(hb)hb.style.display='block';
+  document.getElementById('pauseBtn').style.display='block';const hb=document.getElementById('helpBtn');if(hb)hb.style.display=(lvl<=3?'block':'none');
   document.getElementById('tc').style.display='flex';layoutTouchControls();
   // Restore to highest reached level with full HP
   lvl=highestLvl;
@@ -7811,7 +7828,7 @@ function startGame(d, fromLvl){
   _sessionNoHit=true;_sessionRunCoins=0;_sessionParries=0;_prevLvlCoins=0;
   document.getElementById('menu').classList.remove('active');
   document.getElementById('hud').style.display='block';
-  document.getElementById('pauseBtn').style.display='block';const hb=document.getElementById('helpBtn');if(hb)hb.style.display='block';
+  document.getElementById('pauseBtn').style.display='block';const hb=document.getElementById('helpBtn');if(hb)hb.style.display=(lvl<=3?'block':'none');
   document.getElementById('tc').style.display='flex';layoutTouchControls();
   // First-time players get just-in-time hints, not the step-by-step card
   // (Nov 22: of 3 new players, 1 moved and none attacked with the card up).
@@ -9181,7 +9198,7 @@ function startDailyBoss(){
   document.getElementById('menu').classList.remove('active');
   document.getElementById('hud').style.display='block';
   document.getElementById('pauseBtn').style.display='block';
-  const hb=document.getElementById('helpBtn');if(hb)hb.style.display='block';
+  const hb=document.getElementById('helpBtn');if(hb)hb.style.display=(lvl<=3?'block':'none');
   document.getElementById('tc').style.display='flex';layoutTouchControls();
   _acquireWakeLock();
   _inDailyBossRun=true;
@@ -10187,7 +10204,7 @@ function jumpToStage(n){
   document.getElementById('menu').classList.remove('active');
   document.getElementById('hud').style.display='block';
   document.getElementById('pauseBtn').style.display='block';
-  const hb=document.getElementById('helpBtn'); if(hb) hb.style.display='block';
+  const hb=document.getElementById('helpBtn'); if(hb) hb.style.display=(lvl<=3?'block':'none');
   document.getElementById('tc').style.display='flex'; layoutTouchControls();
   _acquireWakeLock();
   lvl=n; P.hp=0; initLevel();
@@ -10205,7 +10222,7 @@ function loadChapter(ch){
   document.getElementById('menu').classList.remove('active');
   document.getElementById('hud').style.display='block';
   document.getElementById('pauseBtn').style.display='block';
-  const hb=document.getElementById('helpBtn');if(hb)hb.style.display='block';
+  const hb=document.getElementById('helpBtn');if(hb)hb.style.display=(lvl<=3?'block':'none');
   document.getElementById('tc').style.display='flex';layoutTouchControls();
   _acquireWakeLock();
   lvl=targetLvl;P.hp=0;initLevel();
@@ -10355,7 +10372,7 @@ function _updateMenuButtons(){
     if(cb){cb.style.display='block';if(cl)cl.textContent=highestLvl;}
     const cd1=document.getElementById('continueDiff');
     if(cd1) cd1.textContent='\u00b7 '+_diffName(diff);
-    if(chb)chb.style.display='block';
+    if(chb)chb.style.display=(lvl<=3?'block':'none');
   } else {
     if(cb)cb.style.display='none';
     if(chb)chb.style.display='none';
@@ -10391,7 +10408,7 @@ function devJumpToLvl(target){
   document.getElementById('menu').classList.remove('active');
   document.getElementById('hud').style.display='block';
   document.getElementById('pauseBtn').style.display='block';
-  const hb=document.getElementById('helpBtn');if(hb)hb.style.display='block';
+  const hb=document.getElementById('helpBtn');if(hb)hb.style.display=(lvl<=3?'block':'none');
   document.getElementById('tc').style.display='flex';layoutTouchControls();
   const db=document.getElementById('devModeBtn');if(db)db.style.display='block';
   _acquireWakeLock();
