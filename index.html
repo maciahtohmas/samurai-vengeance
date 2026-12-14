@@ -5200,6 +5200,7 @@ function drawGame(){
   // At the soles, not the hitbox: the painted rigs plant their feet 6 units
   // below the box (feet at 58 on a 52-tall player, 62 on the 56-tall enemy
   // skeleton); the boss's feet land exactly on his box.
+  if(P.hp>0)_playerLight();
   if(P.hp>0)_contactShadow(P.x+P.w/2,P.y+P.h+6,P.w*.95,P.gnd?1:Math.max(0,1-(_groundY-(P.y+P.h))/160));
   enemies.forEach(e=>{if(e.hp>0&&e.type!=='tengu')_contactShadow(e.x+e.w/2,e.y+e.h+(e.isBoss?0:6),e.w*(e.isBoss?1.05:.95),e.hop&&e.hop.w<=0?0:1);});   // no shadow mid-jump: it would float under the feet
 
@@ -8398,6 +8399,26 @@ function _drawSense(){
     gx.strokeStyle=`rgba(${col},${al*.6})`;gx.lineWidth=1.5;
     gx.beginPath();gx.arc(px,py,R+8,h.a-w*.6,h.a+w*.6);gx.stroke();
   }
+  gx.restore();
+}
+// Player light: a warm pool on the ground under the samurai and a faint glow
+// behind the body, so the player can find themselves at a glance on the dark
+// stages, where dark armour sat on a dark backdrop. Soft and additive, drawn
+// under the fighters, so it reads as light, not as a marker.
+function _playerLight(){
+  const cx=P.x+P.w/2,fy=P.y+P.h-1;
+  const lift=P.gnd?1:Math.max(0,1-(_groundY-(P.y+P.h))/160);
+  gx.save();gx.globalCompositeOperation='lighter';
+  if(lift>0){
+    const R=P.w*2.4;gx.save();gx.translate(cx,fy);gx.scale(1,.3);
+    const g=gx.createRadialGradient(0,0,0,0,0,R);
+    g.addColorStop(0,`rgba(255,205,130,${.8*lift})`);g.addColorStop(.5,`rgba(255,165,80,${.32*lift})`);g.addColorStop(1,'rgba(255,140,60,0)');
+    gx.fillStyle=g;gx.beginPath();gx.arc(0,0,R,0,Math.PI*2);gx.fill();gx.restore();
+  }
+  const by=P.y+P.h*.45,BR=P.h*1.05;
+  const b=gx.createRadialGradient(cx,by,0,cx,by,BR);
+  b.addColorStop(0,"rgba(180,200,250,.30)");b.addColorStop(.5,"rgba(180,200,250,.12)");b.addColorStop(1,'rgba(150,170,230,0)');
+  gx.fillStyle=b;gx.beginPath();gx.arc(cx,by,BR,0,Math.PI*2);gx.fill();
   gx.restore();
 }
 function _contactShadow(x,y,w,a){
