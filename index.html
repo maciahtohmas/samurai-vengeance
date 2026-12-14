@@ -3000,9 +3000,14 @@ function stancePose(state,st,sp){
     // arms and sword pulled in tight. The leg rig scales knee bend by .35,
     // hence the big knee numbers (about 2.2 and 2.0 radians of real bend).
     // The near leg comes up higher than the far one, as a real tuck does.
-    case 'tuck':  return {arm:-.70, elbow:1.45, blade:-.15,
-                          hipF:-1.60, hipB:-1.15, kneeF:6.4, kneeB:5.8,
-                          crouch:-1.0, lean:.26};
+    case 'tuck':  return {arm:-.55, elbow:1.55, blade:-1.05,
+                          hipF:-1.70, hipB:-.95, kneeF:6.6, kneeB:4.9,
+                          crouch:-1.0, lean:.38};
+    // The kick that starts a double jump: legs snap down and straighten
+    // against nothing for a few frames before the knees come up.
+    case 'kick':  return {arm:-1.65, elbow:.50, blade:-1.10,
+                          hipF:.10, hipB:.30, kneeF:.0, kneeB:.20,
+                          crouch:-1.4, lean:-.08};
     // Landing: knees take the weight and the sword drops low for balance.
     case 'land':  return {arm:-.20, elbow:-.55, blade:1.25,
                           hipF:-.55, hipB:.30, kneeF:1.35, kneeB:1.05,
@@ -5468,7 +5473,7 @@ function drawLantern(g,x,y){
 let _wasGnd=true,_landT=0,_drag=0,_parry=0,_spikeT=0;
 // Pose timers for the samurai: frames in the air, and the double-jump tuck.
 let _airT=0,_dblT=0,_lastJumps=2;
-const DBL_T=24;   // frames the double-jump tuck lasts, in and out
+const DBL_T=28;   // frames the double-jump tuck lasts, in and out
 let _stageKills=0;
 
 // ═══════════════════════════════════════════════════════
@@ -6253,7 +6258,9 @@ function drawPlayer(){
     sqY=1+Math.abs(v)*.10; sqX=1-Math.abs(v)*.08;
   }
   if(_landT>0){ const t=_landT/9; sqY=1-t*.20; sqX=1+t*.16; }
-  if(_dblT>0&&!P.gnd){ const t=1-_dblT/DBL_T,w=t<.25?t/.25:t<.6?1:Math.max(0,1-(t-.6)/.4); sqY=1-w*.06; sqX=1+w*.04; }
+  if(_dblT>0&&!P.gnd){ const t=1-_dblT/DBL_T;
+    if(t<.12){sqY=1+t/.12*.07;sqX=1-t/.12*.05;}          // stretched on the kick
+    else{const w=t<.32?(t-.12)/.2:t<.62?1:Math.max(0,1-(t-.62)/.38);sqY=1-w*.07;sqX=1+w*.05;} }
 
   // Secondary-motion lag. Cloth, armour plates and the helmet crest all hang
   // off the body, so they trail it rather than tracking it exactly. Hoisted
@@ -6307,9 +6314,15 @@ function drawPlayer(){
   let _tuckW=0;
   if(_dblT>0&&!P.gnd&&_state!=='attack'&&_state!=='dash'&&!dead){
     const t=1-_dblT/DBL_T,sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
-    _tuckW=t<.25?sm(t/.25):t<.6?1:1-sm((t-.6)/.4);
-    const T=stancePose('tuck',0,0);
-    for(const k in _sp)_sp[k]=_sp[k]+((T[k]||0)-_sp[k])*_tuckW;
+    // Beats: kick down (0-.12), knees up into the tuck (.12-.32), hold while
+    // rising (.32-.62), unfold toward the fall (.62-1).
+    const K=stancePose('kick',0,0),T=stancePose('tuck',0,0);
+    const kickW=t<.06?sm(t/.06):t<.12?1:Math.max(0,1-sm((t-.12)/.14));
+    _tuckW=t<.12?0:t<.32?sm((t-.12)/.20):t<.62?1:1-sm((t-.62)/.38);
+    for(const k in _sp){
+      _sp[k]=_sp[k]+((K[k]||0)-_sp[k])*kickW*(1-_tuckW);
+      _sp[k]=_sp[k]+((T[k]||0)-_sp[k])*_tuckW;
+    }
   }
   // Landing blends from the deep crouch back to whatever he is doing next,
   // so it reads as a separate pose instead of only a squash of the sprite.
@@ -6431,9 +6444,10 @@ function drawPlayer(){
     // Widened about the body centreline. The torso pivot is .50, so this adds
     // chest on both sides rather than shunting him sideways.
     gx.save();gx.scale(CANT,1);
-    drawPart('torso',0,-4.5,trail*.35);
+    // In the tuck the back rounds and the chin drops toward the knees.
+    drawPart('torso',0,-4.5,trail*.35+_tuckW*.16);
     gx.restore();
-    drawPart('head',.6,-3.6,trail*1.1,.9);
+    drawPart('head',.6,-3.6,trail*1.1+_tuckW*.32,.9);
 
     // Two-segment arm. The new art splits upper arm and forearm, so the elbow
     // genuinely bends — it leads on the wind-up and straightens through the
