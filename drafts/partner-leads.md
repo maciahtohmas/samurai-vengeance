@@ -41,7 +41,7 @@ Status key: Email = address found. Form = use their form or contact page. Hold =
 | 21 | JayIsGames | contact@jayisgames.com (submit page now says email) | Email | Reviews casual web games. Strong fit for a browser game. |
 | 22 | Indie Game Reviewer | indiegamereviewer.com Get Reviewed form | Form | |
 | 23 | Gamezebo | editor@gamezebo.com (contact page says email, no form) | Email | |
-| 24 | Indie Games Plus | indiegamesplus.com/contact | Form | Treat as an email pitch. |
+| 24 | Indie Games Plus | editors@indiegamesplus.com (contact page) | Email | Co-owner Jupiter Hadley is also lead 40. |
 | 25 | Warp Door | warpdoor.com/about | Form | Staff emails on the About page. |
 | 26 | IndieForGames | Submit Your Game page | Form | Free feature. |
 | 27 | PC Gamer Indie GIF Showcase | pcgamer.com submission post | Form | Needs a short GIF of gameplay. |
@@ -128,3 +128,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 14, 2026 | 5 | VFW CTG: replied to Scott Killebrew, communitymanager@vfw-ctg.org (Lynn Rolf bcc) | Waiting on Scott |
 | Dec 14, 2026 | 6 | Warrior GMR Foundation, site chat (Contact Us), submitted | |
 | Dec 14, 2026 | 23 | Gamezebo, editor@gamezebo.com (TikTok clip link) | |
+| Dec 14, 2026 | 24 | Indie Games Plus, editors@indiegamesplus.com | |
