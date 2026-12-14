@@ -649,7 +649,10 @@ canvas{
    Restyled to match the title: black lacquer panels, thin gold rules and
    Cinzel letterforms, rather than the flat grey chips that sat under an
    ornate gold wordmark and looked borrowed from another screen. */
-#menu{overflow-y:auto;overflow-x:hidden;justify-content:center;padding:clamp(10px,3vh,28px) 0;}
+/* Centred with auto margins, not justify-content: when the menu is taller
+   than the screen, centring pushed the top (Continue) out of reach. */
+#menu{overflow-y:auto;overflow-x:hidden;justify-content:flex-start;padding:clamp(10px,3vh,28px) 0;}
+#menu>.ov-content{margin-top:auto;margin-bottom:auto;flex-shrink:0;}
 #menu .ov-content{max-width:min(560px,100vw);gap:clamp(10px,2.2vh,20px);}
 .menu-mandala{position:absolute;width:min(55vw,380px);height:min(55vw,380px);
   top:50%;left:50%;transform:translate(-50%,-50%);opacity:.05;
@@ -727,6 +730,30 @@ canvas{
   #menu .dcard{padding:8px 8px;max-width:none;}
   #menu .dcard-icon{font-size:clamp(15px,2.6vw,20px);margin-bottom:3px;}
   #menu .mbtn{padding:6px 10px;font-size:9px;}
+}
+/* Grouped menu: a small label over each row of buttons. */
+.menu-btns{flex-direction:column;align-items:stretch;gap:clamp(8px,1.6vh,12px);}
+.mgroup{display:flex;flex-direction:column;gap:5px;width:100%;}
+.mg-label{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(220,180,80,.62);text-align:center;}
+.mg-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(100%,380px);margin:0 auto;}
+.mg-row .mbtn{justify-content:center;width:100%;min-width:0;white-space:normal;text-align:center;line-height:1.25;}
+#menu .mg-row{width:min(100%,400px);}
+@media (min-width:900px) and (min-height:521px){#menu .ov-content{max-width:680px;}#menu .mg-row{width:100%;grid-template-columns:repeat(4,minmax(0,1fr));}}
+.mg-util{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:2px;}
+.mg-icon{padding-left:11px!important;padding-right:11px!important;}
+.mg-icon .mi{font-size:1.3em;}
+.menu-btns .mbtn{font-size:12px;}
+/* A phone on its side has no height for labelled rows: the buttons flow
+   in the same grouped order, without the labels, so the whole menu fits. */
+@media (max-height:520px) and (orientation:landscape){
+  .menu-btns{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:5px;}
+  .mgroup,.mg-row,.mg-util{display:contents;}
+  .mgroup.mbtn-later{display:contents;}
+  #menu.newbie .mgroup.mbtn-later .mbtn{display:none!important;}
+  .mg-label{display:none;}
+  .mg-row .mbtn{width:auto;white-space:nowrap;}
+  #menu .menu-btns .mbtn{font-size:12px;padding:6px 9px;}
+}
 }
 .ret-line{display:none;margin:12px auto 0;max-width:340px;font-size:13px;line-height:1.5;color:rgba(251,191,36,.9);text-align:center}
 /* Short screens (a phone on its side): the result screens must fit without
@@ -848,26 +875,35 @@ canvas{
         <div class="dcard hard" onclick="chooseDifficulty('hard')"><div class="dcard-icon">💀</div><div class="dcard-name">Demon</div><div class="dcard-desc">Lethal</div></div>
       </div>
 
+      <!-- Grouped so a returning player can find things: battles first, then
+           their samurai, then the story. The shop row stays hidden for new players. -->
       <div class="menu-btns">
-        <button class="mbtn" onclick="openStageSelect()"><span class="mi">🗺</span>Stages</button>
-        <button class="mbtn" onclick="replayTutorial()"><span class="mi">🎓</span>Tutorial</button>
-        <button class="mbtn" onclick="openP('shopP')"><span class="mi">🏯</span>Dojo</button>
-        <button class="mbtn" onclick="openCust()"><span class="mi">👘</span>Style</button>
-        <button class="mbtn mbtn-later" onclick="openP('premP')"><span class="mi">⭐</span>Premium</button>
-        <button class="mbtn" onclick="openDaily()"><span class="mi">⚡</span>Daily</button>
-        <button class="mbtn" onclick="openProfile()"><span class="mi">👤</span>Profile</button>
-        <button class="mbtn" onclick="openAchievements()"><span class="mi">🏆</span>Achievements</button>
-        <button class="mbtn" onclick="openScroll()"><span class="mi">📜</span>Story</button>
-        <button class="mbtn" id="comicsBtn" onclick="openComics()"><span class="mi">📖</span>Comics</button>
-        <button class="mbtn mbtn-later" onclick="openP('seasonP')"><span class="mi">⚡</span>Season Pass</button>
-        <button class="mbtn" id="dailyBossBtn" onclick="startDailyBoss()" style="display:none;pointer-events:auto;"><span class="mi">☠</span>Daily Boss</button>
-        <button class="mbtn mbtn-later" id="starterBtn" onclick="openStarterBundle()" style="display:none;pointer-events:auto;"><span class="mi">⚔️</span>Starter Bundle · $0.99</button>
-        <button class="mbtn mbtn-later" onclick="copyReferralLink()" style="pointer-events:auto;"><span class="mi">🔗</span>Refer a Friend</button>
-        <!-- Sign-in used to be a wall in front of the game. It lives here now,
-             for players who actually want cloud save / leaderboards, and hides
-             itself once they are signed in. -->
-        <button class="mbtn" id="signInBtn" onclick="openSignIn()" style="display:none;pointer-events:auto;"><span class="mi">☁</span>Sign In &middot; Cloud Save</button>
-        <button class="mbtn" onclick="openP('settingsP')"><span class="mi">⚙️</span>Settings</button>
+        <div class="mgroup"><div class="mg-label">Battles</div><div class="mg-row">
+          <button class="mbtn" onclick="openStageSelect()"><span class="mi">🗺</span>Stages</button>
+          <button class="mbtn" onclick="openDaily()"><span class="mi">⚡</span>Daily</button>
+          <button class="mbtn" id="dailyBossBtn" onclick="startDailyBoss()" style="display:none;pointer-events:auto;"><span class="mi">☠</span>Daily Boss</button>
+          <button class="mbtn" onclick="replayTutorial()"><span class="mi">🎓</span>Tutorial</button>
+        </div></div>
+        <div class="mgroup"><div class="mg-label">Your samurai</div><div class="mg-row">
+          <button class="mbtn" onclick="openP('shopP')"><span class="mi">🏯</span>Dojo</button>
+          <button class="mbtn" onclick="openCust()"><span class="mi">👘</span>Style</button>
+          <button class="mbtn" onclick="openProfile()"><span class="mi">👤</span>Profile</button>
+          <button class="mbtn" onclick="openAchievements()"><span class="mi">🏆</span>Achievements</button>
+        </div></div>
+        <div class="mgroup"><div class="mg-label">Story</div><div class="mg-row">
+          <button class="mbtn" onclick="openScroll()"><span class="mi">📜</span>Story</button>
+          <button class="mbtn" id="comicsBtn" onclick="openComics()"><span class="mi">📖</span>Comics</button>
+        </div></div>
+        <div class="mgroup mbtn-later"><div class="mg-label">Shop</div><div class="mg-row">
+          <button class="mbtn mbtn-later" onclick="openP('premP')"><span class="mi">⭐</span>Premium</button>
+          <button class="mbtn mbtn-later" onclick="openP('seasonP')"><span class="mi">⚡</span>Season Pass</button>
+          <button class="mbtn mbtn-later" id="starterBtn" onclick="openStarterBundle()" style="display:none;pointer-events:auto;"><span class="mi">⚔️</span>Starter Bundle · $0.99</button>
+          <button class="mbtn mbtn-later" onclick="copyReferralLink()" style="pointer-events:auto;"><span class="mi">🔗</span>Refer a Friend</button>
+        </div></div>
+        <div class="mg-util">
+          <button class="mbtn" id="signInBtn" onclick="openSignIn()" style="display:none;pointer-events:auto;"><span class="mi">☁</span>Sign In &middot; Cloud Save</button>
+          <button class="mbtn mg-icon" onclick="openP('settingsP')" aria-label="Settings" title="Settings"><span class="mi">⚙️</span></button>
+        </div>
       </div>
 
       <!-- Real links in the rendered DOM. The site's written content used to
@@ -9270,7 +9306,7 @@ function checkDailyBoss(){
   _dailyBossDefeated=saved.key===key&&saved.defeated;
   // Show daily boss button in menu if not defeated today
   const btn=document.getElementById('dailyBossBtn');
-  if(btn)btn.style.display=_dailyBossDefeated?'none':'block';
+  if(btn)btn.style.display=_dailyBossDefeated?'none':'';
 }
 
 function startDailyBoss(){
@@ -9482,7 +9518,7 @@ function _starterEligible(){
 function _refreshStarterBtn(){
   try{_refreshSignInBtn()}catch(e){}
   const btn=document.getElementById('starterBtn');
-  if(btn) btn.style.display = _starterEligible() ? 'block' : 'none';
+  if(btn) btn.style.display = _starterEligible() ? '' : 'none';
 }
 
 function openStarterBundle(){
