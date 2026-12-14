@@ -2936,16 +2936,29 @@ const COMBO_MOVES = [
 // data rather than branches so adding a stance is a row, not a rewrite.
 //   arm    shoulder angle; 0 hangs down, -PI/2 points forward, -PI straight up
 //   blade  blade angle in body space; 0 points straight up, +PI/2 forward
+// Rest and settle are the guard stance (arm -.45, elbow -.33, blade .75), so a
+// swing starts from where the sword already is and ends back in guard. They
+// used to be arms hanging, sword upright: a one-frame pop at both ends.
 const COMBO_POSE=[
-  {arm:[.25,-2.55,-.55,-.10], elbow:[.45,.90,.15,.45], blade:[0,-.75,2.00,.30], fwd:[0,-1.8, 7,0], lean:[0,-.12, .18,0]},
-  {arm:[.25,-0.90,-1.85,-.20],elbow:[.45,1.10,.20,.45],blade:[0,-1.75,1.75,.30],fwd:[0,-1.2, 5,0], lean:[0, .06,-.06,0]},
-  {arm:[.25,-2.90,-.45,-.10], elbow:[.45,1.00,.05,.45], blade:[0,-.95,2.35,.30],fwd:[0,-2.5,11,0], lean:[0,-.16, .24,0]}
+  {arm:[-.45,-2.55,-.55,-.45], elbow:[-.33,.90,.15,-.33], blade:[.75,-.75,2.00,.75], fwd:[0,-1.8, 7,0], lean:[0,-.12, .18,0]},
+  {arm:[-.45,-0.90,-1.85,-.45],elbow:[-.33,1.10,.20,-.33],blade:[.75,-1.75,1.75,.75],fwd:[0,-1.2, 5,0], lean:[0, .06,-.06,0]},
+  {arm:[-.45,-2.90,-.45,-.45], elbow:[-.33,1.00,.05,-.33], blade:[.75,-.95,2.35,.75],fwd:[0,-2.5,11,0], lean:[0,-.16, .24,0]}
 ];
+// Five beats per swing, the way a drawn cut is timed: load up, hold the
+// wind-up a moment (anticipation), snap through with the blade accelerating,
+// carry past the strike (follow-through), then settle back to guard.
 function _poseAt(k,t){
-  const ss=v=>{const c=Math.max(0,Math.min(1,v));return c*c*(3-2*c);};
-  if(t<.28)return k[0]+(k[1]-k[0])*ss(t/.28);       // wind up
-  if(t<.55)return k[1]+(k[2]-k[1])*ss((t-.28)/.27); // drive through
-  return k[2]+(k[3]-k[2])*ss((t-.55)/.45);          // recover
+  const cl=v=>Math.max(0,Math.min(1,v));
+  const ss=v=>{const c=cl(v);return c*c*(3-2*c);};
+  const eo=v=>{const c=cl(v);return 1-(1-c)*(1-c);};   // ease out
+  const ei=v=>{const c=cl(v);return c*c*c;};           // ease in: accelerates
+  const over=k[2]+(k[2]-k[1])*.14;                     // past the strike
+  const held=k[1]+(k[1]-k[0])*.06;                     // wound a little tighter
+  if(t<.20)return k[0]+(k[1]-k[0])*eo(t/.20);          // wind up
+  if(t<.30)return k[1]+(held-k[1])*ss((t-.20)/.10);    // hold
+  if(t<.42)return held+(over-held)*ei((t-.30)/.12);    // snap through
+  if(t<.58)return over+(k[2]-over)*eo((t-.42)/.16);    // follow through
+  return k[2]+(k[3]-k[2])*ss((t-.58)/.42);             // settle
 }
 function comboPose(step,t){
   const q=COMBO_POSE[step]||COMBO_POSE[0];
@@ -2977,6 +2990,24 @@ function stancePose(state,st,sp){
     case 'fall':  return {arm:-1.05, elbow:.70, blade:-.45,
                           hipF:-.26, hipB:.48, kneeF:.34, kneeB:.16,
                           crouch:.6, lean:.05};
+    // Push-off: the first frames of a jump. Legs straighten and trail, the
+    // body stretches up, sword lifted. Before, the rise pose (knees tucked)
+    // started on frame one, so he left the ground already folded.
+    case 'takeoff':return {arm:-1.55, elbow:.55, blade:-.95,
+                          hipF:-.10, hipB:.42, kneeF:.10, kneeB:.55,
+                          crouch:-.6, lean:-.04};
+    // Double jump: a tight tuck, knees to the chest.
+    case 'tuck':  return {arm:-.95, elbow:1.25, blade:-.30,
+                          hipF:-1.35, hipB:-1.05, kneeF:2.35, kneeB:2.15,
+                          crouch:3.0, lean:.10};
+    // Landing: knees take the weight and the sword drops low for balance.
+    case 'land':  return {arm:-.20, elbow:-.55, blade:1.25,
+                          hipF:-.55, hipB:.30, kneeF:1.35, kneeB:1.05,
+                          crouch:5.2, lean:.14};
+    // Dash: low and long, sword trailed behind.
+    case 'dash':  return {arm:.35, elbow:-.25, blade:2.55,
+                          hipF:-.85, hipB:.75, kneeF:.55, kneeB:.85,
+                          crouch:3.2, lean:.30};
     // Fighting guard: weight settled, feet split, sword up and forward. This
     // replaces the old arms-at-the-sides idle, which read as standing about
     // rather than being mid-fight.
@@ -5432,6 +5463,8 @@ function drawLantern(g,x,y){
 // Animation state for the player rig. Kept here rather than on P so the
 // physics stays untouched — these are presentation values only.
 let _wasGnd=true,_landT=0,_drag=0,_parry=0,_spikeT=0;
+// Pose timers for the samurai: frames in the air, and the double-jump tuck.
+let _airT=0,_dblT=0,_lastJumps=2;
 let _stageKills=0;
 
 // ═══════════════════════════════════════════════════════
@@ -6203,7 +6236,7 @@ function drawPlayer(){
   // A stride has TWO footfalls, so the body bounces twice per cycle — not
   // once. Using abs() here is the difference between a gait that lands and
   // one that floats.
-  const bounce=moving?-Math.abs(Math.sin(walkT))*2.4:0;
+  const bounce=moving?-Math.abs(Math.sin(walkT))*(spd>4.2?3.6:2.4):0;
   // Idle breathing, slower and shallower than the old bob.
   const breathe=(P.gnd&&!moving&&!P.atk)?Math.sin(gt*.045)*1.2:0;
   const bob=P.gnd?(moving?0:breathe):0;
@@ -6250,11 +6283,25 @@ function drawPlayer(){
   // Which stance is the body in. Decided once here so the blade angle, the
   // painted rig and the procedural sleeve all agree.
   const _running=P.gnd&&spd>4.2;
+  if(P.gnd){_airT=0;_dblT=0;}else{
+    _airT++;
+    // A second jump spends one of P.jumps while already airborne.
+    if((P.jumps||0)<_lastJumps&&_airT>1)_dblT=16;
+  }
+  _lastJumps=P.jumps||0;
+  if(_dblT>0)_dblT--;
   const _state=(atkT01>=0)?'attack'
-              :!P.gnd?((P.vy||0)<0?'rise':'fall')
+              :(P.dash&&!dead)?'dash'
+              :!P.gnd?(_dblT>0?'tuck':(_airT<7&&(P.vy||0)<0)?'takeoff':(P.vy||0)<0?'rise':'fall')
               :_running?'run'
               :moving?'walk':'idle';
-  const _sp=stancePose(_state,stride,spd);
+  let _sp=stancePose(_state,stride,spd);
+  // Landing blends from the deep crouch back to whatever he is doing next,
+  // so it reads as a separate pose instead of only a squash of the sprite.
+  if(_landT>0&&P.gnd&&_state!=='attack'&&!dead){
+    const L=stancePose('land',0,0),w=_landT/9;
+    for(const k in _sp)_sp[k]=_sp[k]+((L[k]||0)-_sp[k])*w;
+  }
 
   // Blade angle. Attacking, it follows the hit's choreography — overhead cuts
   // arc from behind the head down through the target, the side cut stays
@@ -6266,7 +6313,8 @@ function drawPlayer(){
              :(_sp.blade+Math.sin(gt*.045)*.035+trail*.5);
 
   // Lean into travel; rotate through the swing.
-  const lean=Math.max(-.14,Math.min(.14,(P.vx||0)*.012))+atkLean+_parry*.10+(atkT01>=0?0:_sp.lean);
+  const lean=Math.max(-.14,Math.min(.14,(P.vx||0)*.012))+atkLean+_parry*.10+(atkT01>=0?0:_sp.lean)
+            +(_state==='run'?Math.abs(stride)*.05:0);
 
   // Parry drops the centre of gravity — knees bend, weight settles back.
   // atkStep carries him into the cut.
@@ -6321,7 +6369,11 @@ function drawPlayer(){
       gx.translate(0,KNEE);
       // Knees only bend one way, so the stride's contribution is clamped
       // positive and the stance's baseline bend is added on top.
-      gx.rotate(Math.max(0,-stride*dir)*.45+knee*.35);
+      // Running, the leg swinging forward folds hard (heel to the seat) and the
+      // planted leg stays long; walking keeps the gentle bend it always had.
+      const fold=_state==='run'?Math.max(0,Math.cos(walkT)*dir)*1.35+Math.max(0,-stride*dir)*.25
+                               :Math.max(0,-stride*dir)*.45;
+      gx.rotate(fold+knee*.35);
       drawPart('shin',0,0,0,1,alpha);
       gx.restore();
     };
