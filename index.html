@@ -2168,7 +2168,8 @@ function _impactFX(x,y,o){
     sp.push({a,v:2.6+Math.random()*3.6*str,len:10+Math.random()*14*Math.min(str,1.5)});
   }
   _fxs.push({t:performance.now(),x,y,str,sparks:sp,color:o.color||'#fde68a',core:o.core||'#fff',
-    flash:o.flash||0,flashColor:o.flashColor||'#fff',zoom:o.zoom||0,zoomMs:o.zoomMs||200,dur:o.dur||340,ring:o.ring!==false});
+    flash:o.flash||0,flashColor:o.flashColor||'#fff',zoom:o.zoom||0,zoomMs:o.zoomMs||200,dur:o.dur||340,ring:o.ring!==false,
+    slash:o.slash,star:!!o.star});
   if(_fxs.length>14)_fxs.shift();
 }
 function _parryFX(str){
@@ -3077,9 +3078,18 @@ function checkHit(move){
 
     // Visual feedback — no velocity change on hit (speed is level-based only)
     const [r,g,b]=move.color.split(',');
-    spawnP(e.x+e.w/2,e.y+e.h/2,`rgb(${r},${g},${b})`,P.comboStep===2?22:14);
+    // A few small motes in the move's colour; the sparks below carry the hit now.
+    for(let i=0,n=P.comboStep===2?8:4;i<n;i++)particles.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:(Math.random()-.5)*9,vy:(Math.random()-.5)*9-1,life:26+Math.random()*10,color:`rgb(${r},${g},${b})`,size:Math.random()*2+1});
     // Impact burst at the point of contact, bigger on the third combo hit.
-    _impactFX(e.x+e.w/2-e.hurtDir*e.w*.25,e.y+e.h*.4,{str:P.comboStep===2?.75:.45,sparks:8,dir:-e.hurtDir,color:'#fde68a',dur:220,ring:P.comboStep===2});
+    // The cut itself: a white streak through the body along the swing, a
+    // four-point flash at the contact point, glowing sparks thrown off the
+    // blade, and hot flecks that fall and bounce. Bigger on the third hit.
+    {
+      const big=P.comboStep===2,cx=e.x+e.w/2-e.hurtDir*e.w*.25,cy=e.y+e.h*.4;
+      const base=[-.6,.55,.1][P.comboStep]||0,ang=P.face>0?base:Math.PI-base;
+      _impactFX(cx,cy,{str:big?.95:.6,sparks:big?14:10,dir:-e.hurtDir,color:'#fde68a',dur:big?300:240,ring:big,slash:ang,star:true});
+      _clashSparks(cx,cy,-e.hurtDir,big?8:4);
+    }
     // A hit used to push exactly ONE splat — a single blob that arced off and
     // vanished, which is why landing a strike felt thin. Impact reads as a
     // spray: a dozen droplets at varied angles and speeds, tumbling, landing
@@ -5152,7 +5162,31 @@ function drawGame(){
         gx.shadowBlur=0;gx.globalAlpha=(1-k)*.8;gx.strokeStyle=f.core;gx.lineWidth=2.5;
         gx.beginPath();gx.arc(f.x,f.y,4+34*f.str*e,0,Math.PI*2);gx.stroke();
       }
+      // Cut streak and contact flash. Short (under 150ms) and additive, so
+      // they read as light, not paint.
+      if(f.slash!==undefined||f.star){
+        gx.save();gx.globalCompositeOperation='lighter';
+        if(f.slash!==undefined&&age<150){
+          const q=age/150,L=(46+34*f.str)*(.6+.4*Math.min(1,q*4)),T=(5+5*f.str)*(1-q);
+          gx.translate(f.x,f.y);gx.rotate(f.slash);
+          for(const [w,c,al] of [[2.4,f.color,.45],[1,'#ffffff',1]]){
+            gx.globalAlpha=al*(1-q);gx.fillStyle=c;gx.beginPath();
+            gx.moveTo(-L,0);gx.quadraticCurveTo(0,-T*w,L,0);gx.quadraticCurveTo(0,T*w,-L,0);gx.fill();
+          }
+          gx.rotate(-f.slash);gx.translate(-f.x,-f.y);
+        }
+        if(f.star&&age<120){
+          const q=age/120,R=(16+22*f.str)*(.5+.5*Math.min(1,q*3)),r=R*.14;
+          gx.globalAlpha=1-q;gx.fillStyle='#fffbe8';gx.beginPath();
+          for(let i=0;i<8;i++){const a=(f.slash||0)+Math.PI/4+i*Math.PI/4,rr=i%2?r:(i%4?R*.55:R);
+            const X=f.x+Math.cos(a)*rr,Y=f.y+Math.sin(a)*rr;i?gx.lineTo(X,Y):gx.moveTo(X,Y);}
+          gx.closePath();gx.fill();
+          gx.globalAlpha=(1-q)*.5;gx.fillStyle=f.color;gx.beginPath();gx.arc(f.x,f.y,R*.45,0,Math.PI*2);gx.fill();
+        }
+        gx.restore();
+      }
       gx.globalAlpha=1-k;gx.lineCap='round';
+      if(f.star)gx.globalCompositeOperation='lighter';
       f.sparks.forEach(sp=>{
         const d=sp.v*age*.09, x=f.x+Math.cos(sp.a)*d, y=f.y+Math.sin(sp.a)*d+age*age*.00018;
         gx.strokeStyle=k<.35?f.core:f.color;gx.lineWidth=f.str<.8?2:3;
