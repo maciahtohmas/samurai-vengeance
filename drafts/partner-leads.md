@@ -62,7 +62,7 @@ Status key: Email = address found. Form = use their form or contact page. Hold =
 | # | Who | Notes |
 |---|---|---|
 | 39 | Nookrium | Has a Free Games playlist. |
-| 40 | Jupiter Hadley | Covers small and game jam games, many in the browser. |
+| 40 | Jupiter Hadley | Covers small and game jam games, many in the browser. Skip: co-owns Indie Games Plus, pitched Dec 14 via editors@. |
 | 41 | Indie James | Longplays of lesser-known indies. |
 | 42 | Best Indie Games | Indie spotlight channel. |
 | 43 | Wanderbots | Indie coverage. |
