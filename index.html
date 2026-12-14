@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="google-adsense-account" content="ca-pub-5183339731726250">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- The title no longer leads on the bare game name: "Samurai Vengeance"
      collides with Samurai II: Vengeance (2010), which owns that SERP with
      fifteen years of backlinks. The winnable terms are the long-tail ones. -->
@@ -116,6 +116,14 @@ function _loadAdSense(){
 @font-face{font-family:'Cinzel';src:local('Georgia'),local('Times New Roman');}
 @font-face{font-family:'Cinzel Decorative';src:local('Georgia'),local('Times New Roman');}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+/* Touch: no double-tap zoom delay, no text selection or callout on controls, no rubber-band bounce. */
+button,.mbtn,.rbtn,.dcard,.tb,.sw,.lb-tab,.auth-tab,.fb-cat,.soc-btn,[role=button]{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+html,body{overscroll-behavior:none;}
+.ov,.panel{overscroll-behavior:contain;}
+#cns,#lvl,.combo-x,.lc-v{font-variant-numeric:tabular-nums;}
+/* Press feedback for controls that had none. */
+.auth-tab,.lb-tab,.fb-cat,.sw,#helpBtn{transition:transform .16s ease-out,background-color .2s,border-color .2s,color .2s;}
+.auth-tab:active,.lb-tab:active,.fb-cat:active,.sw:active,#helpBtn:active{transform:scale(.97);}
 html,body{
   width:100%;height:100%;
   min-height:100vh;
@@ -255,15 +263,15 @@ canvas{
 .dcard.easy::after{background:linear-gradient(135deg,rgba(34,197,94,.12),transparent);}
 .dcard.normal::after{background:linear-gradient(135deg,rgba(220,180,80,.18),transparent);}
 .dcard.hard::after{background:linear-gradient(135deg,rgba(220,38,38,.18),transparent);}
-.dcard:active::after,.dcard:hover::after{opacity:1;}
+.dcard:active::after{opacity:1;}
 .dcard:active{transform:scale(.96);}
 .dcard.normal{border-color:rgba(220,180,80,.25);box-shadow:0 0 25px rgba(220,180,80,.08);}
 .dcard-icon{font-size:clamp(18px,4.5vw,28px);margin-bottom:5px;}
 .dcard-name{font-family:'Cinzel',serif;font-size:clamp(10px,2.2vw,14px);font-weight:700;letter-spacing:.1em;margin-bottom:2px;}
 .dcard.easy .dcard-name{color:#4ade80;}.dcard.normal .dcard-name{color:#fbbf24;}.dcard.hard .dcard-name{color:#ef4444;}
 .dcard-desc{font-size:clamp(6px,1.3vw,8px);letter-spacing:.1em;color:rgba(255,255,255,.3);text-transform:uppercase;}
-.mbtn{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.55);border-radius:3px;padding:clamp(6px,1.5vh,10px) clamp(8px,2vw,14px);font-family:'Cinzel',serif;font-size:clamp(9px,2.5vw,11px);letter-spacing:.08em;cursor:pointer;pointer-events:auto;white-space:nowrap;text-transform:uppercase;transition:all .2s;}
-.mbtn:active,.mbtn:hover{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2);}
+.mbtn{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.55);border-radius:3px;padding:clamp(6px,1.5vh,10px) clamp(8px,2vw,14px);font-family:'Cinzel',serif;font-size:clamp(9px,2.5vw,11px);letter-spacing:.08em;cursor:pointer;pointer-events:auto;white-space:nowrap;text-transform:uppercase;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s,transform .2s;}
+.mbtn:active{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2);}
 
 /* ── PANELS ── */
 .panel{background:rgba(4,0,8,.97);border:1px solid rgba(220,180,80,.15);border-radius:6px;padding:clamp(14px,4vw,24px);max-width:min(360px,calc(100vw - 20px));width:95%;max-height:88vh;overflow-y:auto;overflow-x:hidden;position:relative;pointer-events:auto;}
@@ -278,7 +286,7 @@ canvas{
 .ubuy:active{opacity:.75;}
 .shop-g{text-align:center;color:#fbbf24;font-size:clamp(11px,2.8vw,15px);margin-top:14px;letter-spacing:.1em;}
 .sw-grid{display:flex;flex-wrap:wrap;gap:11px;justify-content:center;margin:14px 0;}
-.sw{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.15);cursor:pointer;transition:all .2s;position:relative;pointer-events:auto;}
+.sw{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.15);cursor:pointer;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s,transform .2s;position:relative;pointer-events:auto;}
 .sw.sel::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;text-shadow:0 0 4px #000;}
 .lock-ov{position:absolute;inset:0;background:rgba(0,0,0,.92);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:auto;}
 .lock-ov p{color:#ef4444;font-size:clamp(9px,2.2vw,11px);text-align:center;letter-spacing:.1em;padding:0 16px;}
@@ -303,7 +311,7 @@ canvas{
 .lc-l{font-size:12px;color:rgba(255,255,255,.62);margin-top:4px;letter-spacing:.06em;}
 .lc-sub{grid-column:1/-1;font-size:13px;color:rgba(255,255,255,.7);text-align:center;margin-top:2px;}
 @media (max-width:360px){.lc-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}}
-.rbtn{padding:clamp(11px,2.8vh,16px);border-radius:3px;font-family:'Cinzel',serif;font-size:clamp(10px,2.2vw,13px);font-weight:700;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;border:none;transition:all .2s;pointer-events:auto;}
+.rbtn{padding:clamp(11px,2.8vh,16px);border-radius:3px;font-family:'Cinzel',serif;font-size:clamp(10px,2.2vw,13px);font-weight:700;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;border:none;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s,transform .2s;pointer-events:auto;}
 .rbtn:active{transform:scale(.96);}
 .rbtn.pri{background:linear-gradient(135deg,#7f0000,#c41a1a);color:#fff;box-shadow:0 4px 25px rgba(200,26,26,.3);}
 .rbtn.sec{background:rgba(255,255,255,.04);color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.1);}
@@ -362,7 +370,7 @@ canvas{
 .ptitle{font-family:'Cinzel Decorative',serif;font-size:clamp(22px,7vw,46px);color:#fff;letter-spacing:.1em;margin-bottom:28px;}
 #adScreen{z-index:300;}
 .chapter-btn{width:100%;padding:12px 8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:6px;color:rgba(255,255,255,.7);font-family:Georgia,serif;font-size:12px;cursor:pointer;pointer-events:auto;text-align:left;letter-spacing:.05em;transition:background .15s;}
-.chapter-btn:hover{background:rgba(220,180,80,.15);border-color:rgba(220,180,80,.4);color:#fbbf24;}
+
 .chapter-btn.unlocked{border-color:rgba(220,180,80,.3);}
 .chapter-btn.current{background:rgba(220,180,80,.2);border-color:#fbbf24;color:#fbbf24;}
 .chapter-btn.locked{opacity:.35;cursor:not-allowed;}
@@ -374,7 +382,7 @@ canvas{
   gap:2px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:6px;
   color:rgba(255,255,255,.75);font-family:'Cinzel',Georgia,serif;font-size:14px;cursor:pointer;
   pointer-events:auto;transition:background .15s;}
-.ss-stage:hover:not(.locked){background:rgba(220,180,80,.18);border-color:rgba(220,180,80,.5);color:#fbbf24;}
+
 .ss-stage.cleared{border-color:rgba(74,222,128,.35);}
 .ss-stage.current{background:rgba(220,180,80,.22);border-color:#fbbf24;color:#fbbf24;}
 .ss-stage.locked{opacity:.3;cursor:not-allowed;}
@@ -383,8 +391,8 @@ canvas{
   font-size:12px;cursor:pointer;pointer-events:auto;padding:0 0 10px;letter-spacing:.06em;}
 .dev-quick{padding:7px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:4px;color:rgba(255,255,255,.7);font-family:Georgia,serif;font-size:11px;cursor:pointer;pointer-events:auto;}
 .dev-tool{width:100%;padding:10px 14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:4px;color:rgba(255,255,255,.75);font-family:Georgia,serif;font-size:12px;cursor:pointer;pointer-events:auto;text-align:left;letter-spacing:.05em;}
-.dev-tool:hover{background:rgba(255,100,60,.15);border-color:rgba(255,100,60,.4);color:#ff8866;}
-.fb-cat{padding:6px 11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:20px;color:rgba(255,255,255,.45);font-family:Georgia,serif;font-size:9px;cursor:pointer;pointer-events:auto;letter-spacing:.05em;transition:all .15s;}
+
+.fb-cat{padding:6px 11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:20px;color:rgba(255,255,255,.45);font-family:Georgia,serif;font-size:9px;cursor:pointer;pointer-events:auto;letter-spacing:.05em;transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,opacity .15s,transform .15s;}
 .fb-cat.on{background:rgba(220,180,80,.18);border-color:rgba(220,180,80,.5);color:#fbbf24;}
 
 .cdot{width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(220,180,80,.35);background:transparent;transition:background .1s,box-shadow .1s;}
@@ -442,7 +450,7 @@ canvas{
 #bAtk{width:var(--atk);height:var(--atk);font-size:clamp(24px,min(7.8vmin,6vh),42px);
       border-color:rgba(255,255,255,.3);background:rgba(0,0,0,.55);}
 #bAtk:active{transform:scale(.92);}
-.tb{position:relative;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.78);border-radius:50%;width:var(--tb);height:var(--tb);display:flex;justify-content:center;align-items:center;font-size:clamp(20px,5vmin,26px);pointer-events:auto;user-select:none;-webkit-user-select:none;transition:all .1s;}
+.tb{position:relative;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.78);border-radius:50%;width:var(--tb);height:var(--tb);display:flex;justify-content:center;align-items:center;font-size:clamp(20px,5vmin,26px);pointer-events:auto;user-select:none;-webkit-user-select:none;transition:background-color .1s,border-color .1s,color .1s,box-shadow .1s,opacity .1s,transform .1s;}
 /* The visible circle is the target you AIM at; this is the target you HIT.
    A border-radius element clips its own hit testing, so the corners between
    two round buttons were dead. Extending 4px past the edge into the 9px gap
@@ -468,11 +476,11 @@ canvas{
 .auth-logo{font-family:'Cinzel Decorative',serif;font-size:clamp(14px,3.5vw,20px);background:linear-gradient(180deg,#fff5cc,#c9952a);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center;margin-bottom:3px;letter-spacing:.05em;}
 .auth-sub{font-size:clamp(7px,1.5vw,9px);color:rgba(255,255,255,.25);letter-spacing:.25em;text-align:center;text-transform:uppercase;margin-bottom:18px;}
 .auth-tabs{display:flex;margin-bottom:18px;border-radius:3px;overflow:hidden;border:1px solid rgba(255,255,255,.08);}
-.auth-tab{flex:1;padding:9px;background:rgba(255,255,255,.03);color:rgba(255,255,255,.4);font-family:'Cinzel',serif;font-size:clamp(8px,1.8vw,10px);letter-spacing:.1em;cursor:pointer;border:none;text-transform:uppercase;transition:all .2s;pointer-events:auto;}
+.auth-tab{flex:1;padding:9px;background:rgba(255,255,255,.03);color:rgba(255,255,255,.4);font-family:'Cinzel',serif;font-size:clamp(8px,1.8vw,10px);letter-spacing:.1em;cursor:pointer;border:none;text-transform:uppercase;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s,transform .2s;pointer-events:auto;}
 .auth-tab.on{background:rgba(220,180,80,.12);color:#fbbf24;border-bottom:2px solid #fbbf24;}
 .auth-field{margin-bottom:11px;}
 .auth-field label{display:block;font-size:11px;color:rgba(255,255,255,.35);letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px;}
-.auth-field input{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:3px;padding:9px 11px;color:#fff;font-family:'Cinzel',serif;font-size:clamp(11px,2.5vw,13px);outline:none;transition:border-color .2s;}
+.auth-field input{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:3px;padding:9px 11px;color:#fff;font-family:'Cinzel',serif;font-size:16px;outline:none;transition:border-color .2s;}
 .auth-field input:focus{border-color:rgba(220,180,80,.5);}
 .auth-field input::placeholder{color:rgba(255,255,255,.18);}
 .auth-btn{width:100%;padding:clamp(10px,2.5vh,13px);background:linear-gradient(135deg,#7c4a00,#c9952a,#e8b840);border:none;border-radius:3px;color:#0a0000;font-family:'Cinzel',serif;font-size:clamp(10px,2.3vw,12px);font-weight:700;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;pointer-events:auto;margin-top:4px;transition:opacity .2s;}
@@ -480,8 +488,8 @@ canvas{
 .auth-divider{display:flex;align-items:center;gap:8px;margin:12px 0;color:rgba(255,255,255,.18);font-size:9px;letter-spacing:.2em;}
 .auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07);}
 .social-btns{display:flex;flex-direction:column;gap:7px;}
-.soc-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:3px;color:rgba(255,255,255,.65);font-family:'Cinzel',serif;font-size:clamp(8px,1.8vw,10px);letter-spacing:.1em;cursor:pointer;pointer-events:auto;transition:all .2s;text-transform:uppercase;}
-.soc-btn:hover,.soc-btn:active{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22);}
+.soc-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:3px;color:rgba(255,255,255,.65);font-family:'Cinzel',serif;font-size:clamp(8px,1.8vw,10px);letter-spacing:.1em;cursor:pointer;pointer-events:auto;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s,transform .2s;text-transform:uppercase;}
+.soc-btn:active{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22);}
 .auth-err{color:#ef4444;font-size:clamp(8px,1.8vw,9px);text-align:center;margin-top:7px;min-height:14px;letter-spacing:.04em;}
 .auth-fine{font-size:11px;color:rgba(255,255,255,.2);letter-spacing:.06em;line-height:1.5;margin-bottom:8px;}
 .auth-fine span{color:#fbbf24;cursor:pointer;pointer-events:auto;}
@@ -512,7 +520,7 @@ canvas{
 .lb-score{font-family:'Cinzel',serif;font-size:clamp(9px,2vw,12px);color:#fbbf24;font-weight:700;flex-shrink:0;}
 .lb-empty{text-align:center;color:rgba(255,255,255,.25);font-size:10px;letter-spacing:.18em;padding:18px;}
 .lb-tabs{display:flex;gap:5px;margin-bottom:12px;}
-.lb-tab{flex:1;padding:7px 4px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:3px;color:rgba(255,255,255,.45);font-family:'Cinzel',serif;font-size:clamp(7px,1.5vw,9px);letter-spacing:.08em;cursor:pointer;pointer-events:auto;text-align:center;transition:all .2s;text-transform:uppercase;}
+.lb-tab{flex:1;padding:7px 4px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:3px;color:rgba(255,255,255,.45);font-family:'Cinzel',serif;font-size:clamp(7px,1.5vw,9px);letter-spacing:.08em;cursor:pointer;pointer-events:auto;text-align:center;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s,transform .2s;text-transform:uppercase;}
 .lb-tab.on{background:rgba(220,180,80,.1);color:#fbbf24;border-color:rgba(220,180,80,.35);}
 
 /* ══ SETTINGS ══ */
@@ -572,7 +580,7 @@ canvas{
 .bf-follow .bf-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;}
 .bf-follow a{font-family:Georgia,serif;font-size:12px;letter-spacing:.06em;color:#fbbf24;text-decoration:none;
   border:1px solid rgba(220,180,80,.35);border-radius:3px;padding:6px 11px;background:rgba(0,0,0,.35);}
-.bf-follow a:hover,.bf-follow a:focus-visible{background:rgba(220,180,80,.15);outline:none;}
+.bf-follow a:focus-visible{background:rgba(220,180,80,.15);outline:none;}
 .bf-follow.card{border:1px solid rgba(220,180,80,.3);border-radius:4px;padding:12px 10px;margin:4px 0 16px;background:rgba(220,180,80,.05);}
 .bf-follow.card .bf-name{font-size:15px;color:#f0d9a0;margin-bottom:4px;letter-spacing:.08em;}
 .bf-follow.card .bf-sub{font-size:12px;color:rgba(255,255,255,.55);margin-bottom:10px;line-height:1.45;}
@@ -590,7 +598,7 @@ canvas{
 #tutCoach .tut-ok{color:#86efac;font-size:16px;letter-spacing:.06em;}
 #tutCoach .tc-skip{pointer-events:auto;margin-top:6px;background:none;border:none;color:rgba(255,255,255,.45);
   font:11px Georgia,serif;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;cursor:pointer;}
-#tutCoach .tc-skip:hover,#tutCoach .tc-skip:focus-visible{color:#fbbf24;}
+#tutCoach .tc-skip:focus-visible{color:#fbbf24;}
 @media (max-height:430px){#tutCoach{top:calc(env(safe-area-inset-top,0px) + 48px);max-width:min(560px,calc(100vw - 280px));padding:7px 12px 4px;}#tutCoach .tc-txt{font-size:13px;}}
 .tut-glow{animation:tutGlow 1.1s ease-in-out infinite;}
 /* Just-in-time hints: one small pill next to the button that matters, only
@@ -668,7 +676,7 @@ canvas{
   background:linear-gradient(180deg,rgba(18,4,8,.94),rgba(4,0,6,.96));
   border:1px solid rgba(220,180,80,.16);border-radius:3px;
   padding:clamp(9px,1.9vh,17px) clamp(6px,2vw,12px);
-  text-align:center;cursor:pointer;transition:all .25s;position:relative;
+  text-align:center;cursor:pointer;transition:background-color .25s,border-color .25s,color .25s,box-shadow .25s,opacity .25s,transform .25s;position:relative;
   overflow:hidden;pointer-events:auto;box-sizing:border-box;}
 /* A gold hairline across the top of each card, the same gradient as the rule
    under the wordmark — it is what ties the panels to the title. */
@@ -678,8 +686,8 @@ canvas{
 .dcard.easy::after{background:linear-gradient(160deg,rgba(74,222,128,.10),transparent 60%);}
 .dcard.normal::after{background:linear-gradient(160deg,rgba(220,180,80,.16),transparent 60%);}
 .dcard.hard::after{background:linear-gradient(160deg,rgba(220,38,38,.16),transparent 60%);}
-.dcard:hover::after,.dcard:active::after{opacity:1;}
-.dcard:hover{border-color:rgba(220,180,80,.42);}
+.dcard:active::after{opacity:1;}
+
 .dcard:active{transform:scale(.96);}
 .dcard.normal{border-color:rgba(220,180,80,.34);box-shadow:0 0 28px rgba(220,180,80,.10);}
 .dcard-icon{font-size:clamp(17px,4.2vw,26px);margin-bottom:5px;
@@ -697,9 +705,8 @@ canvas{
   border-radius:2px;padding:clamp(6px,1.4vh,10px) clamp(9px,2.1vw,15px);
   font-family:'Cinzel',serif;font-size:clamp(9px,2.4vw,11px);letter-spacing:.1em;
   cursor:pointer;pointer-events:auto;white-space:nowrap;text-transform:uppercase;
-  transition:all .2s;display:inline-flex;align-items:center;gap:6px;}
-.mbtn:hover{border-color:rgba(220,180,80,.45);color:#f0d9a0;
-  box-shadow:0 0 16px rgba(220,180,80,.14);}
+  transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s,transform .2s;display:inline-flex;align-items:center;gap:6px;}
+
 .mbtn:active{transform:scale(.96);}
 .mbtn .mi{font-size:1.05em;filter:sepia(.3) saturate(.8);opacity:.9;min-width:1.1em;text-align:center;}
 
@@ -739,6 +746,22 @@ canvas{
   #bossIntro .bi-sub{margin-bottom:10px}
   .bi-story{font-size:13px;margin:-4px auto 10px}
   #bossIntro .bi-hp{margin-bottom:12px}
+}
+
+/* Hover only for a mouse or trackpad: on a phone a tap leaves :hover stuck on. */
+@media (hover:hover) and (pointer:fine){
+.dcard:hover::after{opacity:1;}
+.mbtn:hover{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2);}
+.chapter-btn:hover{background:rgba(220,180,80,.15);border-color:rgba(220,180,80,.4);color:#fbbf24;}
+.ss-stage:hover:not(.locked){background:rgba(220,180,80,.18);border-color:rgba(220,180,80,.5);color:#fbbf24;}
+.dev-tool:hover{background:rgba(255,100,60,.15);border-color:rgba(255,100,60,.4);color:#ff8866;}
+.soc-btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22);}
+.bf-follow a:hover{background:rgba(220,180,80,.15);outline:none;}
+#tutCoach .tc-skip:hover{color:#fbbf24;}
+.dcard:hover::after{opacity:1;}
+.dcard:hover{border-color:rgba(220,180,80,.42);}
+.mbtn:hover{border-color:rgba(220,180,80,.45);color:#f0d9a0;
+  box-shadow:0 0 16px rgba(220,180,80,.14);}
 }
 </style>
 </head>
@@ -914,11 +937,11 @@ canvas{
       <div id="formLogin">
         <div style="margin-bottom:12px;">
           <label style="display:block;font-size:12px;color:rgba(255,255,255,.75);letter-spacing:.15em;text-transform:uppercase;margin-bottom:7px;">Email</label>
-          <input type="email" id="inLoginEmail" placeholder="your@email.com" autocomplete="email" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:13px 14px;color:#fff;font-size:15px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
+          <input type="email" id="inLoginEmail" placeholder="your@email.com" autocomplete="email" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:13px 14px;color:#fff;font-size:16px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
         </div>
         <div style="margin-bottom:16px;">
           <label style="display:block;font-size:12px;color:rgba(255,255,255,.75);letter-spacing:.15em;text-transform:uppercase;margin-bottom:7px;">Password</label>
-          <input type="password" id="inLoginPw" placeholder="••••••••" autocomplete="current-password" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:13px 14px;color:#fff;font-size:15px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
+          <input type="password" id="inLoginPw" placeholder="••••••••" autocomplete="current-password" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:13px 14px;color:#fff;font-size:16px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
         </div>
         <button onclick="doLogin()" style="width:100%;padding:15px;background:linear-gradient(135deg,#7c4a00,#c9952a,#e8b840);border:none;border-radius:4px;color:#0a0000;font-family:Georgia,serif;font-size:15px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;">Enter the Dojo</button>
         <div id="errLogin" style="color:#f87171;font-size:12px;text-align:center;min-height:18px;margin-top:8px;"></div>
@@ -929,19 +952,19 @@ canvas{
       <div id="formReg" style="display:none;">
         <div style="margin-bottom:11px;">
           <label style="display:block;font-size:12px;color:rgba(255,255,255,.75);letter-spacing:.15em;text-transform:uppercase;margin-bottom:7px;">Display Name</label>
-          <input type="text" id="inRegName" placeholder="SamuraiWarrior" maxlength="20" autocomplete="username" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:13px 14px;color:#fff;font-size:15px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
+          <input type="text" id="inRegName" placeholder="SamuraiWarrior" maxlength="20" autocomplete="username" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:13px 14px;color:#fff;font-size:16px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
         </div>
         <div style="margin-bottom:11px;">
           <label style="display:block;font-size:12px;color:rgba(255,255,255,.75);letter-spacing:.15em;text-transform:uppercase;margin-bottom:7px;">Email</label>
-          <input type="email" id="inRegEmail" placeholder="your@email.com" autocomplete="email" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:13px 14px;color:#fff;font-size:15px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
+          <input type="email" id="inRegEmail" placeholder="your@email.com" autocomplete="email" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:13px 14px;color:#fff;font-size:16px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
         </div>
         <div style="margin-bottom:11px;">
           <label style="display:block;font-size:12px;color:rgba(255,255,255,.75);letter-spacing:.15em;text-transform:uppercase;margin-bottom:7px;">Password</label>
-          <input type="password" id="inRegPw" placeholder="••••••••" autocomplete="new-password" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:13px 14px;color:#fff;font-size:15px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
+          <input type="password" id="inRegPw" placeholder="••••••••" autocomplete="new-password" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:13px 14px;color:#fff;font-size:16px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
         </div>
         <div style="margin-bottom:11px;">
           <label style="display:block;font-size:12px;color:rgba(255,255,255,.75);letter-spacing:.15em;text-transform:uppercase;margin-bottom:7px;">Confirm Password</label>
-          <input type="password" id="inRegPw2" placeholder="••••••••" autocomplete="new-password" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:13px 14px;color:#fff;font-size:15px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
+          <input type="password" id="inRegPw2" placeholder="••••••••" autocomplete="new-password" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:13px 14px;color:#fff;font-size:16px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
         </div>
         <div style="font-size:12px;color:rgba(255,255,255,.55);line-height:1.7;margin-bottom:12px;">By registering you agree to our <span onclick="showLegal('privacyP')" style="color:#fbbf24;cursor:pointer;">Privacy Policy</span> and <span onclick="showLegal('termsP')" style="color:#fbbf24;cursor:pointer;">Terms</span>.</div>
         <button onclick="doRegister()" style="width:100%;padding:15px;background:linear-gradient(135deg,#7c4a00,#c9952a,#e8b840);border:none;border-radius:4px;color:#0a0000;font-family:Georgia,serif;font-size:15px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;">Begin the Path</button>
@@ -1187,13 +1210,13 @@ canvas{
 
     <div style="margin-bottom:12px;">
       <label style="display:block;font-size:12px;color:rgba(255,255,255,.7);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px;">Message</label>
-      <textarea id="fbMsg" rows="4" placeholder="Describe what happened or what you'd like to see…" maxlength="500" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:10px 12px;color:#fff;font-size:13px;font-family:Georgia,serif;outline:none;resize:none;-webkit-appearance:none;box-sizing:border-box;"></textarea>
+      <textarea id="fbMsg" rows="4" placeholder="Describe what happened or what you'd like to see…" maxlength="500" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:10px 12px;color:#fff;font-size:16px;font-family:Georgia,serif;outline:none;resize:none;-webkit-appearance:none;box-sizing:border-box;"></textarea>
       <div style="text-align:right;font-size:11px;color:rgba(255,255,255,.35);margin-top:3px;"><span id="fbCount">0</span>/500</div>
     </div>
 
     <div style="margin-bottom:16px;">
       <label style="display:block;font-size:12px;color:rgba(255,255,255,.7);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px;">Email <span style="color:rgba(255,255,255,.35);font-size:11px;">(optional)</span></label>
-      <input type="email" id="fbEmail" placeholder="your@email.com" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:10px 12px;color:#fff;font-size:13px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
+      <input type="email" id="fbEmail" placeholder="your@email.com" style="width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:10px 12px;color:#fff;font-size:16px;outline:none;-webkit-appearance:none;box-sizing:border-box;">
     </div>
 
     <button onclick="submitFeedback()" id="fbSubmitBtn" class="rbtn pri" style="width:100%;pointer-events:auto;">Send Feedback ⚔️</button>
