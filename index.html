@@ -2749,6 +2749,7 @@ function _padPoll(){
   const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
   const want={ArrowLeft:ax<-.4||b(14),ArrowRight:ax>.4||b(15),ArrowDown:ay>.6||b(13)};
   for(const k in want)if(want[k]!==_pad.dir[k]){keys[k]=want[k];_pad.dir[k]=want[k];}
+  keys._padJump=b(0)||b(12);   // held state, for tap-or-hold jump height
   if(gState==='playing'&&!paused){
     if(edge(0)||edge(12))doJump();
     if(edge(2))doAtk();
@@ -3225,10 +3226,14 @@ function checkHit(move){
   // counted as a kill and the kill achievements, daily challenges and the
   // Total Kills board ran far ahead of real kills. dropCoins() counts kills.
 }
+// Short hop on release: how many frames a jump always gets, and how much of
+// the rising speed is kept when the button is let go early.
+const JUMP_MIN=7,JUMP_CUT=.55;
+function _jumpHeld(){return !!(keys.ArrowUp||keys.KeyW||keys._padJump);}
 function doJump(){if(_fin)return;if(_todome){_todomeInput('jump');return;}
   // Pressed just before landing with no jumps left: jump the moment you land.
   if(gState==='playing'&&!paused&&(P.jumps<=0||(tStop>0&&tStop<=12))){_jmpBuf=BUF_FRAMES;return;}
-  if(gState==='playing'&&P.jumps>0&&tStop<=0&&!paused){_jmpBuf=0;P.vy=P.jp;P.gnd=false;P.jumps--;sfx.jump();spawnP(P.x+P.w/2,P.y+P.h,P.jumps===1?'#4a5568':'#e2e8f0',5);}}
+  if(gState==='playing'&&P.jumps>0&&tStop<=0&&!paused){_jmpBuf=0;P.vy=P.jp;P.gnd=false;P.jumps--;P.jT=0;P.jCut=_jumpHeld();sfx.jump();spawnP(P.x+P.w/2,P.y+P.h,P.jumps===1?'#4a5568':'#e2e8f0',5);}}
 function doDash(){if(_todome||_fin)return;if(gState==='playing'&&P.dashCD<=0&&tStop<=0&&!paused){P.dash=true;P.dashT=8+dshLvl*2;P.dashCD=42;P.inv=P.dashT+6;sfx.dash();shake(4);spawnP(P.x+P.w/2,P.y+P.h/2,'rgba(255,255,255,.6)',7);}}
 // ── Parry payoff ──────────────────────────────────────────────────────────
 // PUNISH_FRAMES is deliberately shorter than the combo window so the window
@@ -4002,6 +4007,13 @@ function update(){
     if(keys.ArrowLeft||keys.KeyA){P.vx-=1.75;P.face=-1;}
     if(keys.ArrowRight||keys.KeyD){P.vx+=1.75;P.face=1;}
     P.vx*=.81;P.vy+=(levelMod==='feather'?.38:.57);
+    // Tap for a short hop, hold for the full jump. Only for a jump started by
+    // a held key, button or pad (a buffered jump or a scripted one is always
+    // full), and never cut before JUMP_MIN frames, so a quick phone tap still
+    // gets most of a jump.
+    if(P.jCut){P.jT++;
+      if(P.vy>=0)P.jCut=false;
+      else if(P.jT>=JUMP_MIN&&!_jumpHeld()){P.vy*=JUMP_CUT;P.jCut=false;}}
   }
   // parry is edge-triggered via keydown/_parryHeld — no held check needed here
 

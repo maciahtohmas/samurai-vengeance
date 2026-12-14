@@ -15,7 +15,7 @@ Done on main, waiting for the release after Dec 15:
 - ZzFX combat sounds (from the KilledByAPixel/ZzFX repo)
 
 Next, in this order:
-1. **Jump feel, from Celeste's published player code (NoelFB/Celeste, Player.cs).** Coyote time (a jump still works for a moment after running off a ledge) and variable jump height (tap for a short hop, hold for a full jump). Borrow the ideas, not the code.
+1. **Jump feel, from Celeste's published player code (NoelFB/Celeste, Player.cs).** Done Dec 14: tap for a short hop, hold for the full jump. Coyote time wasn't needed: walking off a ledge already keeps both jumps of the double jump, which is more forgiving than coyote time.
 2. **Boss effects.** Bigger sparks, sound and screen effects for boss phase changes and the finisher, to match the new hit sparks.
 3. **Phone controls and performance.** These are research sessions 4 and 5. Use PixiJS (faster drawing) only if the numbers show phones lagging. It would be a large change, so only make it when the data says so.
 
