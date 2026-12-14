@@ -4266,17 +4266,23 @@ function _hopPlan(e){
 function _hopStart(e,pl){
   const ty=pl.l.y-e.h,dy=ty-e.y,up=dy<0;
   const T=up?34:Math.round(22+Math.min(26,Math.abs(dy)/8));
-  e.hop={t:0,T,vx:(pl.tx-e.x)/T,vy:(dy-HOP_G*T*(T-1)/2)/T,tx:pl.tx,ty,lo:pl.lo,hi:pl.hi};
+  e.hop={w:HOP_WIND,t:0,T,vx:(pl.tx-e.x)/T,vy:(dy-HOP_G*T*(T-1)/2)/T,tx:pl.tx,ty,lo:pl.lo,hi:pl.hi};
   e.face=pl.tx>e.x?1:-1;e.gnd=false;
   if(up)_dust(e.x+e.w/2,e.y+e.h-2,e.face);
 }
 // Returns true while the enemy is in the air (it skips its patrol then).
+// Frames an enemy crouches before it leaves the ground, and squashes after it
+// lands, so a jump reads as a jump instead of a float.
+const HOP_WIND=6,HOP_LAND=9;
 function _hopTick(e){
+  if(e.landT>0)e.landT--;
   if(e.hop){
-    const h=e.hop;h.t++;e.x+=h.vx;e.y+=h.vy;h.vy+=HOP_G;
+    const h=e.hop;
+    if(h.w>0){h.w--;return true;}
+    h.t++;e.x+=h.vx;e.y+=h.vy;h.vy+=HOP_G;
     if(h.t>=h.T){
       e.x=h.tx;e.y=h.ty;e.patMin=h.lo;e.patMax=Math.max(h.lo,h.hi);
-      e.hop=null;e.gnd=true;e.face=P.x>e.x?1:-1;
+      e.hop=null;e.gnd=true;e.face=P.x>e.x?1:-1;e.landT=HOP_LAND;
       _dust(e.x+e.w/2,e.y+e.h-2,1);_dust(e.x+e.w/2,e.y+e.h-2,-1);
     }
     return true;
@@ -5050,7 +5056,7 @@ function drawGame(){
   // below the box (feet at 58 on a 52-tall player, 62 on the 56-tall enemy
   // skeleton); the boss's feet land exactly on his box.
   if(P.hp>0)_contactShadow(P.x+P.w/2,P.y+P.h+6,P.w*.95,P.gnd?1:Math.max(0,1-(_groundY-(P.y+P.h))/160));
-  enemies.forEach(e=>{if(e.hp>0&&e.type!=='tengu')_contactShadow(e.x+e.w/2,e.y+e.h+(e.isBoss?0:6),e.w*(e.isBoss?1.05:.95),1);});
+  enemies.forEach(e=>{if(e.hp>0&&e.type!=='tengu')_contactShadow(e.x+e.w/2,e.y+e.h+(e.isBoss?0:6),e.w*(e.isBoss?1.05:.95),e.hop&&e.hop.w<=0?0:1);});   // no shadow mid-jump: it would float under the feet
 
   // PLAYER
   _finDrawWorld();
@@ -6785,7 +6791,8 @@ function drawEnemy(e){
   // inherits the flinch, the attack wind-up and the death collapse computed
   // below instead of quantising them to a row of frames.
   if(_epartsReady&&!e.isBoss&&e.type!=='tengu'){
-    const eMov=Math.abs(e.vx)>.1;
+    const hp=e.hop,air=!!(hp&&hp.w<=0);
+    const eMov=!hp&&Math.abs(e.vx)>.1;
     const ph=e.ph||e.an*.22,st=Math.sin(ph);
     const spd=Math.min(1,Math.abs(e.vx)/2.5);
     const hurt=(e.hurtT||0)/7;
@@ -6809,11 +6816,26 @@ function drawEnemy(e){
     // per stride), and leans into the walk.
     gx.translate(hurt*hurt*8*(e.hurtDir||1)*e.face, -Math.abs(Math.cos(ph))*(eMov?2.4*spd+.6:0)+Math.sin(e.an*.055)*(eMov?.6:1.8));
     if(eMov){gx.translate(0,56);gx.rotate(.07*spd);gx.translate(0,-56);}
+    // Jump pose: crouch before takeoff, stretch and lean toward the landing
+    // spot in the air, squash on touchdown. Pivot is the feet (y=62).
+    {
+      let sq=0;
+      if(hp&&hp.w>0)sq=1-hp.w/HOP_WIND;
+      else if(e.landT>0)sq=e.landT/HOP_LAND;
+      if(sq>0){gx.translate(0,62);gx.scale(1+.12*sq,1-.16*sq);gx.translate(0,-62);}
+      if(air){const up=hp.vy<0?1:0;
+        gx.translate(0,62);gx.rotate(.14);gx.scale(.95+.05*(1-up),1.05-.05*(1-up));gx.translate(0,-62);}
+    }
     if(eMov&&e.gnd!==false&&Math.abs(Math.cos(ph))>.985&&(e._dustT||0)<e.an-8){e._dustT=e.an;_dust(e.x+e.w/2-e.face*4,e.y+e.h-2,e.face);}
 
     const crouch=eMov?.45:1;            // settles into a fighting crouch when still
     gx.translate(0,1.1*crouch);         // bent knees: the body sinks to keep the feet down
     const eleg=(dir,al)=>{
+      if(air){   // legs tucked: knees up, feet back
+        gx.save();gx.translate(HX,HY);gx.rotate(dir>0?-.95:-.45);
+        drawEPart('thigh',0,0,0,1,al);gx.translate(0,KN);gx.rotate(dir>0?1.45:1.05);
+        drawEPart('shin',0,0,0,1,al);gx.restore();return;
+      }
       gx.save();gx.translate(HX,HY);gx.rotate(st*dir*(eMov?.30+.22*spd:.06)-dir*.16*crouch);
       // The trailing leg lifts its foot off the ground on the way forward.
       drawEPart('thigh',0,0,0,1,al);
