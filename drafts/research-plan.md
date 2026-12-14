@@ -3,6 +3,8 @@
 Started Dec 9, 2026, at Maciah's request, modeled on the CivForward 30-day research plan.
 Goal: make the game better a little at a time, using real sources and the game's own numbers.
 
+The bigger plan these sessions feed is in drafts/roadmap.md (Phase 1: game feel). Coyote time and variable jump height from Celeste's player code come next after the Dec 14 game-feel work.
+
 ## Rules for every session
 
 1. Take the next session in the table that has no row in the log.
