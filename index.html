@@ -7110,6 +7110,15 @@ function drawEnemy(e){
     const spd=Math.min(1,Math.abs(e.vx)/2.5);
     const hurt=(e.hurtT||0)/7;
     const sw=e.atkCD>62?(e.atkCD-62)/20:0;
+    // Ready: when the player stands in strike range on the same footing and
+    // this enemy can hit, the sword comes up overhead. Drawing only (contact
+    // still decides the hit), but it is the tell: a raised blade means parry.
+    {
+      const dx=Math.abs((P.x+P.w/2)-(e.x+e.w/2)),same=P.gnd&&Math.abs((e.y+e.h)-(P.y+P.h))<34;
+      const want=(!e.dieAt&&!hp&&same&&e.atkCD<=0&&dx<110)?Math.min(1,(110-dx)/45):0;
+      e._rdy=(e._rdy||0)+(want-(e._rdy||0))*.22;
+    }
+    const rdy=sw>0?0:e._rdy;
     // HY is derived, not guessed: foot = HY + KN + shinHeight*(1-pivotY),
     // and the skeleton wants the foot at y=62.
     // The ENEMY skeleton stands on y=56 (its procedural legs run 40..56), not
@@ -7129,6 +7138,9 @@ function drawEnemy(e){
     // per stride), and leans into the walk.
     gx.translate(hurt*hurt*8*(e.hurtDir||1)*e.face, -Math.abs(Math.cos(ph))*(eMov?2.4*spd+.6:0)+Math.sin(e.an*.055)*(eMov?.6:1.8));
     if(eMov){gx.translate(0,56);gx.rotate(.07*spd);gx.translate(0,-56);}
+    // Flinch: the hit snaps the body back over the feet and the knees give;
+    // ready: coils back a touch with the sword up.
+    {const tip=-hurt*.24-rdy*.05;if(tip){gx.translate(0,62);gx.rotate(tip);gx.translate(0,-62);}}
     // Jump pose: crouch before takeoff, stretch and lean toward the landing
     // spot in the air, squash on touchdown. Pivot is the feet (y=62).
     {
@@ -7141,7 +7153,7 @@ function drawEnemy(e){
     }
     if(eMov&&e.gnd!==false&&Math.abs(Math.cos(ph))>.985&&(e._dustT||0)<e.an-8){e._dustT=e.an;_dust(e.x+e.w/2-e.face*4,e.y+e.h-2,e.face);}
 
-    const crouch=eMov?.45:1;            // settles into a fighting crouch when still
+    const crouch=Math.max(eMov?.45:1,hurt*1.6,rdy*1.3);   // fighting crouch; buckles when hit, sinks when ready
     gx.translate(0,1.1*crouch);         // bent knees: the body sinks to keep the feet down
     const eleg=(dir,al)=>{
       if(air){   // legs tucked: knees up, feet back
@@ -7160,9 +7172,9 @@ function drawEnemy(e){
     // player's, read off atkCD instead of atkT.
     // Rest: upper arm angled forward, forearm raised, sword held up in guard.
     // Strike: arm goes from raised high down through the cut.
-    const eArm=-.35-sw*1.5+st*(eMov?.12:0)+hurt*.4;
-    const eElb=-.75+sw*.35;
-    const eBlade=sw>0?-Math.PI/2-.6+(1-sw)*2.5:-Math.PI/2+.75;   // chop follows through low
+    const eArm=-.35-sw*1.5-rdy*1.35+st*(eMov?.12:0)+hurt*.55;
+    const eElb=-.75+sw*.35+rdy*.25+hurt*.45;
+    const eBlade=sw>0?-Math.PI/2-.6+(1-sw)*2.5:-Math.PI/2+.75-rdy*1.3+hurt*.7;   // chop follows through low
 
     eleg(-1,FAR);
     // Far arm: two-handed grip. Its fist is placed on the handle just behind
@@ -7187,7 +7199,7 @@ function drawEnemy(e){
       gx.restore();
     }
     eleg(1,1);
-    drawEPart('torso',0,0,-hurt*.25);
+    drawEPart('torso',0,0,-hurt*.32-rdy*.06);
     gx.save();gx.translate(SX,SY);gx.rotate(eArm);
     drawEPart('uparm',0,0,0);
     drawEPart('sode',-1,-1.5,-eArm*.5);         // shoulder guard rides the arm
