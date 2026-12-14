@@ -130,3 +130,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 14, 2026 | 23 | Gamezebo, editor@gamezebo.com (TikTok clip link) | |
 | Dec 14, 2026 | 24 | Indie Games Plus, editors@indiegamesplus.com | |
 | Dec 14, 2026 | 25 | Warp Door, warpdoor@gmail.com | |
+| Dec 14, 2026 | 26 | IndieForGames, Submit Your Game form | |
