@@ -1890,19 +1890,84 @@ let AC;
 let SFXG;
 // Every sound effect goes through one gain node so the Volume slider in
 // Settings has something to control. It used to save a number nobody read.
-function getAC(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();SFXG=AC.createGain();SFXG.gain.value=(typeof CFG!=='undefined'?CFG.vol:70)/100;SFXG.connect(AC.destination);}return AC;}
+function getAC(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();SFXG=AC.createGain();SFXG.gain.value=(typeof CFG!=='undefined'?CFG.vol:70)/100;SFXG.connect(AC.destination);try{_zzWarm(AC);}catch(e){}}return AC;}
 function tone(f,t,d,v,a,dc){try{const c=getAC(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(SFXG);o.type=t||'sine';o.frequency.setValueAtTime(f,c.currentTime);g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(v||.3,c.currentTime+(a||.01));g.gain.exponentialRampToValueAtTime(.001,c.currentTime+(d||.2)+(dc||.05));o.start();o.stop(c.currentTime+(d||.2)+(dc||.05)+.05);}catch(e){}}
 function noise(dur,vol,freq){try{const c=getAC(),buf=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const src=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=freq||1200;src.buffer=buf;src.connect(f);f.connect(g);g.connect(SFXG);g.gain.setValueAtTime(vol||.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);src.start();src.stop(c.currentTime+dur);}catch(e){}}
+// ── ZZFX SOUND LAYERS ──
+// Sample generator adapted from ZzFX Micro v1.4.0 by Frank Force
+// (MIT License, Copyright 2019 Frank Force, github.com/KilledByAPixel/ZzFX).
+// Changed here: returns samples instead of playing them, so each sound is
+// built once, cached in a few random variations, and played through the
+// game's own effects bus (SFXG) so the volume and mute settings apply.
+// Parameter order is ZzFX's: volume, randomness, frequency, attack, sustain,
+// release, shape, shapeCurve, slide, deltaSlide, pitchJump, pitchJumpTime,
+// repeatTime, noise, modulation, bitCrush, delay, sustainVolume, decay,
+// tremolo, filter (positive = high-pass, negative = low-pass).
+function _zzGen(volume=1,randomness=.05,frequency=220,attack=0,sustain=0,release=.1,shape=0,shapeCurve=1,slide=0,deltaSlide=0,pitchJump=0,pitchJumpTime=0,repeatTime=0,noise=0,modulation=0,bitCrush=0,delay=0,sustainVolume=1,decay=0,tremolo=0,filter=0){
+  const sampleRate=44100,PI2=Math.PI*2,abs=Math.abs,sign=v=>v<0?-1:1;
+  let startSlide=slide*=500*PI2/sampleRate/sampleRate,
+      startFrequency=frequency*=(1+randomness*2*Math.random()-randomness)*PI2/sampleRate,
+      modOffset=0,repeat=0,crush=0,jump=1,length,b=[],t=0,i=0,s=0,f;
+  const quality=2,w=PI2*abs(filter)*2/sampleRate,cos=Math.cos(w),alpha=Math.sin(w)/2/quality,
+      a0=1+alpha,a1=-2*cos/a0,a2=(1-alpha)/a0,b0=(1+sign(filter)*cos)/2/a0,b1=-(sign(filter)+cos)/a0,b2=b0;
+  let x2=0,x1=0,y2=0,y1=0;
+  attack=attack*sampleRate||9;decay*=sampleRate;sustain*=sampleRate;release*=sampleRate;delay*=sampleRate;
+  deltaSlide*=500*PI2/sampleRate**3;modulation*=PI2/sampleRate;pitchJump*=PI2/sampleRate;pitchJumpTime*=sampleRate;
+  repeatTime=repeatTime*sampleRate|0;
+  for(length=attack+decay+sustain+release+delay|0;i<length;b[i++]=s*volume){
+    if(!(++crush%(bitCrush*100|0))){
+      s=shape?shape>1?shape>2?shape>3?shape>4?(t/PI2%1<shapeCurve/2)*2-1:Math.sin(t**3):Math.max(Math.min(Math.tan(t),1),-1):1-(2*t/PI2%2+2)%2:1-4*abs(Math.round(t/PI2)-t/PI2):Math.sin(t);
+      s=(repeatTime?1-tremolo+tremolo*Math.sin(PI2*i/repeatTime):1)*(shape>4?s:sign(s)*abs(s)**shapeCurve)*
+        (i<attack?i/attack:i<attack+decay?1-((i-attack)/decay)*(1-sustainVolume):i<attack+decay+sustain?sustainVolume:i<length-delay?(length-i-delay)/release*sustainVolume:0);
+      s=delay?s/2+(delay>i?0:(i<length-delay?1:(length-i)/delay)*b[i-delay|0]/2/volume):s;
+      if(filter)s=y1=b2*x2+b1*(x2=x1)+b0*(x1=s)-a2*y2-a1*(y2=y1);
+    }
+    f=(frequency+=slide+=deltaSlide)*Math.cos(modulation*modOffset++);
+    t+=f+f*noise*(i*i*PI2%2-1);
+    if(jump&&++jump>pitchJumpTime){frequency+=pitchJump;startFrequency+=pitchJump;jump=0;}
+    if(repeatTime&&!(++repeat%repeatTime)){frequency=startFrequency;slide=startSlide;jump||=1;}
+  }
+  return b;
+}
+// The game's own sound designs, in ZzFX parameters.
+const ZZ={
+  cut:   [.55,.15,1100,0,.01,.09,4,1,-30,0,0,0,0,1.6,0,0,0,1,.01,0,2400],   // blade bites in: bright noisy tick
+  thud:  [.8,.1,95,0,.02,.16,0,2,-2,0,0,0,0,.4,0,.08,0,1,.02,0,-900],      // body of the hit: low thump, a little grit
+  spark: [.28,.3,2900,0,0,.06,1,1,40,0,0,0,0,.6,0,0,.02,1,0,0,1800],      // spark crackle on top
+  clang: [.5,.04,1250,0,.02,.32,1,1,0,0,0,0,0,0,7.3,0,0,.7,.04,0,600],     // parry: struck steel
+  whoosh:[.38,.2,420,.02,.03,.1,4,1,-9,0,0,0,0,2.2,0,0,0,1,.02,0,-2600],  // swing through air
+  whistle:[.22,.05,1500,.01,.04,.16,0,1,-6,0,0,0,0,.08,0,0,0,1,0,0,0]       // arrow in flight
+};
+const _zzCache={};
+function _zzBuild(c,name){
+  return _zzCache[name]||(_zzCache[name]=[0,1,2].map(()=>{const s=_zzGen(...ZZ[name]),b=c.createBuffer(1,s.length,44100);b.getChannelData(0).set(s);return b;}));
+}
+// Build every sound a few frames apart as soon as audio starts, so the first
+// hit of a session doesn't stall a phone while its samples are generated.
+function _zzWarm(c){Object.keys(ZZ).forEach((k,i)=>setTimeout(()=>{try{_zzBuild(c,k);}catch(e){}},200+i*90));}
+function zz(name,vol){
+  try{
+    if(typeof CFG!=='undefined'&&!CFG.sfx)return;
+    const c=getAC(),v=_zzBuild(c,name);
+    const src=c.createBufferSource(),g=c.createGain();
+    src.buffer=v[Math.random()*3|0];src.playbackRate.value=.94+Math.random()*.12;
+    g.gain.value=(vol===undefined?1:vol)*.35;src.connect(g);g.connect(SFXG);src.start();
+  }catch(e){}
+}
 const sfx={
-  slash:()=>{tone(260,'sawtooth',.07,.32,.003);tone(520,'sawtooth',.05,.15,.003);noise(.06,.1,2000);},
-  hit:()=>{tone(130,'square',.1,.42,.003);tone(70,'sawtooth',.09,.25,.003);noise(.09,.14,800);tone(52,'sine',.14,.32,.002,.08);},
+  // Swing: air whoosh with a thin edge. Hit: blade bite, body thump and a
+  // spark crackle, each in three random takes at slightly varied pitch, so a
+  // long combo doesn't sound like one sample on repeat. The low sine stays
+  // underneath for weight.
+  slash:()=>{zz('whoosh');tone(520,'sawtooth',.04,.07,.003);},
+  hit:()=>{zz('cut');zz('thud');zz('spark');tone(52,'sine',.14,.26,.002,.08);},
   // Boss defeated: a deep boom under a falling metallic ring.
   bossDown:()=>{tone(48,'sine',.6,.5,.004,.5);noise(.5,.22,300);tone(880,'triangle',.5,.12,.002,.4);setTimeout(()=>tone(587,'triangle',.6,.1,.002,.5),180);},
   // Boss enters phase two: a low growl that drops in pitch.
   roar:()=>{try{const c=getAC(),o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.connect(g);g.connect(SFXG);o.frequency.setValueAtTime(180,c.currentTime);o.frequency.exponentialRampToValueAtTime(55,c.currentTime+.7);g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.32,c.currentTime+.05);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.8);o.start();o.stop(c.currentTime+.85);}catch(e){}noise(.5,.16,500);},
   jump:()=>{tone(360,'sine',.04,.16,.01);tone(540,'sine',.03,.09,.01);},
   dash:()=>{tone(700,'sawtooth',.03,.26,.002);noise(.04,.06,3000);},
-  parry:()=>{tone(1480,'triangle',.05,.30,.001);tone(1050,'sine',.10,.48,.001);tone(800,'sine',.15,.26,.001,.14);noise(.03,.05,6000);},
+  parry:()=>{zz('clang',.9);tone(1480,'triangle',.05,.22,.001);tone(1050,'sine',.10,.48,.001);tone(800,'sine',.15,.26,.001,.14);noise(.03,.05,6000);},
   // Second layer on a successful parry: a high metallic ring that hangs a
   // moment after the clang. Louder and longer on boss parries.
   parryRing:s=>{tone(2637,'sine',.38,.11*s,.001,.2);tone(3951,'sine',.26,.05*s,.001,.15);setTimeout(()=>tone(1975,'triangle',.3,.07*s,.002,.15),40);},
@@ -1910,7 +1975,7 @@ const sfx={
   coin:()=>{tone(740,'sine',.04,.16,.004);setTimeout(()=>tone(940,'sine',.03,.11,.004),55);},
   die:()=>{tone(105,'sawtooth',.25,.42,.01);noise(.3,.18,400);setTimeout(()=>tone(65,'sawtooth',.18,.36,.01),180);},
   lvl:()=>{[460,620,840].forEach((f,i)=>setTimeout(()=>tone(f,'sine',.09,.32,.01),i*110));},
-  proj:()=>{tone(520,'square',.03,.16,.001);},
+  proj:()=>{zz('whistle');tone(520,'square',.03,.08,.001);},
   rain:()=>{noise(.05,.03,800);},
   thunder:()=>{noise(.4,.35,200);tone(60,'sawtooth',.15,.2,.002);}
 };
