@@ -124,3 +124,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 13, 2026 | 19 | Gaminerd, review request form | |
 | Dec 13, 2026 | 21 | JayIsGames, contact@jayisgames.com (they also sell paid promotion; not requested) | |
 | Dec 13, 2026 | 22 | Indie Game Reviewer, Get Reviewed form (TikTok clip as trailer) | |
+| Dec 14, 2026 | 5 | VFW replied: Lynn Rolf (Programs Director) introduced Scott Killebrew, CTG Community Manager, communitymanager@vfw-ctg.org. Reply drafted to Scott, Lynn moved to bcc. | REPLY |
