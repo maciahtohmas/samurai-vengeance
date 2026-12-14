@@ -761,7 +761,8 @@ exports.handler = async (event) => {
     return {
       statusCode: 200,
       headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
-      body: renderReport(days.slice(0, 7), days, errHtml).replace('<footer>', admin + '\n<footer>'),
+      // Weekly champion sits right under the 30-day graph, above errors and the daily blocks.
+      body: renderReport(days.slice(0, 7), days, admin + '\n' + errHtml),
     };
   }
 
