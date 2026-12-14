@@ -2137,8 +2137,15 @@ let rainIntensity=0,thunderTimer=0,lightning=0,_parryHeld=false,_prevLvlCoins=0;
 // the Ki freeze, which lasts 75 frames and tints the screen blue.
 // Tunable from the dev panel, because the right length is a matter of feel
 // and cannot be reasoned out. Persisted so a reload does not lose the setting.
-let HIT_STOP = 2;   // frames frozen when a strike lands
+let HIT_STOP = 3;   // frames frozen when a strike lands (was 2: hits read light)
 let _hStop = 0;
+// Input buffer. A press that arrives a moment too early (the last frames of a
+// swing, a hit freeze, or just before landing) used to be thrown away, which
+// on a phone reads as "the button didn't work". Now it is held for a few
+// frames and fires as soon as it can. One press, one action: holding or
+// mashing doesn't queue more than one.
+const BUF_FRAMES = 7;
+let _atkBuf = 0, _jmpBuf = 0;
 let PARRY_STOP = 6;
 try{ const _ps=parseInt(localStorage.getItem('sv5_parrystop')); if(_ps>=0&&_ps<=20) PARRY_STOP=_ps; }catch(e){}
 let _pStop = 0;
@@ -2871,8 +2878,11 @@ function bottomUIBand(){
 function doAtk(){
   if(_fin)return;
   if(_todome){_todomeInput('atk');return;}
-  if(gState!=='playing'||tStop>0||paused)return;
-  if(P.atk)return; // mid-swing, buffer ignored (prevents spam)
+  if(gState!=='playing'||paused)return;
+  // Too early: remember it briefly instead of dropping it (see BUF_FRAMES).
+  // Long freezes (a special, a boss beat) are not buffered through.
+  if(P.atk||tStop>0){if(tStop<=12)_atkBuf=BUF_FRAMES;return;}
+  _atkBuf=0;
 
   // A landed parry opens a punish window, and the next swing IS the finisher
   // whatever the chain was doing. This is the payoff that makes reading an
@@ -3140,7 +3150,10 @@ function checkHit(move){
   // counted as a kill and the kill achievements, daily challenges and the
   // Total Kills board ran far ahead of real kills. dropCoins() counts kills.
 }
-function doJump(){if(_fin)return;if(_todome){_todomeInput('jump');return;}if(gState==='playing'&&P.jumps>0&&tStop<=0&&!paused){P.vy=P.jp;P.gnd=false;P.jumps--;sfx.jump();spawnP(P.x+P.w/2,P.y+P.h,P.jumps===1?'#4a5568':'#e2e8f0',5);}}
+function doJump(){if(_fin)return;if(_todome){_todomeInput('jump');return;}
+  // Pressed just before landing with no jumps left: jump the moment you land.
+  if(gState==='playing'&&!paused&&(P.jumps<=0||(tStop>0&&tStop<=12))){_jmpBuf=BUF_FRAMES;return;}
+  if(gState==='playing'&&P.jumps>0&&tStop<=0&&!paused){_jmpBuf=0;P.vy=P.jp;P.gnd=false;P.jumps--;sfx.jump();spawnP(P.x+P.w/2,P.y+P.h,P.jumps===1?'#4a5568':'#e2e8f0',5);}}
 function doDash(){if(_todome||_fin)return;if(gState==='playing'&&P.dashCD<=0&&tStop<=0&&!paused){P.dash=true;P.dashT=8+dshLvl*2;P.dashCD=42;P.inv=P.dashT+6;sfx.dash();shake(4);spawnP(P.x+P.w/2,P.y+P.h/2,'rgba(255,255,255,.6)',7);}}
 // ── Parry payoff ──────────────────────────────────────────────────────────
 // PUNISH_FRAMES is deliberately shorter than the combo window so the window
@@ -3345,7 +3358,7 @@ function initLevel(){
   try{ const _k=_dcKey(lvl); ST.attemptsByStage[_k]=(ST.attemptsByStage[_k]||0)+1; }catch(e){}
   enemies=[];ledges=[];particles=[];coinEs=[];projs=[];floats=[];_embers=[];
   slashes=[];blasts=[];bloodSplats=[];splashes=[];corpses=[];
-  combo=0;comboT=0;maxCombo=Math.max(maxCombo,0);lvlCoins=0;lvlStartT=gt;_fightDmg=0;_arrowFX=[];_lastTodome=null;_todome=null;P.trail=[];P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
+  combo=0;comboT=0;maxCombo=Math.max(maxCombo,0);lvlCoins=0;lvlStartT=gt;_fightDmg=0;_arrowFX=[];_lastTodome=null;_todome=null;_atkBuf=0;_jmpBuf=0;P.trail=[];P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
   _prevLvlCoins=0;
   // Clear any in-flight death collapse — a revive or a restart must not
   // drop the player back in mid-fall, face down and fading out.
@@ -3954,6 +3967,9 @@ function update(){
   if(P.atkT>0)P.atkT--;else P.atk=false;
   if(P.punishT>0)P.punishT--;
   if(P.comboWindow>0)P.comboWindow--; else if(!P.atk) P.comboStep=0; // reset if window expires
+  // Buffered presses fire on the first frame they are allowed.
+  if(_atkBuf>0){_atkBuf--;if(!P.atk&&tStop<=0){_atkBuf=0;doAtk();}}
+  if(_jmpBuf>0){_jmpBuf--;if(P.jumps>0&&tStop<=0){_jmpBuf=0;doJump();}}
 
   const cfg=DIFF[diff];
   enemies.forEach(e=>{
