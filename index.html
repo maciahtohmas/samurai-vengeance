@@ -8138,6 +8138,9 @@ function retryGame(){document.getElementById('goScreen').classList.remove('activ
   gState='playing';deaths4Ad=0;P.hp=P.maxHp;P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;combo=0;comboT=0;initLevel();}
 function goMenu(){
   try{_assistRestore(false);}catch(e){}
+  // The game loop stops on the menu, so the hint pill never got its hide
+  // tick and stayed on top of the menu buttons. Park it like a pause does.
+  try{if(_hintCur||_hintFlashT){_hintFlashT=0;_hintHidden=!!_hintCur;}_hintHide();}catch(e){}
   saveData(); // persist progress before going to menu
   _releaseWakeLock();
   P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
