@@ -10,6 +10,7 @@ const ROWS=[
  ['cut 1',[0,.1,.2,.27,.34,.42,.55,.8].map(t=>({k:'atk',s:0,t}))],
  ['cut 2',[0,.1,.2,.27,.34,.42,.55,.8].map(t=>({k:'atk',s:1,t}))],
  ['cut 3',[0,.1,.2,.27,.34,.42,.55,.8].map(t=>({k:'atk',s:2,t}))],
+ ['double jump',[24,21,18,15,12,9,6,3].map(d=>({k:'tuck',d}))],
  ['dash',[{k:'dash'},{k:'walk',ph:1},{k:'walk',ph:2.5}]]];
 (async()=>{const b=await chromium.launch();const errs=[];const c=await b.newContext({viewport:{width:960,height:560},deviceScaleFactor:2});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_todome_seen','1');`);
@@ -26,7 +27,7 @@ for(const [name,cells] of ROWS){const row=[];
    if(q.k==='takeoff'){P.gnd=false;_wasGnd=false;P.vy=-11;_airT=2;P.jumps=1;_lastJumps=1;}
    if(q.k==='rise'){P.gnd=false;_wasGnd=false;P.vy=-6;_airT=20;P.jumps=1;_lastJumps=1;}
    if(q.k==='fall'){P.gnd=false;_wasGnd=false;P.vy=7;_airT=30;P.jumps=1;_lastJumps=1;}
-   if(q.k==='tuck'){P.gnd=false;_wasGnd=false;P.vy=-8;_airT=20;_dblT=q.d+1;P.jumps=0;_lastJumps=0;}
+   if(q.k==='tuck'){P.gnd=false;_wasGnd=false;P.vy=q.d>12?-9:q.d>6?-3:3;_airT=20;_dblT=q.d+1;P.jumps=0;_lastJumps=0;}
    if(q.k==='land'){_landT=q.l+1;}
    if(q.k==='dash'){P.dash=true;P.dashT=6;P.vx=17;}
    if(q.k==='atk'){P.atk=true;P.comboStep=q.s;P.maxAtk=COMBO_MOVES[q.s].maxAtk;P.atkT=Math.round(P.maxAtk*(1-q.t));}

@@ -2996,10 +2996,13 @@ function stancePose(state,st,sp){
     case 'takeoff':return {arm:-1.55, elbow:.55, blade:-.95,
                           hipF:-.10, hipB:.42, kneeF:.10, kneeB:.55,
                           crouch:-.6, lean:-.04};
-    // Double jump: a tight tuck, knees to the chest.
-    case 'tuck':  return {arm:-.95, elbow:1.25, blade:-.30,
-                          hipF:-1.35, hipB:-1.05, kneeF:2.35, kneeB:2.15,
-                          crouch:3.0, lean:.10};
+    // Double jump: knees driven up to the chest, back rounded over them,
+    // arms and sword pulled in tight. The leg rig scales knee bend by .35,
+    // hence the big knee numbers (about 2.2 and 2.0 radians of real bend).
+    // The near leg comes up higher than the far one, as a real tuck does.
+    case 'tuck':  return {arm:-.70, elbow:1.45, blade:-.15,
+                          hipF:-1.60, hipB:-1.15, kneeF:6.4, kneeB:5.8,
+                          crouch:-1.0, lean:.26};
     // Landing: knees take the weight and the sword drops low for balance.
     case 'land':  return {arm:-.20, elbow:-.55, blade:1.25,
                           hipF:-.55, hipB:.30, kneeF:1.35, kneeB:1.05,
@@ -5465,6 +5468,7 @@ function drawLantern(g,x,y){
 let _wasGnd=true,_landT=0,_drag=0,_parry=0,_spikeT=0;
 // Pose timers for the samurai: frames in the air, and the double-jump tuck.
 let _airT=0,_dblT=0,_lastJumps=2;
+const DBL_T=24;   // frames the double-jump tuck lasts, in and out
 let _stageKills=0;
 
 // ═══════════════════════════════════════════════════════
@@ -6249,6 +6253,7 @@ function drawPlayer(){
     sqY=1+Math.abs(v)*.10; sqX=1-Math.abs(v)*.08;
   }
   if(_landT>0){ const t=_landT/9; sqY=1-t*.20; sqX=1+t*.16; }
+  if(_dblT>0&&!P.gnd){ const t=1-_dblT/DBL_T,w=t<.25?t/.25:t<.6?1:Math.max(0,1-(t-.6)/.4); sqY=1-w*.06; sqX=1+w*.04; }
 
   // Secondary-motion lag. Cloth, armour plates and the helmet crest all hang
   // off the body, so they trail it rather than tracking it exactly. Hoisted
@@ -6286,16 +6291,26 @@ function drawPlayer(){
   if(P.gnd){_airT=0;_dblT=0;}else{
     _airT++;
     // A second jump spends one of P.jumps while already airborne.
-    if((P.jumps||0)<_lastJumps&&_airT>1)_dblT=16;
+    if((P.jumps||0)<_lastJumps&&_airT>1)_dblT=DBL_T;
   }
   _lastJumps=P.jumps||0;
   if(_dblT>0)_dblT--;
   const _state=(atkT01>=0)?'attack'
               :(P.dash&&!dead)?'dash'
-              :!P.gnd?(_dblT>0?'tuck':(_airT<7&&(P.vy||0)<0)?'takeoff':(P.vy||0)<0?'rise':'fall')
+              :!P.gnd?((_airT<7&&(P.vy||0)<0)?'takeoff':(P.vy||0)<0?'rise':'fall')
               :_running?'run'
               :moving?'walk':'idle';
   let _sp=stancePose(_state,stride,spd);
+  // Double jump: blend INTO the tuck over the first quarter, hold it while
+  // he rises, then let the legs unfold toward the fall pose. A hard switch
+  // made the knees teleport up and drop back down.
+  let _tuckW=0;
+  if(_dblT>0&&!P.gnd&&_state!=='attack'&&_state!=='dash'&&!dead){
+    const t=1-_dblT/DBL_T,sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+    _tuckW=t<.25?sm(t/.25):t<.6?1:1-sm((t-.6)/.4);
+    const T=stancePose('tuck',0,0);
+    for(const k in _sp)_sp[k]=_sp[k]+((T[k]||0)-_sp[k])*_tuckW;
+  }
   // Landing blends from the deep crouch back to whatever he is doing next,
   // so it reads as a separate pose instead of only a squash of the sprite.
   if(_landT>0&&P.gnd&&_state!=='attack'&&!dead){
