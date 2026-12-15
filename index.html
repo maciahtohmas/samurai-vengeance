@@ -7095,11 +7095,16 @@ function drawEnemy(e){
 
     // Bow arm (the far arm) held out at the target; braces as he draws and
     // kicks on release. Its fist is where the bow's grip goes.
-    const r1=-1.5-pull*.06+snap*.25+(eMov?st*.06:0), r2=.06-pull*.06+snap*.2;
+    // Aim: the arrow flies straight at the player (see the shot in
+    // updateEnemy), so the bow arm swings to that angle as the string comes
+    // back. Clamped so he never aims through his own feet.
+    const _adx=Math.abs((P.x+P.w/2)-(e.x+e.w/2)),_ady=(P.y+P.h/2)-(e.y+e.h/3);
+    const aim=Math.max(-.6,Math.min(.6,Math.atan2(_ady,Math.max(1,_adx))))*Math.min(1,pull*1.4+snap);
+    const r1=-1.5-pull*.06+snap*.25+(eMov?st*.06:0)+aim, r2=.06-pull*.06+snap*.2;
     const bs=[SX-1.8,SY+.6];
     const e1=rot(0,UA,r1),e2=rot(-.4*.82,FF,r1+r2);
     const fist=[bs[0]+e1[0]+e2[0],bs[1]+e1[1]+e2[1]];
-    const tilt=pull*.10-snap*.06;
+    const tilt=pull*.10-snap*.06+aim;
     const nT=rot(-4.0,-23.3,tilt),nB=rot(-4.8,18.3,tilt);
     const top=[fist[0]+nT[0],fist[1]+nT[1]],bot=[fist[0]+nB[0],fist[1]+nB[1]];
     // String hand: rests on the string at the grip, comes back to the cheek.
