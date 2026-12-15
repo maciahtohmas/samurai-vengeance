@@ -2988,9 +2988,9 @@ function stancePose(state,st,sp){
     // Running: modeled on an AI-drawn run cycle (Dec 15 test): body pitched
     // well forward, hips low, a long stride, hands at the hip and the blade
     // carried level and forward.
-    case 'run':   return {arm:-.20+st*.10, elbow:-1.25, blade:1.60+st*.04,
-                          hipF:-st*.72, hipB:st*.72, kneeF:.85, kneeB:.85,
-                          crouch:3.6, lean:.30};
+    case 'run':   return {arm:.10+st*.08, elbow:-1.55, blade:1.66+st*.03,
+                          hipF:-.28-st*.62, hipB:-.28+st*.62, kneeF:1.9, kneeB:1.9,
+                          crouch:4.8, lean:.36};
     case 'walk':  return {arm:-.42+st*.12, elbow:-.22, blade:.55+st*.05,
                           hipF:-st*.34, hipB:st*.34, kneeF:.45, kneeB:.45,
                           crouch:.4, lean:.03};
@@ -6410,7 +6410,7 @@ function drawPlayer(){
       // positive and the stance's baseline bend is added on top.
       // Running, the leg swinging forward folds hard (heel to the seat) and the
       // planted leg stays long; walking keeps the gentle bend it always had.
-      const fold=_state==='run'?Math.max(0,Math.cos(walkT)*dir)*1.35+Math.max(0,-stride*dir)*.25
+      const fold=_state==='run'?Math.max(0,Math.cos(walkT)*dir)*.70+Math.max(0,-stride*dir)*.35
                                :Math.max(0,-stride*dir)*.45;
       gx.rotate(fold+knee*.35);
       drawPart('shin',0,0,0,1,alpha);
