@@ -3023,6 +3023,11 @@ function stancePose(state,st,sp){
                           hipF:-.55, hipB:.30, kneeF:1.35, kneeB:1.05,
                           crouch:5.2, lean:.14};
     // Dash: low and long, sword trailed behind.
+    // Taking a hit: knocked back off balance. Arms fly up, knees buckle,
+    // chest thrown back (lean is flipped when the blow comes from behind).
+    case 'hurt':  return {arm:-1.25, elbow:.95, blade:-.35,
+                          hipF:-.40, hipB:.30, kneeF:1.6, kneeB:1.1,
+                          crouch:3.2, lean:-.34};
     case 'dash':  return {arm:.35, elbow:-.25, blade:2.55,
                           hipF:-.85, hipB:.75, kneeF:.55, kneeB:.85,
                           crouch:3.2, lean:.30};
@@ -5483,7 +5488,8 @@ function drawLantern(g,x,y){
 // physics stays untouched — these are presentation values only.
 let _wasGnd=true,_landT=0,_drag=0,_parry=0,_spikeT=0;
 // Pose timers for the samurai: frames in the air, and the double-jump tuck.
-let _airT=0,_dblT=0,_lastJumps=2;
+let _airT=0,_dblT=0,_lastJumps=2,_hurtT=0,_hurtSide=-1,_lastHp=null;
+const HURT_T=14;   // frames the player's flinch lasts
 const DBL_T=28;   // frames the double-jump tuck lasts, in and out
 let _stageKills=0;
 
@@ -6335,6 +6341,17 @@ function drawPlayer(){
       _sp[k]=_sp[k]+((T[k]||0)-_sp[k])*_tuckW;
     }
   }
+  // Flinch: any drop of more than a point of HP (every damage source, one
+  // place) throws him off balance for HURT_T frames, eased out.
+  if(_lastHp!=null&&P.hp<_lastHp-1&&P.hp>0&&!dead){_hurtT=HURT_T;
+    const f=P.face||1;_hurtSide=(P.vx||0)*f>0?1:-1;}
+  _lastHp=P.hp;
+  if(_hurtT>0&&_state!=='attack'&&!dead){
+    const H=stancePose('hurt',0,0),u=_hurtT/HURT_T,w=u*u*(3-2*u);
+    H.lean*=-_hurtSide;
+    for(const k in _sp)_sp[k]=_sp[k]+((H[k]||0)-_sp[k])*w;
+  }
+  if(_hurtT>0)_hurtT--;
   // Landing blends from the deep crouch back to whatever he is doing next,
   // so it reads as a separate pose instead of only a squash of the sprite.
   if(_landT>0&&P.gnd&&_state!=='attack'&&!dead){
