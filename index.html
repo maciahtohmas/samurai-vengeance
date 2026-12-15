@@ -3594,6 +3594,7 @@ function modDmg(v){return levelMod==='glass'?v*2:v;}
 
 // ═══════════════════════════════════════════════════════
 function initLevel(){
+  _q1={t0:performance.now(),hp:null,sent:false};
   try{_storyPreload(lvl);_storyBossLine(lvl);}catch(e){}
   _inDailyBossRun=false;_lastRunDaily=false;
   // Only nextLevel() used to hide the boss bar, so jumping from a boss stage to
@@ -10179,12 +10180,32 @@ function _countSplashLeave(){
     _countOnce('leave','leave',{k:s<3?'s3':s<10?'s10':s<30?'s30':'long'});
   }catch(e){}
 }
+// Why people leave stage 1. Counts only, one event per detail, sent once per
+// stage-1 attempt when the player leaves mid-stage: how long they played,
+// touch or keys, phone upright or sideways, whether they were hit, and
+// whether they got a kill. iPhones often skip pagehide when switching away,
+// so this also fires when the tab is hidden (and the quit is counted there).
+let _q1=null;
+function _q1Leave(){
+  try{
+    if(!_q1||_q1.sent||gState!=='playing'||lvl!==1||_inDailyBossRun)return;
+    _q1.sent=true;
+    const s=(performance.now()-_q1.t0)/1000;
+    const port=innerHeight>innerWidth;
+    _count('quit',{v:lvl});
+    _count('q1',{k:s<10?'t10':s<30?'t30':s<60?'t60':'tlong'});
+    _count('q1',{k:_tutInput==='touch'?'touch':'keys'});
+    _count('q1',{k:port?'port':'land'});
+    _count('q1',{k:P.hp<P.maxHp?'hit':'nohit'});
+    _count('q1',{k:(_stageKills||0)>0?'k1':'k0'});
+  }catch(e){}
+}
 window.addEventListener('pagehide',()=>{
-  try{ if(gState==='playing')_count('quit',{v:lvl}); }catch(e){}
+  try{ if(gState==='playing'&&!(lvl===1&&_q1&&_q1.sent)){ if(lvl===1)_q1Leave(); else _count('quit',{v:lvl}); } }catch(e){}
   _countSplashLeave();
   _ctFlush();
 });
-document.addEventListener('visibilitychange',()=>{ if(document.hidden){_countSplashLeave();_ctFlush();} });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){_q1Leave();_countSplashLeave();_ctFlush();} });
 
 // Where the visit came from, as one of a fixed set of buckets.
 //

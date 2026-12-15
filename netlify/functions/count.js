@@ -101,6 +101,8 @@ const STORYK = new Set(['b1','b2','b3','b5','b7','b9','b10','b11','b13','b15','b
 const ENTERS = new Set(['play', 'tap', 'key', 'accept', 'decline']);
 // How long someone sat on the splash before leaving without entering.
 const LEAVES = new Set(['s3', 's10', 's30', 'long']);
+// Leaving mid stage 1: time played, input, orientation, hit or not, kill or not.
+const Q1 = new Set(['t10', 't30', 't60', 'tlong', 'touch', 'keys', 'port', 'land', 'hit', 'nohit', 'k0', 'k1']);
 // Interactive tutorial: shown, each step completed, finished, skipped, and
 // replayed from the menu. Where 'shown' and 'move' diverge is the first wall.
 const TUTS   = new Set(['shown', 'move', 'jump', 'attack', 'parry', 'dash', 'clear', 'done', 'skip', 'replay', 'saved']);
@@ -172,6 +174,10 @@ function fieldFor(body) {
   if (e === 'leave') {
     const k = String(body.k || '');
     return LEAVES.has(k) ? 'leave_' + k : null;
+  }
+  if (e === 'q1') {
+    const k = String(body.k || '');
+    return Q1.has(k) ? 'q1_' + k : null;
   }
   if (e === 'enter') {
     const k = String(body.k || '');
@@ -426,6 +432,13 @@ function renderReport(days, trendDays, extraTop) {
     const leaveBlock = leaves.length ? `<h3>Left on the splash, after</h3>
       <table class="walls"><tbody>${leaves.map(x => `<tr><th>${esc(LEAVE_LABEL[x.k])}</th><td class="n">${x.n}</td></tr>`).join('')}</tbody></table>
       <p class="note">Includes people who switched apps and came back later.</p>` : '';
+    const Q1_ROWS = [['Played under 10 seconds', 't10'], ['10 to 30 seconds', 't30'], ['30 to 60 seconds', 't60'], ['Over a minute', 'tlong'],
+      ['On a touch screen', 'touch'], ['On a keyboard', 'keys'], ['Phone upright', 'port'], ['Sideways or desktop', 'land'],
+      ['Had been hit', 'hit'], ['Not hit yet', 'nohit'], ['Got a kill first', 'k1'], ['No kill yet', 'k0']];
+    const q1N = Q1_ROWS.map(([, k]) => g('q1_' + k));
+    const q1Block = q1N.some(Boolean) ? `<h3>Left during stage 1</h3>
+      <table class="walls"><tbody>${Q1_ROWS.map(([l], i) => `<tr><th>${esc(l)}</th><td class="n">${q1N[i]}</td></tr>`).join('')}</tbody></table>
+      <p class="note">Each player who leaves mid stage 1 adds one to each group (time, input, screen, hit, kill).</p>` : '';
     const tShown = g('tut_shown');
     const TUT_ROWS = [['Saw the tutorial', 'shown'], ['Moved', 'move'], ['Defeated an enemy', 'attack'],
       ['Jumped', 'jump'], ['Landed a parry', 'parry'], ['Dashed', 'dash'], ['Cleared the stage', 'clear'], ['Finished it', 'done']];
@@ -449,6 +462,7 @@ function renderReport(days, trendDays, extraTop) {
       ${g('pad') ? `<p class="note">${g('pad')} connected a game controller.</p>` : ''}
       ${enterBlock}
       ${leaveBlock}
+      ${q1Block}
       ${comicBlock}
       ${storeBlock}
       ${hintBlock}
