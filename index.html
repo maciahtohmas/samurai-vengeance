@@ -2742,6 +2742,17 @@ let _groundY=0;
 // would still be swung at, shot at and counted.
 let corpses=[];
 const CORPSE_MS=850;
+// Shared fall for every death: knees buckle and the body sinks (to ~.2),
+// then it pitches over, speeding up like a real fall, hits the ground at
+// about .68 and rocks back a little before settling. rot is the topple in
+// radians, drop how far the hips sink, kneel 0..1 for rigs that can bend.
+function _fallCurve(d,full){
+  const c=v=>Math.max(0,Math.min(1,v)),sm=v=>{v=c(v);return v*v*(3-2*v);};
+  const kneel=sm(d/.22),t=c((d-.16)/.52);
+  let rot=t*t*full;
+  if(d>.68)rot-=Math.sin(c((d-.68)/.22)*Math.PI)*.09*full;   // impact rock
+  return {rot,drop:kneel*6+t*4,kneel};
+}
 // Move anything killed out of the live list and into corpses.
 function _reap(list){
   const alive=[];
@@ -6243,13 +6254,14 @@ function drawPlayer(){
     gx.fillStyle=dsg;
     gx.beginPath();gx.ellipse(e*20,56,22+e*18,6.5,0,0,Math.PI*2);gx.fill();
     gx.restore();
+    const fc=_fallCurve(dProg,1.22);
     gx.translate(0,58);
-    gx.rotate(e*1.22);                     // ~70°, sprawled forward
+    gx.rotate(fc.rot);                     // ~70°, sprawled forward
     gx.translate(0,-58);
     // Knees give out first, so the whole body drops before it pitches over.
     // Without this he pivots like a felled tree — stiff, and it sweeps him a
     // long way sideways, which on a narrow platform looks like he slid off.
-    gx.translate(-e*4,dProg*10);
+    gx.translate(-fc.rot*3.3,fc.drop);
     // Solid for the first half, then part-fade. Fading from frame one makes
     // the fall look like a dissolve rather than a death; fading all the way
     // to nothing leaves an empty patch of ground under the game over panel.
@@ -6352,6 +6364,8 @@ function drawPlayer(){
     _sp.crouch+=_parry*2.6;_sp.kneeF+=_parry*.9;_sp.kneeB+=_parry*1.1;
     _sp.hipF-=_parry*.30;_sp.hipB+=_parry*.28;
   }
+  // Dying: the knees go before the body pitches over (see _fallCurve).
+  if(dead){const k=_fallCurve(dProg,1).kneel;_sp.crouch+=k*4.5;_sp.kneeF+=k*1.8;_sp.kneeB+=k*1.6;}
   // Standing still: the breath lifts the shoulders and the blade tip with it,
   // and every few seconds the weight drifts from one leg to the other.
   if(_state==='idle'&&!dead&&_parry<.05){
@@ -7076,9 +7090,9 @@ function drawEnemy(e){
     const rot=(x,y,t)=>[x*Math.cos(t)-y*Math.sin(t),x*Math.sin(t)+y*Math.cos(t)];
 
     if(e.dieAt){
-      const d=Math.min(1,(performance.now()-e.dieAt)/CORPSE_MS),ee=d*d;
-      gx.translate(0,62);gx.rotate(ee*1.25);gx.translate(0,-62);
-      gx.translate(-ee*5,d*9);
+      const d=Math.min(1,(performance.now()-e.dieAt)/CORPSE_MS),fc=_fallCurve(d,1.25);
+      gx.translate(0,62);gx.rotate(fc.rot);gx.translate(0,-62);
+      gx.translate(-fc.rot*4,fc.drop*.9);
       gx.globalAlpha=1-Math.max(0,d-.5)/.5*.62;
     }
     gx.translate(hurt*hurt*8*(e.hurtDir||1)*e.face + snap*-3,
@@ -7181,9 +7195,9 @@ function drawEnemy(e){
     const _m0=gx.getTransform();
 
     if(e.dieAt){
-      const d=Math.min(1,(performance.now()-e.dieAt)/CORPSE_MS),ee=d*d;
-      gx.translate(0,62);gx.rotate(ee*1.25);gx.translate(0,-62);
-      gx.translate(-ee*5,d*9);
+      const d=Math.min(1,(performance.now()-e.dieAt)/CORPSE_MS),fc=_fallCurve(d,1.25);
+      gx.translate(0,62);gx.rotate(fc.rot);gx.translate(0,-62);
+      gx.translate(-fc.rot*4,fc.drop*.9);
       gx.globalAlpha=1-Math.max(0,d-.5)/.5*.62;
     }
     // Body rises over the planted foot and dips as the legs pass (two bobs

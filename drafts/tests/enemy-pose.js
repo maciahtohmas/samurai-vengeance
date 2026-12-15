@@ -8,6 +8,7 @@ const ROWS=[
  ['walk',[0,1,2,3,4,5,6,7].map(i=>({k:'walk',ph:i*Math.PI/4}))],
  ['ready',[160,130,110,95,80,65,50,40].map(d=>({k:'ready',d}))],
  ['strike',[82,80,78,76,73,70,66,62].map(a=>({k:'atk',a}))],
+ ['death',[0,.1,.2,.35,.5,.65,.75,.9,1].map(d=>({k:'die',d}))],
  ['flinch',[7,6,5,4,3,2,1,0].map(h=>({k:'hurt',h}))]];
 (async()=>{const b=await chromium.launch();const errs=[];const c=await b.newContext({viewport:{width:960,height:560},deviceScaleFactor:2});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_todome_seen','1');`);
@@ -26,6 +27,7 @@ for(const [name,cells] of ROWS){const row=[];
    if(q.k==='ready'){P.x=e.x+e.w/2-q.d-P.w/2;for(let i=0;i<30;i++){try{drawEnemy&&0}catch(x){}} }
    if(q.k==='atk'){e.atkCD=q.a;}
    if(q.k==='hurt'){e.hurtT=q.h;e.hurtDir=1;}
+   if(q.k==='die'){e.dieAt=performance.now()-q.d*CORPSE_MS;}
    try{ if(q.k==='ready'){for(let i=0;i<30;i++){gx.save();drawEnemy(e);gx.restore();}} drawBG();drawGame();drawFG();}catch(x){return {err:x.message};}
    const r=document.querySelector('canvas').getBoundingClientRect();
    return {x:r.left+(e.x+e.w/2)*WZ,y:r.top+(e.y+e.h)*WZ,s:WZ};},q);
