@@ -7497,7 +7497,20 @@ function drawBoss(e){
     // Melee swing pose: draws the weapon back over the shoulder, then cuts
     // down through the front. Sword bosses sweep flatter than club bosses.
     const WU=p2?26:36,sT=e.sw?e.swT:0;
-    const back=e.sw?Math.min(1,sT/WU):0, cut=e.sw&&sT>WU?Math.min(1,(sT-WU)/7):0;
+    // Recovery: after the cut lands the weapon eases back to guard over the
+    // last 12 frames of the swing instead of snapping there when it ends.
+    const _sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+    const rec=e.sw&&sT>WU+10?_sm((sT-WU-10)/12):0;
+    const back=(e.sw?Math.min(1,sT/WU):0)*(1-rec), cut=(e.sw&&sT>WU?Math.min(1,(sT-WU)/7):0)*(1-rec);
+    // Throw follow-through: shotT jumps back up the frame a shot leaves.
+    // Note the frame (on e.an, so it holds during hit-stop) and let the arm
+    // carry forward and settle over 12 frames instead of dropping at once.
+    if(!e.sw&&e.shotT>(e._lastShotT??e.shotT)+5&&!e.dieAt)e._recAn=e.an;
+    e._lastShotT=e.shotT;
+    const thr=e._recAn!=null&&!e.sw?Math.max(0,1-(e.an-e._recAn)/12):0;
+    // Flinch: a hit rocks him away from the blow for the 7 frames hurtT runs.
+    const _push=(e.hurtDir||-e.face)*e.face;           // +1 = pushed toward his front
+    const hurt=(!e.dieAt&&!e._kneel&&!(e.stun>0))?_sm((e.hurtT||0)/7):0;
     const stun=(e.stun||0)/50;
     const st=Math.sin(e.an*.10);
     const gait=Math.abs(e.vx)>.1?st:0;
@@ -7516,6 +7529,8 @@ function drawBoss(e){
 
     if(e.stun>0){gx.translate(0,110);gx.rotate(-.12*Math.min(1,e.stun/20));gx.translate(-e.stun*.08,-110);}
     if(e.sw&&!(e.swT>(p2?26:36))){gx.translate(0,110);gx.rotate(-.06*Math.min(1,e.swT/20));gx.translate(0,-110);}
+    if(thr>0){gx.translate(thr*3,0);gx.translate(0,110);gx.rotate(.05*thr);gx.translate(0,-110);}   // weight follows the throw
+    if(hurt>0){gx.translate(_push*hurt*3,hurt*2);gx.translate(0,110);gx.rotate(_push*.09*hurt);gx.translate(0,-110);}
     // Heavy footfalls: the whole body sinks as each foot lands.
     if(gait)gx.translate(0,Math.abs(Math.cos(e.an*.10))*1.6);   // weight comes down on each step
     // Enraged: the whole figure runs hotter and breathes harder.
@@ -7576,15 +7591,15 @@ function drawBoss(e){
     hakama();
     bleg(1,1);
     limb(1,18,1,28,9);                         // neck, under the helmet
-    drawBPart('torso',0,23,-wind*.06);
-    drawBPart('head',1,22,wind*.08+(p2?Math.sin(e.an*.4)*.02:0));
+    drawBPart('torso',0,23,-wind*.06+thr*.05+_push*hurt*.06);
+    drawBPart('head',1,22,wind*.08-thr*.04+_push*hurt*.16+(p2?Math.sin(e.an*.4)*.02:0));
 
     // Weapon arm: raises and the claw opens as the shot gathers.
     gx.save();
     gx.translate(SX,SY);
     const club=_bossIsClub();
-    const armR=-.35-wind*1.55+gait*.10 - back*(club?2.5:2.0) + cut*(club?3.3:2.9) + stun*.9;
-    const elbR=.45-wind*.45 - back*.25 + cut*.15;
+    const armR=-.35-wind*1.55-thr*thr*1.35+gait*.10 - back*(club?2.5:2.0) + cut*(club?3.3:2.9) + stun*.9 + hurt*.45;
+    const elbR=.45-wind*.45-thr*.35 - back*.25 + cut*.15 + hurt*.3;
     gx.rotate(armR);
     limb(0,0,0,UA+1,8);
     drawBPart('uparm',0,0,0);
@@ -7593,7 +7608,7 @@ function drawBoss(e){
     limb(0,0,10,0,6.5);
     drawBPart('forearm',0,0,0);
     // glint on the weapon at the top of the wind-up: the cue to parry
-    const wRot=-.5+wind*.6 - back*.4 + cut*.3;
+    const wRot=-.5+wind*.6+thr*.4 - back*.4 + cut*.3 + hurt*.35;
     drawBPart('club',2,FA,wRot);
     if(e.sw&&sT>WU-8&&sT<=WU){gx.save();gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(WU-sT)/8;
       const gl=gx.createRadialGradient(2+Math.cos(wRot)*55,FA+Math.sin(wRot)*55,0,2+Math.cos(wRot)*55,FA+Math.sin(wRot)*55,16);
