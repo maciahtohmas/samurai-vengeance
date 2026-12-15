@@ -8899,7 +8899,10 @@ function notif(msg){const el=document.getElementById('notif');el.textContent=msg
 // SETTINGS
 // ════════════════════════════════════
 const CFG={sfx:true,music:true,shake:true,grain:true,blood:true,rain:true,vol:70};
-function loadCFG(){try{const s=JSON.parse(localStorage.getItem('sv5_cfg'));if(s)Object.assign(CFG,s);}catch(e){}}
+// A player whose device asks for reduced motion starts with screen shake off
+// (Game Accessibility Guidelines). Only a default: a saved choice always wins,
+// and they can turn it back on in Settings.
+function loadCFG(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)CFG.shake=false;}catch(e){}try{const s=JSON.parse(localStorage.getItem('sv5_cfg'));if(s)Object.assign(CFG,s);}catch(e){}}
 function saveCFG(){try{localStorage.setItem('sv5_cfg',JSON.stringify(CFG));}catch(e){}}
 function togSet(k){
   CFG[k]=!CFG[k];
