@@ -7,6 +7,7 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
 const ROWS=[
  ['throw',[{w:18},{w:10},{w:4},{w:1},{r:0},{r:3},{r:6},{r:9},{r:12}].map(q=>({k:'throw',...q}))],
  ['swing',[8,18,28,34,38,42,46,50,54,57].map(t=>({k:'sw',t}))],
+ ['parried',[50,46,42,36,28,20,12,4].map(t=>({k:'stun',t}))],
  ['flinch',[7,6,5,4,3,2,1,0].map(h=>({k:'hurt',h}))]];
 (async()=>{const b=await chromium.launch();const errs=[];const c=await b.newContext({viewport:{width:960,height:560},deviceScaleFactor:2});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_todome_seen','1');`);
@@ -24,6 +25,7 @@ for(const [name,cells] of ROWS){const row=[];
    P.gnd=true;P.y=e.y+e.h-P.h;P.x=150;P.atk=false;
    if(q.k==='throw'){if(q.w!=null){e.shotT=q.w;e._lastShotT=q.w;}else{e.shotT=68-q.r;e._lastShotT=e.shotT;e._recAn=e.an-q.r;}}
    if(q.k==='sw'){e.sw=1;e.swT=q.t;}
+   if(q.k==='stun'){e.stun=q.t;}
    if(q.k==='hurt'){e.hurtT=q.h;e.hurtDir=1;}
    try{ drawBG();drawGame();drawFG();}catch(x){return {err:x.message};}
    const r=document.querySelector('canvas').getBoundingClientRect();
