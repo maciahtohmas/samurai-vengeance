@@ -2985,10 +2985,12 @@ function comboPose(step,t){
 // `st` is the stride sine, `sp` the horizontal speed.
 function stancePose(state,st,sp){
   switch(state){
-    // Running: hands low at the waist, blade carried low and forward.
-    case 'run':   return {arm:-.30+st*.18, elbow:-.45, blade:1.95+st*.06,
-                          hipF:-st*.50, hipB:st*.50, kneeF:.55, kneeB:.55,
-                          crouch:1.4, lean:.10};
+    // Running: modeled on an AI-drawn run cycle (Dec 15 test): body pitched
+    // well forward, hips low, a long stride, hands at the hip and the blade
+    // carried level and forward.
+    case 'run':   return {arm:-.20+st*.10, elbow:-1.25, blade:1.60+st*.04,
+                          hipF:-st*.72, hipB:st*.72, kneeF:.85, kneeB:.85,
+                          crouch:3.6, lean:.30};
     case 'walk':  return {arm:-.42+st*.12, elbow:-.22, blade:.55+st*.05,
                           hipF:-st*.34, hipB:st*.34, kneeF:.45, kneeB:.45,
                           crouch:.4, lean:.03};
