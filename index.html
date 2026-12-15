@@ -3039,6 +3039,15 @@ function stancePose(state,st,sp){
     case 'hurt':  return {arm:-1.25, elbow:.95, blade:-.35,
                           hipF:-.40, hipB:.30, kneeF:1.6, kneeB:1.1,
                           crouch:3.2, lean:-.34};
+    // Dash launch: coiled low, driving off the back foot.
+    case 'dashGo':return {arm:.20, elbow:-.40, blade:2.30,
+                          hipF:-.45, hipB:.40, kneeF:1.7, kneeB:1.5,
+                          crouch:5.2, lean:.44};
+    // Skid: front foot braced out ahead, back knee deep, chest pulled up
+    // against the momentum.
+    case 'skid':  return {arm:-.35, elbow:-.40, blade:1.25,
+                          hipF:-1.00, hipB:.35, kneeF:.25, kneeB:1.8,
+                          crouch:4.4, lean:-.16};
     case 'dash':  return {arm:.35, elbow:-.25, blade:2.55,
                           hipF:-.85, hipB:.75, kneeF:.55, kneeB:.85,
                           crouch:3.2, lean:.30};
@@ -5331,6 +5340,15 @@ function drawGame(){
   if(P.hp>0)_contactShadow(P.x+P.w/2,P.y+P.h+6,P.w*.95,P.gnd?1:Math.max(0,1-(_groundY-(P.y+P.h))/160));
   enemies.forEach(e=>{if(e.hp>0&&e.type!=='tengu')_contactShadow(e.x+e.w/2,e.y+e.h+(e.isBoss?0:6),e.w*(e.isBoss?1.05:.95),e.hop&&e.hop.w<=0?0:1);});   // no shadow mid-jump: it would float under the feet
 
+  // Dash streaks: a few cool lines whipping off his back, for everyone (the
+  // premium trail is separate and only for premium players).
+  if(P.dash&&P.hp>0){const f=P.face||1,bx=P.x+P.w/2-f*8,u=1-P.dashT/Math.max(1,_dashT0);
+    gx.save();gx.lineCap='round';
+    for(let i=0;i<4;i++){const y=P.y+P.h*(.22+i*.2),L=(26+((i*37+Math.floor(gt))%5)*9)*(1-u*.4);
+      const g=gx.createLinearGradient(bx,0,bx-f*L,0);g.addColorStop(0,'rgba(210,225,255,.42)');g.addColorStop(1,'rgba(210,225,255,0)');
+      gx.strokeStyle=g;gx.lineWidth=i===1||i===2?2:1.2;gx.beginPath();gx.moveTo(bx,y);gx.lineTo(bx-f*L,y);gx.stroke();}
+    gx.restore();}
+
   // PLAYER
   _finDrawWorld();
   _litAll(()=>{
@@ -5500,7 +5518,8 @@ function drawLantern(g,x,y){
 let _wasGnd=true,_landT=0,_drag=0,_parry=0,_spikeT=0,_phT=0,_phStr=1;
 const PH_T=13;   // frames the parry recoil lasts once the freeze ends
 // Pose timers for the samurai: frames in the air, and the double-jump tuck.
-let _airT=0,_dblT=0,_lastJumps=2,_hurtT=0,_hurtSide=-1,_lastHp=null;
+let _airT=0,_dblT=0,_lastJumps=2,_hurtT=0,_hurtSide=-1,_lastHp=null,_dashOn=false,_dashT0=1,_skidT=0;
+const SKID_T=10;  // frames of the skid-stop after a dash on the ground
 const HURT_T=14;   // frames the player's flinch lasts
 const DBL_T=28;   // frames the double-jump tuck lasts, in and out
 let _stageKills=0;
@@ -6364,6 +6383,17 @@ function drawPlayer(){
     _sp.crouch+=_parry*2.6;_sp.kneeF+=_parry*.9;_sp.kneeB+=_parry*1.1;
     _sp.hipF-=_parry*.30;_sp.hipB+=_parry*.28;
   }
+  // Dash in three beats: coil and launch, stretched flat out, then brace for
+  // the stop; on the ground it ends in a short skid with a kick of dust.
+  if(P.dash&&!dead){if(!_dashOn){_dashOn=true;_dashT0=Math.max(1,P.dashT);}}
+  else if(_dashOn){_dashOn=false;if(P.gnd&&!dead){_skidT=SKID_T;const f=P.face||1;_dust(P.x+P.w/2+f*6,P.y+P.h-1,-f);_dust(P.x+P.w/2+f*2,P.y+P.h-1,-f);}}
+  {const sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+   if(_state==='dash'){const u=1-P.dashT/_dashT0,G=stancePose('dashGo',0,0),K=stancePose('skid',0,0);
+     const wg=1-sm(u/.3),wk=P.gnd?sm((u-.72)/.28)*.6:0;
+     for(const k in _sp){_sp[k]+=((G[k]||0)-_sp[k])*wg;_sp[k]+=((K[k]||0)-_sp[k])*wk;}}
+   else if(_skidT>0&&P.gnd&&_state!=='attack'&&!dead){const K=stancePose('skid',0,0),w=sm(_skidT/SKID_T);
+     for(const k in _sp)_sp[k]+=((K[k]||0)-_sp[k])*w;}
+   if(_skidT>0)_skidT--;}
   // Dying: the knees go before the body pitches over (see _fallCurve).
   if(dead){const k=_fallCurve(dProg,1).kneel;_sp.crouch+=k*4.5;_sp.kneeF+=k*1.8;_sp.kneeB+=k*1.6;}
   // Standing still: the breath lifts the shoulders and the blade tip with it,
