@@ -2319,7 +2319,7 @@ function _impactFX(x,y,o){
   if(_fxs.length>14)_fxs.shift();
 }
 function _parryFX(str){
-  str=str||1;
+  str=str||1;_phT=PH_T;_phStr=Math.min(1.4,.7+str*.35);
   _impactFX(P.x+P.w/2+P.face*14,P.y+P.h*.42,{str,dir:P.face,flash:.3*Math.min(1.3,str),zoom:.045*str});
   _clashSparks(P.x+P.w/2+P.face*16,P.y+P.h*.42,P.face,Math.round(9+5*Math.min(str,2)));
   try{sfx.parryRing(str);}catch(e){}
@@ -5486,7 +5486,8 @@ function drawLantern(g,x,y){
 // ═══════════════════════════════════════════════════════
 // Animation state for the player rig. Kept here rather than on P so the
 // physics stays untouched — these are presentation values only.
-let _wasGnd=true,_landT=0,_drag=0,_parry=0,_spikeT=0;
+let _wasGnd=true,_landT=0,_drag=0,_parry=0,_spikeT=0,_phT=0,_phStr=1;
+const PH_T=13;   // frames the parry recoil lasts once the freeze ends
 // Pose timers for the samurai: frames in the air, and the double-jump tuck.
 let _airT=0,_dblT=0,_lastJumps=2,_hurtT=0,_hurtSide=-1,_lastHp=null;
 const HURT_T=14;   // frames the player's flinch lasts
@@ -6217,6 +6218,10 @@ function drawPlayer(){
   _drag+=((P.vx||0)-_drag)*.16;
   // Eased so the guard is raised and dropped rather than snapped into.
   _parry+=((P.parry?1:0)-_parry)*.34;
+  // Parry recoil: the blow drives the blade up and rocks him back on his
+  // heels. Held through the parry freeze, then eased out.
+  const _ph=_phT>0&&P.hp>0?(()=>{const u=_phT/PH_T;return u*u*(3-2*u)*_phStr;})():0;
+  if(_phT>0&&!(_pStop>0))_phT--;
 
   // ══ DEATH COLLAPSE ══
   // Pivoted at the feet (y=58), so he topples over instead of spinning
@@ -6341,6 +6346,20 @@ function drawPlayer(){
       _sp[k]=_sp[k]+((T[k]||0)-_sp[k])*_tuckW;
     }
   }
+  // Parry stance: braced, not upright. Feet spread, knees bent, weight low,
+  // so the block looks like it can take a blow.
+  if(_parry>.02&&_state!=='attack'&&P.hp>0){
+    _sp.crouch+=_parry*2.6;_sp.kneeF+=_parry*.9;_sp.kneeB+=_parry*1.1;
+    _sp.hipF-=_parry*.30;_sp.hipB+=_parry*.28;
+  }
+  // Standing still: the breath lifts the shoulders and the blade tip with it,
+  // and every few seconds the weight drifts from one leg to the other.
+  if(_state==='idle'&&!dead&&_parry<.05){
+    const br=Math.sin(gt*.045),wt=Math.sin(gt*.012);
+    _sp.arm+=br*.035;_sp.elbow-=br*.03;_sp.blade+=br*.045+wt*.03;
+    _sp.crouch+=(1-br)*.30+wt*.35;_sp.lean+=wt*.018;
+    _sp.hipF+=wt*.05;_sp.hipB-=wt*.05;_sp.kneeF+=Math.max(0,wt)*.25;_sp.kneeB+=Math.max(0,-wt)*.25;
+  }
   // Flinch: any drop of more than a point of HP (every damage source, one
   // place) throws him off balance for HURT_T frames, eased out.
   if(_lastHp!=null&&P.hp<_lastHp-1&&P.hp>0&&!dead){_hurtT=HURT_T;
@@ -6365,16 +6384,16 @@ function drawPlayer(){
   // katana read from this, so the two never disagree about where the sword is.
   const swayA=dead?(.07+dProg*1.25)
              :(atkT01>=0)?comboPose(P.comboStep,atkT01).blade
-             :_parry>.5?(-1.42)
+             :_parry>.5?(-1.28-_ph*.38)
              :(_sp.blade+Math.sin(gt*.045)*.035+trail*.5);
 
   // Lean into travel; rotate through the swing.
-  const lean=Math.max(-.14,Math.min(.14,(P.vx||0)*.012))+atkLean+_parry*.10+(atkT01>=0?0:_sp.lean)
+  const lean=Math.max(-.14,Math.min(.14,(P.vx||0)*.012))+atkLean+_parry*.10-_ph*.20+(atkT01>=0?0:_sp.lean)
             +(_state==='run'?Math.abs(stride)*.05:0);
 
   // Parry drops the centre of gravity — knees bend, weight settles back.
   // atkStep carries him into the cut.
-  gx.translate(atkStep,bob+bounce+_parry*5);
+  gx.translate(atkStep-_ph*5,bob+bounce+_parry*5+_ph*2);
   // Anchor squash at the feet and lean at the hips, or the character
   // scales and pivots around his own head.
   gx.translate(0,58);gx.scale(sqX,sqY);gx.translate(0,-58);
@@ -6440,8 +6459,8 @@ function drawPlayer(){
     // attacking, so the painted arm raises overhead for hits 1 and 3 and
     // sweeps flat across for hit 2.
     const _ap=(atkT01>=0)?comboPose(P.comboStep,atkT01):null;
-    const armRot=(_ap?_ap.arm:_sp.arm)-_parry*.55+trail*.5;
-    const elbow =(_ap?_ap.elbow:_sp.elbow)-_parry*.10;
+    const armRot=(_ap?_ap.arm:_sp.arm)-_parry*.55-_ph*.35+trail*.5;
+    const elbow =(_ap?_ap.elbow:_sp.elbow)-_parry*.10+_ph*.15;
 
     leg(-1,FAR_A);                               // far leg
     // Far arm: both hands on the katana. The far fist is placed on the grip
@@ -6755,7 +6774,7 @@ function drawPlayer(){
   // rather than a teleport.
   gx.save();
   gx.translate(14-_parry*17+dProg*4,22+_parry*7+dProg*9);
-  gx.rotate(swayA*(1-_parry)+(-1.42)*_parry);
+  gx.rotate(swayA*(1-_parry)+(-1.28-_ph*.38)*_parry);
 
   // Saya (scabbard) hint
   gx.fillStyle='#12101e';gx.beginPath();gx.moveTo(-4,2);gx.lineTo(0,2);gx.lineTo(0,30);gx.lineTo(-4,30);gx.closePath();gx.fill();

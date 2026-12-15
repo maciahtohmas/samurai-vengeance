@@ -11,6 +11,8 @@ const ROWS=[
  ['cut 2',[0,.1,.2,.27,.34,.42,.55,.8].map(t=>({k:'atk',s:1,t}))],
  ['cut 3',[0,.1,.2,.27,.34,.42,.55,.8].map(t=>({k:'atk',s:2,t}))],
  ['double jump',[28,25,22,19,16,12,8,4].map(d=>({k:'tuck',d}))],
+ ['idle',[0,1,2,3,4,5,6,7].map(i=>({k:'idle',g:i*70}))],
+ ['parry',[{k:'parry',h:0},{k:'parry',h:13},{k:'parry',h:10},{k:'parry',h:7},{k:'parry',h:4},{k:'parry',h:1}]],
  ['hurt',[14,12,10,8,6,4,2,0].map(h=>({k:'hurt',h}))],
  ['dash',[{k:'dash'},{k:'walk',ph:1},{k:'walk',ph:2.5}]]];
 (async()=>{const b=await chromium.launch();const errs=[];const c=await b.newContext({viewport:{width:960,height:560},deviceScaleFactor:2});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
@@ -22,7 +24,7 @@ const shots=[];
 for(const [name,cells] of ROWS){const row=[];
  for(const q of cells){
   const st=await p.evaluate(q=>{
-   P.atk=false;P.dash=false;P.parry=false;P.vx=0;P.vy=0;P.gnd=true;_wasGnd=true;_landT=0;_dblT=0;_airT=0;_hurtT=0;_lastHp=P.hp;_lastJumps=P.jumps=2;P.ph=0;
+   P.atk=false;P.dash=false;P.parry=false;P.vx=0;P.vy=0;P.gnd=true;_wasGnd=true;_landT=0;_dblT=0;_airT=0;_hurtT=0;_lastHp=P.hp;_phT=0;_parry=0;P.parry=false;_pStop=0;_lastJumps=P.jumps=2;P.ph=0;
    if(q.k==='run'){P.vx=9;P.ph=q.ph;}
    if(q.k==='walk'){P.vx=3;P.ph=q.ph;}
    if(q.k==='takeoff'){P.gnd=false;_wasGnd=false;P.vy=-11;_airT=2;P.jumps=1;_lastJumps=1;}
@@ -30,6 +32,8 @@ for(const [name,cells] of ROWS){const row=[];
    if(q.k==='fall'){P.gnd=false;_wasGnd=false;P.vy=7;_airT=30;P.jumps=1;_lastJumps=1;}
    if(q.k==='tuck'){P.gnd=false;_wasGnd=false;P.vy=q.d>12?-9:q.d>6?-3:3;_airT=20;_dblT=q.d+1;P.jumps=0;_lastJumps=0;}
    if(q.k==='land'){_landT=q.l+1;}
+   if(q.k==='idle'){gt=q.g;}
+   if(q.k==='parry'){P.parry=true;_parry=1;_phT=q.h;_phStr=1.05;}
    if(q.k==='hurt'){_hurtT=q.h;_hurtSide=-1;}
    if(q.k==='dash'){P.dash=true;P.dashT=6;P.vx=17;}
    if(q.k==='atk'){P.atk=true;P.comboStep=q.s;P.maxAtk=COMBO_MOVES[q.s].maxAtk;P.atkT=Math.round(P.maxAtk*(1-q.t));}
