@@ -796,8 +796,9 @@ canvas{
 .go-btn:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
 .go-btn.pri{margin-bottom:10px;font-size:19px;background:linear-gradient(180deg,#c9181e,#8c0d11 58%,#6a090c);border:2px solid #c9a25a;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 0 0 3px rgba(240,200,120,.25),0 6px 22px rgba(180,20,20,.45);text-shadow:0 2px 0 rgba(0,0,0,.45)}
 .go-btn.pri small{display:block;font:400 11px system-ui,sans-serif;letter-spacing:0;text-transform:none;opacity:.75;margin-top:2px}
-#goEasier{margin-bottom:10px}
 .go-row{display:flex;gap:10px;width:100%}
+.go-extra{display:flex;flex-direction:column;align-items:center;width:100%}
+.go-extra #goEasier{margin:10px 0 0}
 #goScreen .ret-line{margin-top:10px}
 @media (min-width:640px) and (min-aspect-ratio:4/3){
   #goScreen .go2{grid-template-columns:auto minmax(0,400px);max-width:min(900px,100vw);column-gap:clamp(20px,4vw,44px);align-items:center}
@@ -810,6 +811,41 @@ canvas{
   .go-boss{margin-bottom:8px}.go-btn{padding:8px 10px}.go-btn.pri{font-size:17px;margin-bottom:8px}
   #goScreen .ret-line{margin-top:6px}
 }
+
+/* Painted death screen (ChatGPT "clean plate" art, numbers drawn live on
+   top). Used on sideways screens once the image has loaded; upright phones
+   keep the coded layout above. */
+#goScreen.plate{overflow:hidden}
+#goScreen.plate .go2{position:relative;display:block;padding:0;max-width:none;width:min(100vw,calc(100vh*1824/833));aspect-ratio:1824/833;background:url(bg/death-sideways.webp) center/100% 100% no-repeat;container-type:inline-size;box-shadow:0 0 60px rgba(0,0,0,.8)}
+#goScreen.plate .go-l,#goScreen.plate .go-r,#goScreen.plate .go-tiles,#goScreen.plate .go-row{display:contents}
+#goScreen.plate .go-ttl{display:none}
+#goScreen.plate .go-t{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;padding:0}
+#goScreen.plate .go-t:nth-child(1){left:5.48%;top:47.78%;width:13.82%;height:21.13%}
+#goScreen.plate .go-t:nth-child(2){left:20.29%;top:47.78%;width:12.72%;height:21.13%}
+#goScreen.plate .go-t:nth-child(3){left:33.88%;top:47.78%;width:12.17%;height:21.13%}
+#goScreen.plate .go-t b{font-size:4.3cqw}
+#goScreen.plate .go-t span{font-size:1.55cqw}
+#goScreen.plate .go-t.nb{box-shadow:0 0 2.2cqw rgba(251,191,36,.45),inset 0 0 1.2cqw rgba(251,191,36,.25);border-radius:.6cqw}
+#goScreen.plate .go-boss{position:absolute;left:50.22%;top:34.33%;width:41.89%;height:8.64%;margin:0}
+#goScreen.plate .go-bl{font-size:1.75cqw;margin:0;text-shadow:0 1px 3px #000,0 0 8px #000}
+#goScreen.plate .go-segs{display:block;position:absolute;left:0;right:0;top:63.9%;height:36.1%}
+#goScreen.plate .go-segs i{position:absolute;top:8%;height:84%;width:8.9%;border:0;background:none;border-radius:.3cqw}
+#goScreen.plate .go-segs i.d{background:linear-gradient(180deg,#b42222,#6a0f0f)}
+#goScreen.plate .go-segs i.c{background:linear-gradient(180deg,#ff5a4e,#d0161c);box-shadow:0 0 1cqw rgba(255,60,50,.9)}
+#goScreen.plate .go-segs i.o{width:12.3%;height:215%;top:-77%;left:100.5%;border-radius:.4cqw}
+#goScreen.plate .go-segs i.o.c{background:none;box-shadow:0 0 1.4cqw rgba(231,184,90,.9),inset 0 0 1cqw rgba(231,184,90,.5)}
+#goScreen.plate .go-btn{position:absolute;margin:0;padding:0;background:none;border:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:.8cqw}
+#goScreen.plate #goRetryBtn{left:50.44%;top:49.34%;width:47.15%;height:15.61%;font-size:2.9cqw}
+#goScreen.plate #goRetryBtn small{font-size:1.05cqw}
+#goScreen.plate .go-row .go-btn:nth-child(1){left:50.66%;top:68.07%;width:23.08%;height:12.36%;font-size:2.2cqw}
+#goScreen.plate .go-row .go-btn:nth-child(2){left:74.78%;top:68.07%;width:22.37%;height:12.36%;font-size:2.2cqw}
+#goScreen.plate .go-btn:hover{background:rgba(255,220,150,.07)}
+#goScreen.plate .go-extra{position:absolute;left:50.22%;top:82.11%;width:47.37%;height:17.29%;display:flex;flex-direction:column;align-items:center;gap:.5cqw}
+#goScreen.plate .go-extra #goEasier{position:static;padding:.5cqw 1.4cqw;font-size:1.3cqw;border:1px solid #b8893c;background:rgba(20,12,10,.8)}
+#goScreen.plate #goNear{margin:0!important;font-size:1.45cqw!important}
+#goScreen.plate #goTip{margin:0!important;padding:.5cqw 1cqw!important;font-size:1.25cqw!important;max-width:none!important;background:rgba(10,6,6,.72)!important}
+#goScreen.plate .ret-line{margin:0;font-size:1.4cqw;max-width:none;text-shadow:0 1px 3px #000}
+#goScreen.plate .bf-follow{position:absolute;left:5.5%;bottom:4%;margin:0!important}
 /* Short screens (a phone on its side): the result screens must fit without
    the title running off the top or the last line off the bottom. */
 @media (max-height:520px){
@@ -1721,12 +1757,14 @@ canvas{
         <div class="go-bl"><span id="goBossL"></span><span class="go-away" id="goBossA"></span></div>
         <div class="go-segs" id="goSegs"></div>
       </div>
-      <div id="goNear" style="display:none;margin:8px auto 2px;font-size:15px;color:#fca5a5;letter-spacing:.04em;text-align:center"></div>
-      <div id="goTip" style="display:none;max-width:340px;margin:10px auto 16px;padding:10px 14px;border:1px solid rgba(220,180,80,.3);border-radius:6px;background:rgba(220,180,80,.08);font-size:13px;line-height:1.5;color:rgba(255,240,210,.9);text-align:left;"></div>
       <button class="go-btn pri" id="goRetryBtn" onclick="retryGame()">Retry stage</button>
-      <button class="go-btn sec" id="goEasier" style="display:none" onclick="retryEasier()"></button>
       <div class="go-row"><button class="go-btn sec" onclick="shareScore()">Share</button><button class="go-btn sec" onclick="goMenu()">Menu</button></div>
-      <div class="ret-line" id="goReturn"></div>
+      <div class="go-extra">
+        <div id="goNear" style="display:none;margin:8px auto 2px;font-size:15px;color:#fca5a5;letter-spacing:.04em;text-align:center"></div>
+        <div id="goTip" style="display:none;max-width:340px;margin:10px auto 16px;padding:10px 14px;border:1px solid rgba(220,180,80,.3);border-radius:6px;background:rgba(220,180,80,.08);font-size:13px;line-height:1.5;color:rgba(255,240,210,.9);text-align:left;"></div>
+        <button class="go-btn sec" id="goEasier" style="display:none" onclick="retryEasier()"></button>
+        <div class="ret-line" id="goReturn"></div>
+      </div>
       <div class="bf-follow" data-where="gameover" style="margin-top:12px;"></div>
     </div>
   </div>
@@ -4534,7 +4572,7 @@ function update(){
         document.getElementById('rewardAdScreen').classList.add('active');
         showRewardAd();
       } else {
-        document.getElementById('goScreen').classList.add('active');
+        document.getElementById('goScreen').classList.add('active');try{_goPlate()&&_goFill();}catch(e){}
       }
       // (A death used to also fire a full-screen ad here, on top of the revive
       // screen. H5 Games Ads forbids stacking them; the revive offer is the
@@ -8585,6 +8623,16 @@ const BOSS_TIP1={
 // Death screen numbers: stage, best (or "New best!"), top combo, and how far
 // the run got toward the next boss.
 let _bestBefore=null;   // highestLvl when this run started; a death past it is a new best
+// The painted plate is used on sideways screens once its image has loaded.
+const _goImg=new Image();let _goImgOk=false;
+_goImg.onload=()=>{_goImgOk=true;const g=document.getElementById('goScreen');if(g&&g.classList.contains('active'))try{_goFill();}catch(e){}};
+addEventListener('load',()=>setTimeout(()=>{_goImg.src='bg/death-sideways.webp';},2500));
+function _goPlate(){
+  const on=_goImgOk&&matchMedia('(min-aspect-ratio:4/3)').matches;
+  const g=document.getElementById('goScreen');if(g)g.classList.toggle('plate',on);
+  return on;
+}
+addEventListener('resize',()=>{const g=document.getElementById('goScreen');if(g&&g.classList.contains('active'))try{_goFill();}catch(e){}});
 function _goFill(){
   const $=id=>document.getElementById(id);
   const nb=!_lastRunDaily&&_bestBefore!=null&&lvl>_bestBefore;
@@ -8600,7 +8648,11 @@ function _goFill(){
     const atBoss=lvl%10===0,next=atBoss?lvl:Math.ceil(lvl/10)*10,away=next-lvl,pos=atBoss?10:lvl%10;
     $('goBossL').textContent=atBoss?'Boss stage '+lvl:'Next boss: stage '+next;
     $('goBossA').textContent=atBoss?'You reached him':(away===1?'1 stage away':away+' stages away');
-    let h='';for(let k=1;k<=10;k++)h+='<i class="'+(k<pos?'d':k===pos?'c':'')+(k===10?' b':'')+'"></i>';
+    let h='';
+    if(_goPlate()){   // painted bar: ten slots, then the oni box for the boss
+      for(let k=1;k<=10;k++)h+='<i class="'+(k<pos||atBoss?'d':k===pos?'c':'')+'" style="left:'+((k-1)*10).toFixed(1)+'%"></i>';
+      h+='<i class="o'+(atBoss?' c':'')+'"></i>';
+    } else for(let k=1;k<=10;k++)h+='<i class="'+(k<pos?'d':k===pos?'c':'')+(k===10?' b':'')+'"></i>';
     $('goSegs').innerHTML=h;
   }
   const rb=$('goRetryBtn');
@@ -9735,7 +9787,7 @@ function closeRewardAd(revive){
   } else if(gState==='gameover'){
     // "No thanks" used to close the revive screen and show nothing behind it,
     // leaving the player on an empty screen with no way to retry.
-    document.getElementById('goScreen').classList.add('active');
+    document.getElementById('goScreen').classList.add('active');try{_goPlate()&&_goFill();}catch(e){}
   }
 }
 window.showRewardAd=showRewardAd; window.closeRewardAd=closeRewardAd;
