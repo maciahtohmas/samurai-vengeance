@@ -140,3 +140,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 16, 2026 | note | Could not confirm emails (open their pages next): Coffee or Die (hidden on pitch page), NBC 7 (limsandiegonewstips@nbcuni.com only on old pages), Siliconera, We Are The Mighty, 10News, Union-Tribune, Indie Informer, Virtual Moose, 18ws, Indie Games Developer, 3 podcasts, 4 YouTubers. PC Gamer GIF showcase waits for a GIF after the Dec 18 release. | |
 | Dec 16, 2026 | 33 | Siliconera, tips@siliconera.com BOUNCED (Google group, outsiders cannot post). Use the form on siliconera.com/contact instead | |
 | Dec 16, 2026 | 51 | San Diego Union-Tribune, local@sduniontribune.com (confirmed on Contact Newsroom page; key art attached) | |
+| Dec 16, 2026 | 48 | We Are The Mighty, editor@wearethemighty.com (Blake Stilwell, EIC; listed on About page; key art attached) | |
