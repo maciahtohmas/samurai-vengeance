@@ -3545,7 +3545,7 @@ function _reachParry(){
     const dx=(e.x+e.w/2)-px, dy=(e.y+e.h/2)-py;
     if(Math.abs(dy)>70)continue;                  // different platform
     if(Math.hypot(dx,dy)>CUE_MELEE)continue;
-    if(e.isBoss)e.face*=-1;else{e._gb=GB_T;e._gbVx=(e.x+e.w/2<px?-1:1)*3.2;}
+    if(e.isBoss)_bossParried(e,30);else{e._gb=GB_T;e._gbVx=(e.x+e.w/2<px?-1:1)*3.2;}
     e.atkCD=115;
     if(e.type==='shield'){e.guardT=SHIELD_BREAK;e.turnT=0;}
     sfx.parry();_pStop=PARRY_STOP;_parryFX(0.8);shake(5);
@@ -4705,6 +4705,14 @@ const ROAR_T=72,ROAR2_T=46;
 function _roarK(e){   // 0..1 progress through the current roar, or -1
   return e._roarT>0?1-e._roarT/(e._roarN||ROAR_T):-1;
 }
+// A parried boss reels back AWAY from the player and keeps facing them. It
+// used to flip his facing instead, so he turned his back, then patrol
+// turned him round again next frame, which read as a glitch.
+function _bossParried(e,dur){
+  e.stun=e._stunN=dur;e.sw=0;e.vx=0;
+  e.face=(P.x+P.w/2)>(e.x+e.w/2)?1:-1;
+  e._kbV=-e.face*(dur>=50?4.5:3.2);
+}
 function updateBoss(e,cfg){
   _updateBossBar(e);
   if(!e._roared&&e.hp>0){e._roared=1;e._roarT=e._roarN=ROAR_T;e.vx=0;e.face=(P.x+P.w/2)>(e.x+e.w/2)?1:-1;}
@@ -4724,7 +4732,9 @@ function updateBoss(e,cfg){
   if(e.atkCD>0)e.atkCD--;
   if(e.swCD>0)e.swCD--;
   // STAGGER after a parried swing: open for a punish.
-  if(e.stun>0){e.stun--;_updateBossShotHold(e);return;}
+  if(e.stun>0){e.stun--;
+    if(e._kbV){e.x=Math.max(e.patMin??0,Math.min(e.patMax??(VW-e.w),e.x+e._kbV));e._kbV*=.82;if(Math.abs(e._kbV)<.1)e._kbV=0;}
+    _updateBossShotHold(e);return;}
   // MELEE SWING. Each boss swings his own weapon when you are in reach: a
   // clear wind-up (weapon drawn back, a glint at the top), then the cut.
   // Parry it and he staggers; a heavy hit otherwise.
@@ -4737,7 +4747,7 @@ function updateBoss(e,cfg){
     if(e.swT===WU+4){
       const hx=e.face>0?e.x+e.w*.55:e.x-80,hb={x:hx,y:e.y+10,w:e.w*.45+80,h:e.h-10};
       if(ri(P,hb)){
-        if(P.parry){e.stun=50;e.sw=0;e.swCD=70;sfx.parry();_pStop=PARRY_STOP;_parryFX(1.6);shake(12);
+        if(P.parry){_bossParried(e,50);e.swCD=70;sfx.parry();_pStop=PARRY_STOP;_parryFX(1.6);shake(12);
           spawnP(e.x+e.w/2+e.face*50,e.y+e.h*.4,'#60a5fa',26);_clashSparks(e.x+e.w/2+e.face*50,e.y+e.h*.4,-e.face,14);
           addFloat(e.x+e.w/2,e.y-10,'STAGGERED!','#60a5fa');combo+=5;comboT=180;updateHUD();grantPunish(P.x+P.w/2,P.y);return;}
         else if(!P.dash&&P.inv<=0){const d=modDmg(_cfgDmg(cfg)*2);P.hp-=d;P.vx=e.face*14;P.vy=-8;shake(22);sfx.hit();updateHUD();
@@ -4760,7 +4770,7 @@ function updateBoss(e,cfg){
   }
   const _sameFootingB=P.gnd&&Math.abs((e.y+e.h)-(P.y+P.h))<40;
   if(_sameFootingB&&riHit(P,e,.28,.40)&&!(e.atkCD>0)){
-    if(P.parry){e.atkCD=60;P.vx=P.x<e.x?-7:7;sfx.parry();_pStop=PARRY_STOP;_parryFX(1.4);e.face*=-1;shake(9);spawnP(e.x+e.w/2,e.y+e.h/2,'#60a5fa',24);addFloat(e.x+e.w/2,e.y,'PARRY!','#60a5fa');combo+=5;comboT=180;updateHUD();grantPunish(P.x+P.w/2,P.y);}
+    if(P.parry){e.atkCD=60;P.vx=P.x<e.x?-7:7;sfx.parry();_pStop=PARRY_STOP;_parryFX(1.4);_bossParried(e,30);shake(9);spawnP(e.x+e.w/2,e.y+e.h/2,'#60a5fa',24);addFloat(e.x+e.w/2,e.y,'PARRY!','#60a5fa');combo+=5;comboT=180;updateHUD();grantPunish(P.x+P.w/2,P.y);}
     else if(!P.dash&&P.inv<=0){e.atkCD=50;P.hp-=modDmg(cfg.dmg*2.2);shake(20);sfx.hit();updateHUD();P.vx=P.x<e.x?-15:15;P.vy=-9;addFloat(P.x+P.w/2,P.y,-Math.round(modDmg(cfg.dmg*2.2)),'#ff0000');}
   }
 }
@@ -7714,7 +7724,7 @@ function drawBoss(e){
     // Flinch: a hit rocks him away from the blow for the 7 frames hurtT runs.
     const _push=(e.hurtDir||-e.face)*e.face;           // +1 = pushed toward his front
     const hurt=(!e.dieAt&&!e._kneel&&!(e.stun>0))?_sm((e.hurtT||0)/(e._hT0||7))*(1+(e._hBig||0)*.5):0;
-    const stun=(e.stun||0)/50;
+    const stun=(e.stun||0)/(e._stunN||50);
     const st=Math.sin(e.an*.10);
     const gait=Math.abs(e.vx)>.1?st:0;
     // Roar: gather (head down, sink) then head thrown back, chest open, club
@@ -7737,9 +7747,9 @@ function drawBoss(e){
     // Parried: the blow throws the weapon arm high and rocks him back a
     // step, then his legs go and he drops to one knee, then rises. Same
     // 50-frame stun as before; only the drawing is bigger.
-    const _st=e.stun>0?1-e.stun/50:-1;
+    const _st=e.stun>0?1-e.stun/(e._stunN||50):-1;
     const knock=_st<0?0:_sm(_st/.12)*(1-_sm((_st-.30)/.20));
-    const kneelS=_st<0?0:_sm((_st-.18)/.20)*(1-_sm((_st-.78)/.22));
+    const kneelS=(_st<0?0:_sm((_st-.18)/.20)*(1-_sm((_st-.78)/.22)))*((e._stunN||50)>=50?1:.35);   // a block only rocks him; a parried swing drops him to a knee
     if(_st>=0){gx.translate(-knock*7,0);gx.translate(0,110);gx.rotate(-.14*knock);gx.translate(0,-110);
       if(kneelS>0){gx.translate(0,e.h*.14*kneelS);gx.rotate(.10*kneelS);}}
     if(e.sw){gx.translate(cut*4,back*2.5*(1-cut));gx.translate(0,110);gx.rotate(-.07*back*(1-cut)+.09*cut);gx.translate(0,-110);}   // sinks into the wind-up, drives his weight through the cut
