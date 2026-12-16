@@ -44,7 +44,7 @@ Status key: Email = address found. Form = use their form or contact page. Hold =
 | 24 | Indie Games Plus | editors@indiegamesplus.com (contact page) | Email | Co-owner Jupiter Hadley is also lead 40. |
 | 25 | Warp Door | warpdoor@gmail.com (editors, About page) | Email | Staff emails on the About page; editors only. |
 | 26 | IndieForGames | Submit Your Game page | Form | Free feature. |
-| 27 | PC Gamer Indie GIF Showcase | pcgamer.com submission post | Form | Needs a short GIF of gameplay. |
+| 27 | PC Gamer Indie GIF Showcase | pcgamer.com submission post (form) | Form | Wants exactly 3 GIFs. Made Dec 16 in drafts/gifs (boss parry, finisher, platform fight). Submit after the Dec 18 release. |
 | 28 | GameSpew | hello@gamespew.com (contact page) | Email | |
 | 29 | Indie Games Developer magazine | indiegamesdeveloper.com | Form | Says coverage is free, queue may be long. Skip any paid extras. |
 | 30 | The Indie Informer | theindieinformer.com | Form | |
