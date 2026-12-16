@@ -7744,7 +7744,7 @@ function drawBoss(e){
     // Hakama: a skirt from the sash to just above the knee that swings
     // against the stride, with fold lines so it reads as cloth, not a box.
     const hakama=()=>{
-      const sw=gait*3.2,top=60,hem=80;
+      const sw=gait*2.6+Math.max(-4,Math.min(4,e._hk)),top=60,hem=80;
       const g=gx.createLinearGradient(HX-18,0,HX+18,0);
       g.addColorStop(0,p2?'#160709':_cc.dark);g.addColorStop(.55,p2?'#3a171a':_cc.mid);g.addColorStop(1,p2?'#200a0c':_cc.dark);
       gx.fillStyle=g;gx.beginPath();
@@ -7769,8 +7769,17 @@ function drawBoss(e){
     // so unmirrored it sweeps forward across his chest no matter where the
     // pivot sits. Flipping x hangs the clasp on the shoulder and trails the
     // tatters off his back, which is also the correct side for the lighting.
+    // Secondary motion: the cloak and the hakama hem are springs that chase
+    // where the body's movement would throw them, so they trail a step, flare
+    // on the swing and keep swaying for a beat after he stops.
+    if(e._clA==null){e._clA=.22;e._clV=0;e._hk=0;e._hkV=0;e._clX=e.x;}
+    {const fwd=Math.max(-4,Math.min(4,(e.x-e._clX)*e.face));e._clX=e.x;
+     const tA=.22+Math.max(-.12,Math.min(.42,fwd*.11))+Math.sin(e.an*.06)*.035+(cut-back)*.16+thr*.10+hurt*.18+knock*.25;
+     e._clV+=(tA-e._clA)*.09;e._clV*=.84;e._clA+=e._clV;
+     e._hkV+=(-fwd*1.1+(cut-back)*1.6-e._hk)*.12;e._hkV*=.8;e._hk+=e._hkV;}
+    const clA=e._clA,clS=1+Math.max(0,clA-.22)*.35;
     gx.save();gx.scale(-1,1);
-    drawBPart('cloak',4,30,.22+gait*.10,1,.92);
+    drawBPart('cloak',4,30,clA+gait*.06,clS,.92);
     gx.restore();
     bleg(-1,FAR);
     gx.save();gx.translate(SX-9,SY);gx.rotate(.5+gait*.12);
