@@ -7738,7 +7738,7 @@ function drawBoss(e){
     const kneelS=_st<0?0:_sm((_st-.18)/.20)*(1-_sm((_st-.78)/.22));
     if(_st>=0){gx.translate(-knock*7,0);gx.translate(0,110);gx.rotate(-.14*knock);gx.translate(0,-110);
       if(kneelS>0){gx.translate(0,e.h*.14*kneelS);gx.rotate(.10*kneelS);}}
-    if(e.sw&&!(e.swT>(p2?26:36))){gx.translate(0,110);gx.rotate(-.06*Math.min(1,e.swT/20));gx.translate(0,-110);}
+    if(e.sw){gx.translate(cut*4,back*2.5*(1-cut));gx.translate(0,110);gx.rotate(-.07*back*(1-cut)+.09*cut);gx.translate(0,-110);}   // sinks into the wind-up, drives his weight through the cut
     if(thr>0){gx.translate(thr*3,0);gx.translate(0,110);gx.rotate(.05*thr);gx.translate(0,-110);}   // weight follows the throw
     if(hurt>0){gx.translate(_push*hurt*3,hurt*2);gx.translate(0,110);gx.rotate(_push*.09*hurt);gx.translate(0,-110);}
     if(G||R){gx.translate(R2*-2,G*3+R2*1.2);gx.translate(0,110);gx.rotate(-.07*R2+.04*G);gx.translate(0,-110);}
@@ -7802,10 +7802,16 @@ function drawBoss(e){
     drawBPart('cloak',4,30,clA+gait*.06,clS,.92);
     gx.restore();
     bleg(-1,FAR);
-    gx.save();gx.translate(SX-9,SY);gx.rotate(.5+gait*.12-R*1.1+G*.2);
+    const club=_bossIsClub();
+    const armR=-.35-wind*1.55-thr*thr*1.35+gait*.10 - back*(club?2.5:2.0) + cut*(club?3.3:2.9) + kneelS*.9 - knock*2.2 + hurt*.45 + R*.55 + G*.25;
+    const elbR=.45-wind*.45-thr*.35 - back*.25 + cut*.15 + hurt*.3 + R*.25;
+    // Two-handed swing: the far hand comes up to join the near one on the
+    // haft for the wind-up and stays on it through the cut.
+    const two=e.sw?Math.max(back,cut):0;
+    gx.save();gx.translate(SX-9+two*4,SY);gx.rotate((.5+gait*.12-R*1.1+G*.2)*(1-two)+(armR+.12)*two);
     limb(0,0,0,UA,8,'#07060a');
     drawBPart('uparm2',0,0,0,1,FAR);
-    gx.translate(0,UA);gx.rotate(.35);
+    gx.translate(0,UA);gx.rotate(.35*(1-two)+(elbR-.05)*two);
     drawBPart('forearm2',0,0,0,1,FAR);
     gx.restore();
     hakama();
@@ -7817,9 +7823,6 @@ function drawBoss(e){
     // Weapon arm: raises and the claw opens as the shot gathers.
     gx.save();
     gx.translate(SX,SY);
-    const club=_bossIsClub();
-    const armR=-.35-wind*1.55-thr*thr*1.35+gait*.10 - back*(club?2.5:2.0) + cut*(club?3.3:2.9) + kneelS*.9 - knock*2.2 + hurt*.45 + R*.55 + G*.25;
-    const elbR=.45-wind*.45-thr*.35 - back*.25 + cut*.15 + hurt*.3 + R*.25;
     gx.rotate(armR);
     limb(0,0,0,UA+1,8);
     drawBPart('uparm',0,0,0);
