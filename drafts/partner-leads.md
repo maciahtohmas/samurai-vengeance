@@ -45,7 +45,7 @@ Status key: Email = address found. Form = use their form or contact page. Hold =
 | 25 | Warp Door | warpdoor@gmail.com (editors, About page) | Email | Staff emails on the About page; editors only. |
 | 26 | IndieForGames | Submit Your Game page | Form | Free feature. |
 | 27 | PC Gamer Indie GIF Showcase | pcgamer.com submission post | Form | Needs a short GIF of gameplay. |
-| 28 | GameSpew | gamespew.com/contact | Form | |
+| 28 | GameSpew | hello@gamespew.com (contact page) | Email | |
 | 29 | Indie Games Developer magazine | indiegamesdeveloper.com | Form | Says coverage is free, queue may be long. Skip any paid extras. |
 | 30 | The Indie Informer | theindieinformer.com | Form | |
 | 31 | Virtual Moose | weekly indie roundup | Form | Smaller games from Steam and itch. |
@@ -132,3 +132,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 14, 2026 | 25 | Warp Door, warpdoor@gmail.com | |
 | Dec 14, 2026 | 26 | IndieForGames, Submit Your Game form | |
 | Dec 15, 2026 | 5 | VFW CTG: Scott replied (played it, will post, likes a CTG leaderboard, invited Maciah as guest speaker at Wed 8pm ET Discord meeting). Maciah replied: guest speaker Dec 23 or Dec 30, call Friday Dec 18 afternoon, time TBD. | Call Fri Dec 18 |
+| Dec 16, 2026 | 28 | GameSpew, hello@gamespew.com (TikTok clip link) | |
