@@ -846,6 +846,31 @@ canvas{
 #goScreen.plate #goTip{margin:0!important;padding:.5cqw 1cqw!important;font-size:1.25cqw!important;max-width:none!important;background:rgba(10,6,6,.72)!important}
 #goScreen.plate .ret-line{margin:0;font-size:1.4cqw;max-width:none;text-shadow:0 1px 3px #000}
 #goScreen.plate .bf-follow{position:absolute;left:5.5%;bottom:4%;margin:0!important}
+
+/* Upright phones: the tall painted plate. It is sized to the screen width
+   and may run past the bottom on short screens (that part is only art), so
+   the screen scrolls rather than shrinking the buttons. */
+#goScreen.plate.tall{overflow-y:auto;justify-content:flex-start}
+#goScreen.plate.tall .go2{width:min(100vw,calc(100vh*852/1500));aspect-ratio:852/1846;margin:auto 0;flex:none;background-image:url(bg/death-upright.webp)}
+#goScreen.plate.tall .go-t:nth-child(1){left:4.23%;top:42.25%;width:29.23%;height:9.86%}
+#goScreen.plate.tall .go-t:nth-child(2){left:35.68%;top:42.25%;width:28.87%;height:9.86%}
+#goScreen.plate.tall .go-t:nth-child(3){left:66.78%;top:42.25%;width:28.87%;height:9.86%}
+#goScreen.plate.tall .go-t b{font-size:9.5cqw}
+#goScreen.plate.tall .go-t span{font-size:3.4cqw}
+#goScreen.plate.tall .go-boss{left:3.99%;top:52.44%;width:78.17%;height:4.77%}
+#goScreen.plate.tall .go-bl{font-size:3.9cqw}
+#goScreen.plate.tall .go-segs{top:63.6%;height:36.4%}
+#goScreen.plate.tall .go-segs i.o{width:16.5%;height:181%;top:-43.8%;left:100.75%}
+#goScreen.plate.tall #goRetryBtn{left:3.99%;top:60.78%;width:91.78%;height:8.13%;font-size:6.6cqw}
+#goScreen.plate.tall #goRetryBtn small{font-size:2.6cqw}
+#goScreen.plate.tall .go-row .go-btn:nth-child(1){left:3.99%;top:70.15%;width:44.60%;height:6.34%;font-size:4.8cqw}
+#goScreen.plate.tall .go-row .go-btn:nth-child(2){left:51.41%;top:70.15%;width:44.37%;height:6.34%;font-size:4.8cqw}
+#goScreen.plate.tall .go-extra{left:3.99%;top:77.79%;width:91.78%;height:13.22%;gap:1.6cqw}
+#goScreen.plate.tall .go-extra #goEasier{padding:1.4cqw 3cqw;font-size:3.4cqw}
+#goScreen.plate.tall #goNear{font-size:3.6cqw!important}
+#goScreen.plate.tall #goTip{padding:1.6cqw 2.6cqw!important;font-size:3.2cqw!important}
+#goScreen.plate.tall .ret-line{font-size:3.5cqw}
+#goScreen.plate.tall .bf-follow{left:0;right:0;bottom:auto;top:91.55%}
 /* Short screens (a phone on its side): the result screens must fit without
    the title running off the top or the last line off the bottom. */
 @media (max-height:520px){
@@ -8624,13 +8649,21 @@ const BOSS_TIP1={
 // the run got toward the next boss.
 let _bestBefore=null;   // highestLvl when this run started; a death past it is a new best
 // The painted plate is used on sideways screens once its image has loaded.
-const _goImg=new Image();let _goImgOk=false;
-_goImg.onload=()=>{_goImgOk=true;const g=document.getElementById('goScreen');if(g&&g.classList.contains('active'))try{_goFill();}catch(e){}};
-addEventListener('load',()=>setTimeout(()=>{_goImg.src='bg/death-sideways.webp';},2500));
+// Wide screens get the sideways plate; upright phones (taller than about
+// 3:4) the tall one. Square-ish screens keep the coded layout. Each image is
+// fetched only once that shape is in use.
+const _goImgs={w:{src:'bg/death-sideways.webp'},u:{src:'bg/death-upright.webp'}};
+function _goShape(){return matchMedia('(min-aspect-ratio:4/3)').matches?'w':matchMedia('(max-aspect-ratio:3/4)').matches?'u':'';}
+function _goWant(k){const o=_goImgs[k];if(!o||o.img)return;o.img=new Image();
+  o.img.onload=()=>{o.ok=true;const g=document.getElementById('goScreen');if(g&&g.classList.contains('active'))try{_goFill();}catch(e){}};
+  o.img.src=o.src;}
+addEventListener('load',()=>setTimeout(()=>{_goWant(_goShape());},2500));
 function _goPlate(){
-  const on=_goImgOk&&matchMedia('(min-aspect-ratio:4/3)').matches;
-  const g=document.getElementById('goScreen');if(g)g.classList.toggle('plate',on);
-  return on;
+  const k=_goShape();_goWant(k);
+  const on=!!(k&&_goImgs[k].ok);
+  const g=document.getElementById('goScreen');
+  if(g){g.classList.toggle('plate',on);g.classList.toggle('tall',on&&k==='u');}
+  return on?k:'';
 }
 addEventListener('resize',()=>{const g=document.getElementById('goScreen');if(g&&g.classList.contains('active'))try{_goFill();}catch(e){}});
 function _goFill(){
@@ -8649,8 +8682,10 @@ function _goFill(){
     $('goBossL').textContent=atBoss?'Boss stage '+lvl:'Next boss: stage '+next;
     $('goBossA').textContent=atBoss?'You reached him':(away===1?'1 stage away':away+' stages away');
     let h='';
-    if(_goPlate()){   // painted bar: ten slots, then the oni box for the boss
-      for(let k=1;k<=10;k++)h+='<i class="'+(k<pos||atBoss?'d':k===pos?'c':'')+'" style="left:'+((k-1)*10).toFixed(1)+'%"></i>';
+    const pk=_goPlate();
+    if(pk){   // painted bar: N slots (10 wide, 8 upright), then the oni box for the boss
+      const N=pk==='u'?8:10,at=atBoss?N+1:Math.max(1,Math.round(pos/10*N));
+      for(let k=1;k<=N;k++)h+='<i class="'+(k<at?'d':k===at?'c':'')+'" style="left:'+((k-1)*100/N).toFixed(2)+'%;width:'+(100/N*.89).toFixed(2)+'%"></i>';
       h+='<i class="o'+(atBoss?' c':'')+'"></i>';
     } else for(let k=1;k<=10;k++)h+='<i class="'+(k<pos?'d':k===pos?'c':'')+(k===10?' b':'')+'"></i>';
     $('goSegs').innerHTML=h;
