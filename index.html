@@ -6070,7 +6070,20 @@ function _paintedTengu(dv,flap,wd){
   gx.save();
   if(dv){gx.translate(ex,ey);gx.rotate(.35);gx.translate(-ex,-ey);}
   else if(wd>0){gx.translate(ex,ey);gx.rotate(-.3*Math.min(1,wd*2));gx.translate(-ex,-ey);}   // rears back before the dive
-  gx.drawImage(_ptg.img,f*fw,0,fw,fh,ex-w*(310/380),ey-h*(256/492),w,h);
+  // Pale rim behind the sprite: a tinted silhouette stamped a pixel or two
+  // out in eight directions, so the near-black crow reads against dark red
+  // and night skies. Built once per frame of the sheet.
+  if(!_ptg.rim){_ptg.rim=[0,1].map(i=>{const c=document.createElement('canvas');c.width=fw;c.height=fh;const x=c.getContext('2d');
+    x.drawImage(_ptg.img,i*fw,0,fw,fh,0,0,fw,fh);x.globalCompositeOperation='source-in';x.fillStyle='#d9c8ee';x.fillRect(0,0,fw,fh);return c;});}
+  const dx0=ex-w*(310/380),dy0=ey-h*(256/492),o=1.3;
+  gx.save();gx.globalAlpha*=.45;
+  for(let a=0;a<8;a++){const t=a*Math.PI/4;gx.drawImage(_ptg.rim[f],dx0+Math.cos(t)*o,dy0+Math.sin(t)*o,w,h);}
+  gx.restore();
+  gx.drawImage(_ptg.img,f*fw,0,fw,fh,dx0,dy0,w,h);
+  // Eyes: a small red glow over the painted eye (the sheet is anchored on it).
+  gx.save();gx.globalCompositeOperation='lighter';
+  const eg=gx.createRadialGradient(ex,ey,0,ex,ey,5);eg.addColorStop(0,'rgba(255,90,70,.95)');eg.addColorStop(1,'rgba(255,40,40,0)');
+  gx.fillStyle=eg;gx.beginPath();gx.arc(ex,ey,5,0,Math.PI*2);gx.fill();gx.restore();
   gx.restore();
   return true;
 }
