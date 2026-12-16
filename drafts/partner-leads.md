@@ -132,9 +132,9 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 14, 2026 | 25 | Warp Door, warpdoor@gmail.com | |
 | Dec 14, 2026 | 26 | IndieForGames, Submit Your Game form | |
 | Dec 15, 2026 | 5 | VFW CTG: Scott replied (played it, will post, likes a CTG leaderboard, invited Maciah as guest speaker at Wed 8pm ET Discord meeting). Maciah replied: guest speaker Dec 23 or Dec 30, call Friday Dec 18 afternoon, time TBD. | Call Fri Dec 18 |
-| Dec 16, 2026 | 28 | GameSpew, hello@gamespew.com (TikTok clip link) | |
-| Dec 16, 2026 | 32 | Noisy Pixel, pr@noisypixel.net | |
-| Dec 16, 2026 | 34 | Pocket Gamer, reviews@pocketgamer.co.uk | |
-| Dec 16, 2026 | 49 | Stars and Stripes, news@stripes.com | |
-| Dec 16, 2026 | 52 | Voice of San Diego, tips@voiceofsandiego.org | |
+| Dec 15, 2026 | 28 | GameSpew, hello@gamespew.com (TikTok clip link) | |
+| Dec 15, 2026 | 32 | Noisy Pixel, pr@noisypixel.net | |
+| Dec 15, 2026 | 34 | Pocket Gamer, reviews@pocketgamer.co.uk | |
+| Dec 15, 2026 | 49 | Stars and Stripes, news@stripes.com | |
+| Dec 15, 2026 | 52 | Voice of San Diego, tips@voiceofsandiego.org | |
 | Dec 16, 2026 | note | Could not confirm emails (open their pages next): Coffee or Die (hidden on pitch page), NBC 7 (limsandiegonewstips@nbcuni.com only on old pages), Siliconera, We Are The Mighty, 10News, Union-Tribune, Indie Informer, Virtual Moose, 18ws, Indie Games Developer, 3 podcasts, 4 YouTubers. PC Gamer GIF showcase waits for a GIF after the Dec 18 release. | |
