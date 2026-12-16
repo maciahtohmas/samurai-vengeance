@@ -7695,7 +7695,7 @@ function drawBoss(e){
   gx.save();gx.translate(e.x+e.w/2,e.y);gx.scale(e.face,1);
   if(e._jolt>0)gx.translate(-e._jolt*.6,0);
   // Breathing sinks him a little into his stance, never lifts him off it.
-  const p2=e.phase===2,bob=(Math.sin(e.an*.035)+1)*1.4;gx.translate(0,bob);
+  const p2=e.phase===2,bob=p2?(Math.sin(e.an*.085)+1)*2.1:(Math.sin(e.an*.035)+1)*1.4;   // enraged: faster, heavier breathsgx.translate(0,bob);
   if(e._kneel){gx.translate(0,e.h*.16);gx.rotate(.12);}
 
   // ══ BOSS CUTOUT ══ the Iron Oni on its own rig.
@@ -7731,6 +7731,9 @@ function drawBoss(e){
     // planted, far arm flung wide; then settle back to guard.
     const rk=_roarK(e),G=rk<0?0:_sm(rk/.25)*(1-_sm((rk-.26)/.08)),R=rk<0?0:_sm((rk-.28)/.08)*(1-_sm((rk-.84)/.16));
     const R2=R*(1+Math.sin(e.an*1.3)*.04);   // the roar shakes him
+    // Rage stance (phase two): lower, wider, leaning in, club held forward
+    // and the free hand up in front. Fades in as the phase-two roar ends.
+    const Rg=p2?1-R:0;
     // Solved down the chain rather than guessed. The boss box is 110 tall and
     // the foot must land at its base:
     //   foot = HY + KNEE + shinHeight*(1-pivotY)  ->  HY + KNEE = 83.5
@@ -7760,6 +7763,7 @@ function drawBoss(e){
     if(gait)gx.translate(0,Math.abs(Math.cos(e.an*.10))*1.6);   // weight comes down on each step
     // Enraged: the whole figure runs hotter and breathes harder.
     if(p2){gx.translate(Math.sin(e.an*.5)*.8,0);}
+    if(Rg){gx.translate(Rg*2,Rg*3);gx.translate(0,110);gx.rotate(.06*Rg);gx.translate(0,-110);}
 
     // Cloth under the armour. The rig is separate plates with nothing between
     // them, so as he walks the hips and knees open up and the background shows
@@ -7768,7 +7772,7 @@ function drawBoss(e){
     const _cc=_clothOf(_bpartsImg),CL=p2?'#1c0d0f':_cc.dark;
     const limb=(x1,y1,x2,y2,w,col)=>{gx.strokeStyle=col||CL;gx.lineCap='round';gx.lineWidth=w;gx.beginPath();gx.moveTo(x1,y1);gx.lineTo(x2,y2);gx.stroke();};
     const bleg=(dir,al)=>{
-      gx.save();gx.translate(HX+dir*6.5,HY);gx.rotate(gait*dir*.30);
+      gx.save();gx.translate(HX+dir*(6.5+Rg*2.2),HY);gx.rotate(gait*dir*.30);
       limb(0,-4,.5,KNEE+1,10.5,al===FAR?'#07060a':CL);
       drawBPart('thigh',0,0,0,1,al);
       gx.translate(.5,KNEE);gx.rotate(Math.max(0,-gait*dir)*.55);
@@ -7817,12 +7821,12 @@ function drawBoss(e){
     gx.restore();
     bleg(-1,FAR);
     const club=_bossIsClub();
-    const armR=-.35-wind*1.55-thr*thr*1.35+gait*.10 - back*(club?2.5:2.0) + cut*(club?3.3:2.9) + kneelS*.9 - knock*2.2 + hurt*.45 + R*.55 + G*.25;
+    const armR=-.35-wind*1.55-thr*thr*1.35+gait*.10 - back*(club?2.5:2.0) + cut*(club?3.3:2.9) + kneelS*.9 - knock*2.2 + hurt*.45 + R*.55 + G*.25 + Rg*.3*(1-back)*(1-wind)*(1-thr);
     const elbR=.45-wind*.45-thr*.35 - back*.25 + cut*.15 + hurt*.3 + R*.25;
     // Two-handed swing: the far hand comes up to join the near one on the
     // haft for the wind-up and stays on it through the cut.
     const two=e.sw?Math.max(back,cut):0;
-    gx.save();gx.translate(SX-9+two*4,SY);gx.rotate((.5+gait*.12-R*1.1+G*.2)*(1-two)+(armR+.12)*two);
+    gx.save();gx.translate(SX-9+two*4,SY);gx.rotate((.5+gait*.12-R*1.1+G*.2-Rg*.45*(1-wind))*(1-two)+(armR+.12)*two);
     limb(0,0,0,UA,8,'#07060a');
     drawBPart('uparm2',0,0,0,1,FAR);
     gx.translate(0,UA);gx.rotate(.35*(1-two)+(elbR-.05)*two);
@@ -7831,8 +7835,8 @@ function drawBoss(e){
     hakama();
     bleg(1,1);
     limb(1,18,1,28,9);                         // neck, under the helmet
-    drawBPart('torso',0,23,-wind*.06+thr*.05+_push*hurt*.06-R2*.05+G*.06);
-    drawBPart('head',1+R*2.5,22-R*3.5,wind*.08-thr*.04+_push*hurt*.16+(p2?Math.sin(e.an*.4)*.02:0)-R2*.34+G*.16);
+    drawBPart('torso',0,23,-wind*.06+thr*.05+_push*hurt*.06-R2*.05+G*.06+Rg*.05);
+    drawBPart('head',1+R*2.5,22-R*3.5,wind*.08-thr*.04+_push*hurt*.16+(p2?Math.sin(e.an*.4)*.02:0)-R2*.34+G*.16+Rg*.12);
 
     // Weapon arm: raises and the claw opens as the shot gathers.
     gx.save();
