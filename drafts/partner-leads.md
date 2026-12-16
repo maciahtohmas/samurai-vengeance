@@ -146,4 +146,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 16, 2026 | 12 | 24indie: thank-you reply sent to Nick (mentioned the Friday update) | |
 | Dec 16, 2026 | 54 | 10News KGTV, news tips form (General News; mentioned 24indie feature) | |
 | Dec 16, 2026 | 33 | Siliconera, contact form (after the tips@ bounce) | |
-| Dec 16, 2026 | 49 | NBC 7 San Diego, limsandiegonewstips@nbcuni.com (address from a 2020 page; watch for bounce, fallback is the tip form) | |
+| Dec 16, 2026 | 53 | NBC 7 San Diego, limsandiegonewstips@nbcuni.com (address from a 2020 page; watch for bounce, fallback is the tip form) | |
