@@ -6117,13 +6117,36 @@ function drawGroundTile(ctx,x,y,w,h,alpha){
   ctx.restore();
   return true;
 }
+// Painted atlases are drawn at about 1/6 of their size. Shrinking that much
+// in one drawImage blurs fine lines and makes edges shimmer as parts rotate,
+// so each atlas gets a chain of half-size copies, made once with high-quality
+// smoothing, and each draw uses the smallest copy still at least as big as
+// the pixels it lands on.
+function _mipsOf(im){
+  if(im._mips)return im._mips;
+  const L=[im];
+  try{
+    let src=im,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+    while(w>=64&&h>=64&&L.length<5){
+      w=Math.ceil(w/2);h=Math.ceil(h/2);
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+      x.drawImage(src,0,0,w,h);L.push(c);src=c;
+    }
+  }catch(e){}
+  im._mips=L;return L;
+}
 function _blit(img,p,x,y,rot,s,alpha){
   const w=p[2]*s,h=p[3]*s;
   gx.save();
   gx.translate(x,y);
   if(rot)gx.rotate(rot);
   if(alpha!=null)gx.globalAlpha*=alpha;
-  gx.drawImage(img,p[0],p[1],p[2],p[3],-w*p[4],-h*p[5],w,h);
+  const m=gx.getTransform(),dev=s*Math.hypot(m.a,m.b);   // source px -> device px
+  let k=0;if(gx.imageSmoothingEnabled&&dev>0){const L=_mipsOf(img);while(k+1<L.length&&dev*(1<<(k+1))<=1)k++;img=L[k];}
+  const f=1/(1<<k);
+  gx.imageSmoothingQuality='high';
+  gx.drawImage(img,p[0]*f,p[1]*f,p[2]*f,p[3]*f,-w*p[4],-h*p[5],w,h);
   gx.restore();
 }
 
