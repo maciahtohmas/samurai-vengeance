@@ -131,3 +131,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 14, 2026 | 24 | Indie Games Plus, editors@indiegamesplus.com | |
 | Dec 14, 2026 | 25 | Warp Door, warpdoor@gmail.com | |
 | Dec 14, 2026 | 26 | IndieForGames, Submit Your Game form | |
+| Dec 15, 2026 | 5 | VFW CTG: Scott replied (played it, will post, likes a CTG leaderboard, invited Maciah as guest speaker at Wed 8pm ET Discord meeting). Maciah replied: guest speaker Dec 23 or Dec 30, call Friday Dec 18 afternoon, time TBD. | Call Fri Dec 18 |
