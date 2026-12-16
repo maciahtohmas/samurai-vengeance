@@ -49,9 +49,9 @@ Status key: Email = address found. Form = use their form or contact page. Hold =
 | 29 | Indie Games Developer magazine | indiegamesdeveloper.com | Form | Says coverage is free, queue may be long. Skip any paid extras. |
 | 30 | The Indie Informer | theindieinformer.com | Form | |
 | 31 | Virtual Moose | weekly indie roundup | Form | Smaller games from Steam and itch. |
-| 32 | Noisy Pixel | noisypixel.net contact | Form | |
+| 32 | Noisy Pixel | pr@noisypixel.net (their X, Instagram, Bluesky bios) | Email | |
 | 33 | Siliconera | siliconera.com about page | Form | |
-| 34 | Pocket Gamer | pocketgamer.com contact page | Form | Mobile focus. The game plays on phones. |
+| 34 | Pocket Gamer | reviews@pocketgamer.co.uk (contact page, may be dated) | Email | Mobile focus. The game plays on phones. |
 | 35 | 18ws Indie Spotlight | 18ws.com | Form | |
 | 36 | Honest Indies Podcast | Substack | Form | Developer interviews. |
 | 37 | Fresh Juice indie podcast | podcast page | Form | Developer interviews. |
@@ -78,7 +78,7 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | 46 | Military.com, current Marine Corps reporter | 365.military.com/about-us/tips | Form | drew.lawrence@military.com bounced Dec 11 (inactive). |
 | 47 | Coffee or Die | coffeeordie.com How to Pitch page | Form |
 | 48 | We Are The Mighty | find contact | Form |
-| 49 | Stars and Stripes | stripes.com contact | Form |
+| 49 | Stars and Stripes | news@stripes.com (staff directory, news releases) | Email |
 
 ## 6. San Diego local
 
@@ -86,7 +86,7 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 |---|---|---|---|
 | 50 | Times of San Diego | news@timesofsandiego.com | Email |
 | 51 | San Diego Union-Tribune | sandiegouniontribune.com contact or tips page | Form | Email local@sduniontribune.com could not be confirmed (Dec 11). Use their site. |
-| 52 | Voice of San Diego | tip form | Form |
+| 52 | Voice of San Diego | tips@voiceofsandiego.org (Contact Us page) | Email |
 | 53 | NBC 7 San Diego | contact form, 619-231-3939 | Form |
 | 54 | 10News KGTV | news tips page | Form |
 | 55 | IGDA San Diego chapter | igda.org chapter contact form | Form. Not press, fine anytime. Monthly mixer last Wednesday. |
@@ -133,3 +133,8 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 14, 2026 | 26 | IndieForGames, Submit Your Game form | |
 | Dec 15, 2026 | 5 | VFW CTG: Scott replied (played it, will post, likes a CTG leaderboard, invited Maciah as guest speaker at Wed 8pm ET Discord meeting). Maciah replied: guest speaker Dec 23 or Dec 30, call Friday Dec 18 afternoon, time TBD. | Call Fri Dec 18 |
 | Dec 16, 2026 | 28 | GameSpew, hello@gamespew.com (TikTok clip link) | |
+| Dec 16, 2026 | 32 | Noisy Pixel, pr@noisypixel.net | |
+| Dec 16, 2026 | 34 | Pocket Gamer, reviews@pocketgamer.co.uk | |
+| Dec 16, 2026 | 49 | Stars and Stripes, news@stripes.com | |
+| Dec 16, 2026 | 52 | Voice of San Diego, tips@voiceofsandiego.org | |
+| Dec 16, 2026 | note | Could not confirm emails (open their pages next): Coffee or Die (hidden on pitch page), NBC 7 (limsandiegonewstips@nbcuni.com only on old pages), Siliconera, We Are The Mighty, 10News, Union-Tribune, Indie Informer, Virtual Moose, 18ws, Indie Games Developer, 3 podcasts, 4 YouTubers. PC Gamer GIF showcase waits for a GIF after the Dec 18 release. | |
