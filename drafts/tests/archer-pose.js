@@ -7,7 +7,7 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
 const DRAW=[40,27,20,13,6,1,89,86,84];
 const ROWS=[['level',DRAW.map(c=>({c,py:0}))],['above',DRAW.map(c=>({c,py:-140}))],['below',DRAW.map(c=>({c,py:110}))]];
 (async()=>{const b=await chromium.launch();const errs=[];const c=await b.newContext({viewport:{width:960,height:560},deviceScaleFactor:2});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_todome_seen','1');`);
+await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_news_2026_12b','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_todome_seen','1');`);
 await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForTimeout(1500);await p.evaluate(()=>{try{enterGame('tap');}catch(e){}});await p.waitForTimeout(400);
 await p.evaluate(()=>{goMenu();startGame('normal',3);window.loop=function(){};});
 await p.waitForTimeout(400);

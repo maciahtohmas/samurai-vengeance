@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
 const root=process.argv[2];const PORT=8700+Math.floor(Math.random()*90);
 http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u.startsWith('/api/')){r.writeHead(204);r.end();return;}let f=path.join(root,u);if(u==='/')f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return;}r.writeHead(200);r.end(d);});}).listen(PORT);
 (async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_tut_done','1');`);
+await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_news_2026_12b','1');localStorage.setItem('sv5_tut_done','1');`);
 await p.goto(`http://localhost:${PORT}/`);await p.waitForTimeout(1200);await p.evaluate(()=>{try{enterGame('tap');}catch(e){}});await p.waitForTimeout(300);
 const r=await p.evaluate(()=>{goMenu();startGame('normal',2);window.loop=function(){};_devGodMode=true;enemies.forEach(e=>e.x=-9999);
  const g=(ledges.find(l=>l.isGround)||{y:_groundY});

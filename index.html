@@ -928,6 +928,7 @@ canvas{
         <a href="/enemy-guide" style="color:rgba(236,214,168,.55);text-decoration:none;margin:0 7px;">Enemy Guide</a>
         <a href="/comics" style="color:rgba(236,214,168,.55);text-decoration:none;margin:0 7px;">Comics</a>
         <a href="/devlog" style="color:rgba(236,214,168,.55);text-decoration:none;margin:0 7px;">Dev Notes</a>
+        <a href="/news" style="color:rgba(236,214,168,.55);text-decoration:none;margin:0 7px;">News</a>
         <a href="/contact" style="color:rgba(236,214,168,.55);text-decoration:none;margin:0 7px;">Contact</a>
         <a href="/privacy" style="color:rgba(236,214,168,.55);text-decoration:none;margin:0 7px;">Privacy</a>
         <a href="/terms" style="color:rgba(236,214,168,.55);text-decoration:none;margin:0 7px;">Terms</a>
@@ -1630,15 +1631,16 @@ canvas{
 <div class="ov" id="newsP">
   <div class="ov-bg"></div>
   <div class="panel" style="max-width:420px;max-height:calc(100% - 20px);overflow-y:auto;padding-top:14px;padding-bottom:14px">
-    <h2 style="margin-bottom:8px;text-align:center">New in December</h2>
-    <ul style="font-size:13px;line-height:1.4;color:rgba(255,240,210,.9);margin:0 0 12px;padding-left:16px">
-      <li><b>TODOME finisher:</b> bring a boss to 5%, press three buttons, watch the cinematic.</li>
-      <li><b>Bosses swing back.</b> Parry the swing to stagger them.</li>
-      <li><b>Every fighter repainted,</b> with new walks and sword grips.</li>
-      <li><b>Second wind</b> the first time a boss drops you.</li>
-      <li><b>New moves:</b> down + attack, or double-tap + attack.</li>
-      <li><b>Four free comics</b> in the menu, including the Origins prequel.</li>
+    <h2 style="margin-bottom:8px;text-align:center">New this week</h2>
+    <p style="font-size:13px;line-height:1.4;color:#fbbf24;margin:0 0 8px;text-align:center">Featured on 24indie: &ldquo;One thousand stages. One determined samurai.&rdquo;</p>
+    <ul style="font-size:13px;line-height:1.4;color:rgba(255,240,210,.9);margin:0 0 10px;padding-left:16px">
+      <li><b>The Iron Oni, rebuilt:</b> new armor, an entrance roar and a rage stance at half health.</li>
+      <li><b>Two-handed swing.</b> Watch for the glint and parry it.</li>
+      <li><b>Closer camera</b> when you fight a boss up close.</li>
+      <li><b>Sharper fighters</b> on every screen.</li>
+      <li><b>Cleaner parries:</b> a parried boss reels back facing you.</li>
     </ul>
+    <p style="font-size:12px;margin:0 0 12px;text-align:center"><a href="/news" target="_blank" rel="noopener" style="color:#fbbf24;pointer-events:auto">Read the full news</a></p>
     <button class="rbtn pri" style="width:100%;pointer-events:auto" onclick="closeNews()">Let&rsquo;s go</button>
   </div>
 </div>
@@ -8329,7 +8331,7 @@ function _giftEligible(){
   return g.first!==t&&g.last!==t;
 }
 // One-time card for returning players: what changed since they last played.
-const NEWS_KEY='sv5_news_2026_12';
+const NEWS_KEY='sv5_news_2026_12b';   // bump to show the card again after an update
 function _showNews(){
   if(typeof CRAZYGAMES_BUILD!=='undefined'&&CRAZYGAMES_BUILD)return false;
   try{if(localStorage.getItem(NEWS_KEY)==='1')return false;}catch(e){return false;}

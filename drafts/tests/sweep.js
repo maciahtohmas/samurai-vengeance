@@ -5,7 +5,7 @@ const PORT=8900+Math.floor(Math.random()*90);
 http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u.startsWith('/api/')){r.writeHead(204);r.end();return;}let f=path.join(root,u);if(u==='/')f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return;}r.writeHead(200,{'content-type':ct(f)});r.end(d);});}).listen(PORT);
 (async()=>{const b=await chromium.launch();const errs=[];const out={};
 async function page(init){const c=await b.newContext({viewport:{width:844,height:390}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
- await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');`+(init||''));
+ await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_news_2026_12b','1');`+(init||''));
  await p.goto(`http://localhost:${PORT}/`);await p.waitForTimeout(1500);await p.evaluate(()=>{try{enterGame('tap');}catch(e){}});await p.waitForTimeout(600);return [c,p];}
 const snap=p=>p.evaluate(()=>({g:gState,paused,lvl,hi:highestLvl,coins,slain:ST.bossesSlain,daily:_inDailyBossRun,lastDaily:_lastRunDaily,dbBtn:getComputedStyle(document.getElementById('dailyBossBtn')).display,menu:document.getElementById('menu').classList.contains('active'),combo,ps:document.getElementById('pauseScreen').classList.contains('active'),go:document.getElementById('goScreen').classList.contains('active'),hp:P.hp}));
 // S1 daily boss win

@@ -22,7 +22,7 @@ const DETECT=()=>{const W=innerWidth,H=innerHeight,bad=[];
 for(const [n,o] of VP){
  const c=await b.newContext({...o,deviceScaleFactor:1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
- await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');`);
+ await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_news_2026_12b','1');`);
  await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForTimeout(1500);
  const shot=async(k)=>{await p.waitForTimeout(500);const bad=await p.evaluate(DETECT);const hp=await p.evaluate(()=>({g:gState,on:document.getElementById('hintPill').className}));if(hp.g!=='playing'&&hp.on.includes('on'))bad.push({why:'hint pill over '+hp.g});res[n+' '+k]=bad;await p.screenshot({path:`${out}/${n}_${k}.png`});};
  // new player: stage 1 with tutorial hints

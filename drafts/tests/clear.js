@@ -8,7 +8,7 @@ http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u.s
 (async()=>{const b=await chromium.launch();const errs=[],res=[];
 for(const [tag,vp] of [['land',{width:844,height:390}],['port',{width:390,height:844}]]){
  const c=await b.newContext({viewport:vp,isMobile:true,hasTouch:true,deviceScaleFactor:2});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
- await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_todome_seen','1');`);
+ await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_news_2026_12b','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_todome_seen','1');`);
  await p.goto(`http://localhost:${PORT}/`);await p.waitForTimeout(1200);await p.evaluate(()=>{try{enterGame('tap');}catch(e){}});await p.waitForTimeout(400);
  for(const L of (tag==='land'?[3,10]:[3])){
   const r=await p.evaluate(async(L)=>{goMenu();highestLvl=Math.max(highestLvl,L);startGame('normal',L);try{dismissBoss();}catch(e){}_devGodMode=true;

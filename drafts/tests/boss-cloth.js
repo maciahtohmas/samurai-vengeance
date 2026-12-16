@@ -9,7 +9,7 @@ const ROWS=[
  ['walk then stop',[0,1,2,3,4,5,6,7,8,9].map(i=>({k:i<5?'walk':'stop'}))],
  ['swing',[8,18,28,34,38,42,46,50,54,57].map(t=>({k:'sw',t}))]];
 (async()=>{const b=await chromium.launch();const errs=[];const c=await b.newContext({viewport:{width:960,height:560},deviceScaleFactor:2});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_todome_seen','1');`);
+await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_news_2026_12b','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_todome_seen','1');`);
 await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForTimeout(1500);await p.evaluate(()=>{try{enterGame('tap');}catch(e){}});await p.waitForTimeout(400);
 await p.evaluate(()=>{goMenu();highestLvl=Math.max(highestLvl||1,10);startGame('normal',10);window.loop=function(){};});
 await p.waitForTimeout(300);await p.addStyleTag({content:'#bossIntro,.ov{display:none!important}'});

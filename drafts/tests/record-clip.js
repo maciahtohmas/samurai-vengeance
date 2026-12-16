@@ -9,7 +9,7 @@ http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u.s
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:960,height:560},deviceScaleFactor:SC});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
-await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_todome_seen','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_news_2026_12','1');`);
+await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_todome_seen','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_news_2026_12b','1');`);
 await p.goto(`http://localhost:${PORT}/`);await p.waitForTimeout(2500);
 await p.evaluate((L)=>{try{enterGame('tap');}catch(e){}
   highestLvl=Math.max(highestLvl||1,L);try{_tutMarkDone();}catch(e){}

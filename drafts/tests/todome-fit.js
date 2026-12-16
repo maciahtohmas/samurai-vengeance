@@ -8,7 +8,7 @@ const VP=[['port',{viewport:{width:390,height:844},isMobile:true,hasTouch:true,d
 for(const [n,o] of VP){for(const first of [true,false]){
  const c=await b.newContext(o);const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
- await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_todome_seen','${first?0:1}');`);
+ await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_news_2026_12b','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_todome_seen','${first?0:1}');`);
  await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForTimeout(1500);
  await p.evaluate(()=>{try{enterGame('tap');}catch(e){}});await p.waitForTimeout(300);
  await p.evaluate(()=>{highestLvl=10;goMenu();startGame('normal',10);});await p.waitForTimeout(2500);await p.evaluate(()=>{for(const id of ['bossIntro','storyP']){try{document.getElementById(id).classList.remove('active');}catch(e){}}try{gState='playing';}catch(e){}});await p.waitForTimeout(300);
