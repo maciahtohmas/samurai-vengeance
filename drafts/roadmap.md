@@ -57,3 +57,7 @@ Anime and figure deals follow fans. Grow in small, cheap steps, and only take th
 
 - The Tuesday, Thursday and Saturday research sessions keep working through Phase 1 game items.
 - Each Phase 2 to 4 step is proposed to Maciah one at a time when its turn comes. Nothing that costs money (lawyer, artist, trademark fees, merch) starts without his yes.
+
+## Parked: Blender MCP (Dec 16)
+
+Maciah asked about adding the Blender MCP GitHub project. It needs Blender running on his own Windows or Mac computer with Claude Desktop or Claude Code; it can't run in the cloud session. His computer is being repaired. When it's back: install Blender, add the Blender MCP addon, connect it, then build a 3D samurai to render consistent sprite frames (fixes the frame-to-frame drift ChatGPT had) and as a base for the figures and anime plans. Higgsfield's cloud 3D builder is a no-install option to test first (costs Higgsfield credits; ask before generating).
