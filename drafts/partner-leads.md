@@ -145,3 +145,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 16, 2026 | 12 | 24indie REPLIED: featured in https://24indie.com/free-indie-browser-games-2026/ (Nick, submit@24indie.com). Thank-you reply drafted. First press feature. | |
 | Dec 16, 2026 | 12 | 24indie: thank-you reply sent to Nick (mentioned the Friday update) | |
 | Dec 16, 2026 | 54 | 10News KGTV, news tips form (General News; mentioned 24indie feature) | |
+| Dec 16, 2026 | 33 | Siliconera, contact form (after the tips@ bounce) | |
