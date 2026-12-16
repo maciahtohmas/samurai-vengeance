@@ -141,3 +141,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 16, 2026 | 33 | Siliconera, tips@siliconera.com BOUNCED (Google group, outsiders cannot post). Use the form on siliconera.com/contact instead | |
 | Dec 16, 2026 | 51 | San Diego Union-Tribune, local@sduniontribune.com (confirmed on Contact Newsroom page; key art attached) | |
 | Dec 16, 2026 | 48 | We Are The Mighty, editor@wearethemighty.com (Blake Stilwell, EIC; listed on About page; key art attached) | |
+| Dec 16, 2026 | 47 | Coffee or Die, contact form on coffeeordie.com | |
