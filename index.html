@@ -1127,6 +1127,10 @@ canvas{
       <div><div class="set-lbl">Boss Rain</div><div class="set-sub">Weather on boss levels</div></div>
       <div class="tog on" id="togRain" onclick="togSet('rain')"></div>
     </div>
+    <div class="set-row">
+      <div><div class="set-lbl">Vibration</div><div class="set-sub">Buzz on hits and parries (Android)</div></div>
+      <div class="tog on" id="togVib" onclick="togSet('vib')"></div>
+    </div>
     <div class="set-row" style="border-bottom:none">
       <div><div class="set-lbl">How to Play</div></div>
       <button class="mbtn" style="font-size:12px;padding:6px 12px;pointer-events:auto" onclick="openTutorial()">View Guide</button>
@@ -2072,6 +2076,18 @@ const sfx={
   die:()=>{tone(105,'sawtooth',.25,.42,.01);noise(.3,.18,400);setTimeout(()=>tone(65,'sawtooth',.18,.36,.01),180);},
   lvl:()=>{[460,620,840].forEach((f,i)=>setTimeout(()=>tone(f,'sine',.09,.32,.01),i*110));},
   proj:()=>{zz('whistle');tone(520,'square',.03,.08,.001);},
+  // Taking a hit: dull body blow and a short falling grunt, so getting hurt
+  // no longer sounds the same as landing a cut.
+  hurt:()=>{zz('thud');noise(.09,.2,500);tone(150,'sawtooth',.12,.16,.004,.08);setTimeout(()=>tone(95,'sine',.12,.2,.004,.06),40);},
+  // An enemy going down: a heavy body drop, flavoured by type.
+  kill:t=>{tone(70,'sine',.22,.3,.003,.12);noise(.16,.14,350);
+    if(t==='shield')tone(330,'square',.05,.08,.001,.12);
+    else if(t==='tengu')noise(.22,.1,2200);
+    else if(t==='archer')tone(240,'triangle',.06,.07,.002,.1);},
+  // Landing from a big fall; strength 0..1.
+  land:v=>{tone(62,'sine',.08,.12+.16*v,.002,.05);noise(.06,.05+.08*v,450);},
+  // Boss footfall: a low thump you feel more than hear.
+  step:()=>{tone(46,'sine',.1,.2,.003,.06);noise(.05,.05,260);},
   rain:()=>{noise(.05,.03,800);},
   thunder:()=>{noise(.4,.35,200);tone(60,'sawtooth',.15,.2,.002);}
 };
@@ -2338,6 +2354,7 @@ function _parryFX(str){
   _impactFX(P.x+P.w/2+P.face*14,P.y+P.h*.42,{str,dir:P.face,flash:.3*Math.min(1.3,str),zoom:.045*str});
   _clashSparks(P.x+P.w/2+P.face*16,P.y+P.h*.42,P.face,Math.round(9+5*Math.min(str,2)));
   try{sfx.parryRing(str);}catch(e){}
+  _buzz(str>=1.4?[35,25,35]:30);
 }
 // Last hit on a boss: freeze, a big gold burst, a deep boom, and the stage
 // complete screen held back long enough to watch the boss go down.
@@ -2380,7 +2397,7 @@ function _todomeInput(k){
   const T=_todome;if(!T||T.ready>0)return;       // still in the get-ready beat
   if(k===T.seq[T.idx]){
     T.idx++;T.flash=10;try{sfx.parry();}catch(e){}
-    if(navigator.vibrate)try{navigator.vibrate(15);}catch(e){}
+    _buzz(15);
     if(T.idx>=T.seq.length)_todomeEnd(true);
   } else if(!T.bad){T.bad=18;T.t+=40;shake(4);}
 }
@@ -2491,7 +2508,7 @@ function _todomeEnd(ok){
   const e=T.e;_todome=null;P.inv=60;e._kneel=false;_tutGlow([]);
   _lastTodome=ok;
   if(ok){
-    e._todomeDone=true;e._kneel=true;P.inv=1e9;
+    e._todomeDone=true;e._kneel=true;P.inv=1e9;_buzz([60,40,140]);
     try{_count('fight',{k:'todome_ok'});}catch(err){}
     _finStart(e);
   } else {
@@ -3320,6 +3337,7 @@ function _shieldBlocked(e,move){
     e.shieldBroken=true;e.shieldBreakT=40;e.guardT=SHIELD_BREAK;e.hurtT=7;
     P.vx=-P.face*3;shake(10);_pStop=Math.max(_pStop,8);
     if(CFG.sfx){try{noise(.12,.25,900);tone(180,'square',.08,.2,.002);}catch(err){}}
+    _buzz([25,20,40]);
     const sx=e.x+e.w/2+e.face*16,sy=e.y+e.h/2;
     spawnP(sx,sy,'#8a6a45',22);spawnP(sx,sy,'#cbd5e1',10);_clashSparks(sx,sy,-e.face,14);
     addFloat(e.x+e.w/2,e.y-10,'SHIELD BROKEN!','#fbbf24');
@@ -3329,7 +3347,8 @@ function _shieldBlocked(e,move){
   e.hurtT=5;                             // the brace animation reads as the impact
   P.vx=-P.face*5;                        // the blade bounces off
   shake(4);
-  if(CFG.sfx){try{tone(820,'square',.04,.14,.001);tone(1240,'triangle',.06,.1,.001);}catch(err){}}
+  if(CFG.sfx){try{tone(820,'square',.04,.14,.001);tone(1240,'triangle',.06,.1,.001);zz('clang',.35);}catch(err){}}
+  _buzz(14);
   spawnP(e.x+e.w/2+e.face*16,e.y+e.h/2,'#cbd5e1',8);
   _clashSparks(e.x+e.w/2+e.face*16,e.y+e.h/2,-e.face,8);
   addFloat(e.x+e.w/2,e.y-6,'BLOCKED '+e.shieldHits+'/'+_shieldMax(),'#94a3b8');
@@ -3359,7 +3378,7 @@ function checkHit(move){
     // quick ones; every hit flashes the body for a few frames.
     {const big=move&&(move.slash||P.comboStep===2);e.hurtT=big?14:7;e._hT0=e.hurtT;e._hBig=big?1:0;e._flashT=4;}
     hit=true;
-    sfx.hit();
+    sfx.hit();_buzz(P.comboStep===2?22:10);
     // Dealing damage used to shake less than taking it, so the game shouted
     // when you were hurt and whispered when you succeeded.
     shake(P.comboStep===2?17:9);
@@ -4154,6 +4173,7 @@ function dismissBoss(){document.getElementById('bossIntro').classList.remove('ac
 
 function dropCoins(e){
   _stageKills++;
+  if(!e.isBoss){try{sfx.kill(e.type);}catch(err){}_buzz(18);}
   ST.kills++;ST.totalCoins+=isPrem?5:2;
   _checkAch('kills',ST.kills);
   _checkAch('bestStage',highestLvl);
@@ -4245,6 +4265,7 @@ function update(){
   P.x+=P.vx;P.y+=P.vy;
   P.x=Math.max(0,Math.min(VW-P.w,P.x));
 
+  const _wasGnd=P.gnd,_fallV=P.vy;
   P.gnd=false;
   let _onSpike=false;
   ledges.forEach(l=>{
@@ -4261,6 +4282,7 @@ function update(){
     }
   });
   if(!_onSpike)_spikeT=0;   // step off and the next touch reads as a fresh hit
+  if(P.gnd&&!_wasGnd&&_fallV>9){try{sfx.land(Math.min(1,(_fallV-9)/9));}catch(err){}}
 
   // Hard floor. The ledge test above only catches a foot crossing a surface
   // from ABOVE, within one frame of travel — so anything that put the player
@@ -4313,7 +4335,7 @@ function update(){
         p.done=true;_tutArrowMissed();       // practice arrow: a lesson, not damage
       } else if(!P.dash&&P.inv<=0){
         if(p.arrow)_arrowDebris(p,'break');
-        p.done=true;P.hp-=modDmg(cfg.dmg*.55);shake(8);sfx.hit();updateHUD();
+        p.done=true;P.hp-=modDmg(cfg.dmg*.55);shake(8);sfx.hurt();_buzz(45);updateHUD();
         spawnP(p.x,p.y,'#f97316',10);addFloat(P.x+P.w/2,P.y,-Math.round(modDmg(cfg.dmg*.55)),'#ff4444');
         P.vx=P.x<p.x?-7:7;P.vy=-4;
       }
@@ -4421,7 +4443,7 @@ function update(){
     _devApplyGodMode();if(_devGodMode)return;
     _lastRunDaily=_inDailyBossRun;
     _inDailyBossRun=false;
-    P.hp=0;gState='gameover';sfx.die();P.comboStep=0;P.comboWindow=0;P.punishT=0;P.atk=false;
+    P.hp=0;gState='gameover';sfx.die();_buzz(220);P.comboStep=0;P.comboWindow=0;P.punishT=0;P.atk=false;
     P.parry=false;
     _deathAt=performance.now();    // start the collapse; drawPlayer runs it
     document.getElementById('goStats').textContent=`Stage ${lvl} · Best Combo ×${maxCombo}`;
@@ -4509,7 +4531,7 @@ function updateTengu(e,cfg){
       e.diving=0;e.diveT=130;e.atkCD=60;updateHUD();
       grantPunish(P.x+P.w/2,P.y);
     } else if(!P.dash&&P.inv<=0){
-      P.hp-=modDmg(cfg.dmg*.9);e.atkCD=70;shake(13);sfx.hit();updateHUD();
+      P.hp-=modDmg(cfg.dmg*.9);e.atkCD=70;shake(13);sfx.hurt();_buzz(55);updateHUD();
       addFloat(P.x+P.w/2,P.y,-Math.round(modDmg(cfg.dmg*.9)),'#ff3333');
       P.vy=-5;P.vx=P.x<ecx?-8:8;
       e.diving=0;e.diveT=120;
@@ -4667,7 +4689,7 @@ function updateEnemy(e,cfg){
   const _sameFooting=P.gnd&&Math.abs((e.y+e.h)-(P.y+P.h))<34;
   if(_sameFooting&&riHit(P,e)&&e.atkCD<=0){
     if(P.parry){if(e.type==='shield'){e.guardT=SHIELD_BREAK;e.turnT=0;}sfx.parry();_pStop=PARRY_STOP;_parryFX(1.0);e._gb=GB_T;e._gbVx=(e.x+e.w/2<P.x+P.w/2?-1:1)*3.2;e.atkCD=115;shake(5);spawnP(e.x+e.w/2,e.y+e.h/2,'#60a5fa',18);addFloat(e.x+e.w/2,e.y,'PARRY!','#60a5fa');combo+=3;comboT=130;updateHUD();grantPunish(P.x+P.w/2,P.y);}
-    else if(!P.dash&&P.inv<=0){P.hp-=modDmg(cfg.dmg);e.atkCD=82;P.vx=P.x<e.x?-10:10;P.vy=-6;shake(14);sfx.hit();updateHUD();addFloat(P.x+P.w/2,P.y,-Math.round(modDmg(cfg.dmg)),'#ff3333');}
+    else if(!P.dash&&P.inv<=0){P.hp-=modDmg(cfg.dmg);e.atkCD=82;P.vx=P.x<e.x?-10:10;P.vy=-6;shake(14);sfx.hurt();_buzz(55);updateHUD();addFloat(P.x+P.w/2,P.y,-Math.round(modDmg(cfg.dmg)),'#ff3333');}
   }
 }
 
@@ -4752,7 +4774,7 @@ function updateBoss(e,cfg){
         if(P.parry){_bossParried(e,50);e.swCD=70;sfx.parry();_pStop=PARRY_STOP;_parryFX(1.6);shake(12);
           spawnP(e.x+e.w/2+e.face*50,e.y+e.h*.4,'#60a5fa',26);_clashSparks(e.x+e.w/2+e.face*50,e.y+e.h*.4,-e.face,14);
           addFloat(e.x+e.w/2,e.y-10,'STAGGERED!','#60a5fa');combo+=5;comboT=180;updateHUD();grantPunish(P.x+P.w/2,P.y);return;}
-        else if(!P.dash&&P.inv<=0){const d=modDmg(_cfgDmg(cfg)*2);P.hp-=d;P.vx=e.face*14;P.vy=-8;shake(22);sfx.hit();updateHUD();
+        else if(!P.dash&&P.inv<=0){const d=modDmg(_cfgDmg(cfg)*2);P.hp-=d;P.vx=e.face*14;P.vy=-8;shake(22);sfx.hurt();_buzz([70,30,40]);updateHUD();
           addFloat(P.x+P.w/2,P.y,-Math.round(d),'#ff0000');}
       }
     }
@@ -4773,7 +4795,7 @@ function updateBoss(e,cfg){
   const _sameFootingB=P.gnd&&Math.abs((e.y+e.h)-(P.y+P.h))<40;
   if(_sameFootingB&&riHit(P,e,.28,.40)&&!(e.atkCD>0)){
     if(P.parry){e.atkCD=60;P.vx=P.x<e.x?-7:7;sfx.parry();_pStop=PARRY_STOP;_parryFX(1.4);_bossParried(e,30);shake(9);spawnP(e.x+e.w/2,e.y+e.h/2,'#60a5fa',24);addFloat(e.x+e.w/2,e.y,'PARRY!','#60a5fa');combo+=5;comboT=180;updateHUD();grantPunish(P.x+P.w/2,P.y);}
-    else if(!P.dash&&P.inv<=0){e.atkCD=50;P.hp-=modDmg(cfg.dmg*2.2);shake(20);sfx.hit();updateHUD();P.vx=P.x<e.x?-15:15;P.vy=-9;addFloat(P.x+P.w/2,P.y,-Math.round(modDmg(cfg.dmg*2.2)),'#ff0000');}
+    else if(!P.dash&&P.inv<=0){e.atkCD=50;P.hp-=modDmg(cfg.dmg*2.2);shake(20);sfx.hurt();_buzz([70,30,40]);updateHUD();P.vx=P.x<e.x?-15:15;P.vy=-9;addFloat(P.x+P.w/2,P.y,-Math.round(modDmg(cfg.dmg*2.2)),'#ff0000');}
   }
 }
 
@@ -7729,6 +7751,7 @@ function drawBoss(e){
     const stun=(e.stun||0)/(e._stunN||50);
     const st=Math.sin(e.an*.10);
     const gait=Math.abs(e.vx)>.1?st:0;
+    if(gait&&gState==='playing'){const _k=Math.round(e.an*.1/Math.PI);if(_k!==e._stK){e._stK=_k;try{sfx.step();}catch(err){}}}
     // Roar: gather (head down, sink) then head thrown back, chest open, club
     // planted, far arm flung wide; then settle back to guard.
     const rk=_roarK(e),G=rk<0?0:_sm(rk/.25)*(1-_sm((rk-.26)/.08)),R=rk<0?0:_sm((rk-.28)/.08)*(1-_sm((rk-.84)/.16));
@@ -9005,7 +9028,7 @@ function notif(msg){if(_todome||_fin){setTimeout(()=>notif(msg),1200);return;}co
 // ════════════════════════════════════
 // SETTINGS
 // ════════════════════════════════════
-const CFG={sfx:true,music:true,shake:true,grain:true,blood:true,rain:true,vol:70};
+const CFG={sfx:true,music:true,shake:true,grain:true,blood:true,rain:true,vib:true,vol:70};
 // A player whose device asks for reduced motion starts with screen shake off
 // (Game Accessibility Guidelines). Only a default: a saved choice always wins,
 // and they can turn it back on in Settings.
@@ -9018,9 +9041,9 @@ function togSet(k){
 }
 function setVol(v){CFG.vol=parseInt(v);saveCFG();if(SFXG)SFXG.gain.setTargetAtTime(CFG.vol/100,AC.currentTime,.05);_musicTick();}
 function applyCFGUI(){
-  ['Sfx','Music','Shake','Grain','Blood','Rain'].forEach(k=>{
+  ['Sfx','Music','Shake','Grain','Blood','Rain','Vib'].forEach(k=>{
     const el=document.getElementById('tog'+k);
-    if(el)el.classList.toggle('on',CFG[k.toLowerCase()]);
+    if(el)el.classList.toggle('on',CFG[k.toLowerCase()]!==false);
   });
   const s=document.getElementById('volSlider');if(s)s.value=CFG.vol;
 }
@@ -9029,7 +9052,7 @@ function playSfx(name){if(CFG.sfx)sfx[name]&&sfx[name]();}
 // Patch all direct sfx calls to go through mute check
 // (override individual methods after definition)
 function patchSfx(){
-  Object.keys(sfx).forEach(k=>{const orig=sfx[k];sfx[k]=function(){if(CFG.sfx)orig();};});
+  Object.keys(sfx).forEach(k=>{const orig=sfx[k];sfx[k]=function(...a){if(CFG.sfx)return orig(...a);};});
 }
 
 // ════════════════════════════════════
@@ -9321,6 +9344,9 @@ window.shareScore = shareScore;
 // FIX 6: Haptic feedback on touch buttons
 // ══════════════════════════════════════════════════
 function _haptic(ms=25){ try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){} }
+// Combat buzz. Only phones that support it (Android browsers) feel this;
+// iPhone Safari ignores vibration. Off with the Vibration setting.
+function _buzz(p){ if(CFG.vib===false)return; try{navigator.vibrate&&navigator.vibrate(p);}catch(e){} }
 
 // ══════════════════════════════════════════════════
 // FIX 7: Prevent screen sleep (WakeLock API)
