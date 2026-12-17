@@ -47,7 +47,7 @@ Status key: Email = address found. Form = use their form or contact page. Hold =
 | 27 | PC Gamer Indie GIF Showcase | pcgamer.com submission post (form) | Form | Wants exactly 3 GIFs. Made Dec 16 in drafts/gifs (boss parry, finisher, platform fight). Submit after the Dec 18 release. |
 | 28 | GameSpew | hello@gamespew.com (contact page) | Email | |
 | 29 | Indie Games Developer magazine | indiegamesdeveloper.com | Form | Says coverage is free, queue may be long. Skip any paid extras. |
-| 30 | The Indie Informer | theindieinformer.com | Form | |
+| 30 | The Indie Informer | theindieinformer.com contact form | Sent | Dec 17 |
 | 31 | Virtual Moose | weekly indie roundup | Form | Smaller games from Steam and itch. |
 | 32 | Noisy Pixel | pr@noisypixel.net (their X, Instagram, Bluesky bios) | Email | |
 | 33 | Siliconera | siliconera.com about page | Form | |
@@ -147,3 +147,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 16, 2026 | 54 | 10News KGTV, news tips form (General News; mentioned 24indie feature) | |
 | Dec 16, 2026 | 33 | Siliconera, contact form (after the tips@ bounce) | |
 | Dec 16, 2026 | 53 | NBC 7 San Diego, limsandiegonewstips@nbcuni.com (address from a 2020 page; watch for bounce, fallback is the tip form) | |
+| Dec 17, 2026 | 30 | The Indie Informer, contact form | |
