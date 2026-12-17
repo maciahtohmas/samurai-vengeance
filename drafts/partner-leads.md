@@ -154,3 +154,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 17, 2026 | 36 | Honest Indies: skipped for now (moved to Patreon, no contact found; Substack Message needs an account) | |
 | Dec 17, 2026 | 38 | Indie-Credible Podcast: skipped (no contact in show notes or online) | |
 | Dec 17, 2026 | 35 | 18ws: dead lead, the site is a template custom-merch store, not games. Removed | |
+| Dec 17, 2026 | 5 | VFW CTG: no reply from Scott on call time; follow-up sent proposing Fri Dec 18 4:00 PM PT (7:00 PM ET), phone/Discord/Teams | |
