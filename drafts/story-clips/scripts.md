@@ -10,7 +10,7 @@ Read slow and low, a beat of silence between lines (the pauses are how the panel
 ## Part 1 (posted on TikTok Dec 17, ElevenLabs voiceover + shakuhachi sound): Issue One panels 01 to 04
 Hook: "The night his lord died." End: "Who came through the door?"
 
-## Part 2: Issue One panels 05 to 08
+## Part 2: Issue One panels 05 to 08 (video ready Dec 17: indigo-ronin-part2-vo.mp4, post about Dec 19 or 20)
 Hook panel: 07 (on his knees in the courtyard)
 
 The doors broke. They did not stop.
@@ -27,7 +27,7 @@ The man who broke the gate came to look at him. They called him Tetsuzan. The Ir
 
 Why didn't he swing?
 
-## Part 3: Issue One panels 09 to 12
+## Part 3: Issue One panels 09 to 12 (video ready Dec 17: indigo-ronin-part3-vo.mp4, post 2 to 3 days after Part 2)
 Hook panel: 12 (the walk up to the gate)
 
 He was left alive. That was the mistake.
