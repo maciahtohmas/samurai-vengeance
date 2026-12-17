@@ -2663,6 +2663,49 @@ function _fitFont(g,spec,size,text,maxW){
   return size;
 }
 // Drawn on the top canvas after everything else.
+// ── Cut-ins (Dec 17) ──────────────────────────────────────────────────────
+// A painted close-up shown in a band across the darkened screen, in real
+// time while the game holds still. First one: crossed blades when a boss's
+// two-handed swing is parried perfectly. Art: bg/cutin-*.webp (ChatGPT).
+const _cutImgs={blades:{src:'bg/cutin-blades.webp'}};
+let _cutin=null,_cutLast=-1e9,_clashWant=false;
+function _cutWant(k){const o=_cutImgs[k];if(!o||o.img)return;o.img=new Image();o.img.onload=()=>{o.ok=true;};o.img.src=o.src;}
+function _cutinStart(k){
+  const o=_cutImgs[k],now=performance.now();
+  if(!o||!o.ok||now-_cutLast<6000)return false;
+  _cutLast=now;_cutin={k,t0:now,dur:640};
+  tStop=Math.max(tStop,Math.round(.64*60));
+  try{zz('clang',1);tone(220,'sawtooth',.25,.12,.002);}catch(e){}
+  try{_count('fight',{k:'cutin_'+k});}catch(e){}
+  return true;
+}
+function _drawCutin(g,W,H){
+  const c=_cutin;if(!c)return;
+  const t=performance.now()-c.t0;if(t>=c.dur){_cutin=null;return;}
+  const o=_cutImgs[c.k],im=o.img;
+  const ease=v=>{v=Math.max(0,Math.min(1,v));return 1-Math.pow(1-v,3);};
+  const open=ease(t/90),close=t>c.dur-150?ease((t-(c.dur-150))/150):0,k=open*(1-close);
+  const bh=Math.min(H*.46,W/2.13)*k,cy=H*.5;
+  g.save();
+  g.fillStyle='rgba(0,0,0,'+(.6*k)+')';g.fillRect(0,0,W,H);
+  if(bh>1){
+    const z=t<90?1.25-.17*open:1.08-.08*Math.min(1,(t-90)/(c.dur-240));
+    const jx=t<160?(Math.random()-.5)*8:0,jy=t<160?(Math.random()-.5)*6:0;
+    g.beginPath();g.rect(0,cy-bh/2,W,bh);g.clip();
+    // Fill the band's height; on wide screens don't blow it up to the full
+    // width (the blades would crop away), fade the sides into black instead.
+    const bf=Math.min(H*.46,W/2.13),s=Math.max(bf*1.1/im.height,Math.min(W/im.width,bf*1.6/im.height))*z,iw=im.width*s,ih=im.height*s,ix=W/2-iw/2+jx;
+    g.fillStyle='#000';g.fillRect(0,cy-bh/2,W,bh);
+    g.drawImage(im,ix,cy-ih/2+jy,iw,ih);
+    if(iw<W+20){const fw=Math.min(120,iw*.18);
+      let gr=g.createLinearGradient(ix,0,ix+fw,0);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(ix-2,cy-bh/2,fw+2,bh);
+      gr=g.createLinearGradient(ix+iw,0,ix+iw-fw,0);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(ix+iw-fw,cy-bh/2,fw+2,bh);}
+    // gold rules on the band's edges
+    g.fillStyle='rgba(232,184,74,.9)';g.fillRect(0,cy-bh/2,W,2);g.fillRect(0,cy+bh/2-2,W,2);
+  }
+  g.restore();
+  if(t<70){g.save();g.fillStyle='rgba(255,255,255,'+(.7*(1-t/70))+')';g.fillRect(0,0,W,H);g.restore();}
+}
 function _drawFight(){
   const g=fx,W=VW,H=VH;
   _finDrawOverlay(g,W,H);
@@ -3627,6 +3670,7 @@ function grantPunish(x,y){
     P.punishT=Math.round(PUNISH_FRAMES*1.5);combo+=3;comboT=180;
     P.focus=Math.min(P.maxFocus,P.focus+10);
     addFloat(x,y-44,'PERFECT!','#ffffff');
+    if(_clashWant){try{_cutinStart('blades');}catch(e){}}
     try{_impactFX(x,y,{str:1.3,color:'#ffffff',core:'#ffffff',flash:.45,flashColor:'#ffffff',dur:380});}catch(e){}
     try{_countOnce('perfect_'+lvl,'fight',{k:'perfect'});}catch(e){}
   }
@@ -3820,7 +3864,7 @@ function initLevel(){
   try{ const _k=_dcKey(lvl); ST.attemptsByStage[_k]=(ST.attemptsByStage[_k]||0)+1; }catch(e){}
   enemies=[];ledges=[];particles=[];coinEs=[];projs=[];floats=[];_embers=[];
   slashes=[];blasts=[];bloodSplats=[];splashes=[];corpses=[];
-  combo=0;comboT=0;maxCombo=Math.max(maxCombo,0);lvlCoins=0;lvlStartT=gt;_fightDmg=0;_stageCombo=0;_arrowFX=[];_lastTodome=null;_todome=null;_atkBuf=0;_jmpBuf=0;P.trail=[];P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
+  combo=0;comboT=0;maxCombo=Math.max(maxCombo,0);_cutin=null;lvlCoins=0;lvlStartT=gt;_fightDmg=0;_stageCombo=0;_arrowFX=[];_lastTodome=null;_todome=null;_atkBuf=0;_jmpBuf=0;P.trail=[];P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
   _prevLvlCoins=0;
   // Clear any in-flight death collapse — a revive or a restart must not
   // drop the player back in mid-fall, face down and fading out.
@@ -3873,7 +3917,7 @@ function initLevel(){
     // boss stage from 100 to 1000 was Death Itself: 91 identical fights.
     const _bn=Math.max(0,Math.floor(lvl/10)-1);
     const bi=_bn%BOSSES.length, bn=BOSSES[bi];
-    useBossAtlas(bi);
+    useBossAtlas(bi);try{_cutWant('blades');}catch(e){}
     document.getElementById('biStg').textContent=lvl;
     document.getElementById('biName').textContent=bn[0].toUpperCase();
     document.getElementById('biSub').textContent=bn[1];
@@ -4922,7 +4966,7 @@ function updateBoss(e,cfg){
       if(ri(P,hb)){
         if(P.parry){_bossParried(e,50);e.swCD=70;sfx.parry();_pStop=PARRY_STOP;_parryFX(1.6);shake(12);
           spawnP(e.x+e.w/2+e.face*50,e.y+e.h*.4,'#60a5fa',26);_clashSparks(e.x+e.w/2+e.face*50,e.y+e.h*.4,-e.face,14);
-          addFloat(e.x+e.w/2,e.y-10,'STAGGERED!','#60a5fa');combo+=5;comboT=180;updateHUD();grantPunish(P.x+P.w/2,P.y);return;}
+          addFloat(e.x+e.w/2,e.y-10,'STAGGERED!','#60a5fa');combo+=5;comboT=180;updateHUD();_clashWant=true;grantPunish(P.x+P.w/2,P.y);_clashWant=false;return;}
         else if(!P.dash&&P.inv<=0){const d=modDmg(_cfgDmg(cfg)*2);P.hp-=d;P.vx=e.face*14;P.vy=-8;shake(22);sfx.hurt();_buzz([70,30,40]);updateHUD();
           addFloat(P.x+P.w/2,P.y,-Math.round(d),'#ff0000');}
       }
@@ -8371,7 +8415,7 @@ function loop(ts){
   // Draw first, exactly as before — update() used to run after the draw, and
   // preserving that order keeps the first frame and every draw-time
   // assumption identical to the old behaviour.
-  try{ drawBG();drawGame();drawFG();_drawFight();if(_clip)_clipFrame(); }
+  try{ drawBG();drawGame();drawFG();_drawFight();if(_cutin)_drawCutin(fx,VW,VH);if(_clip)_clipFrame(); }
   catch(err){ console.error('[loop] draw error:',err); _reportErr(err,'draw'); }
 
   try{
