@@ -7,7 +7,7 @@ Recipe: voiceover from ElevenLabs (same "Samurai" voice, eleven_multilingual_v2)
 Claude times the panels to the voice with make_part.py --durs --audio.
 Read slow and low, a beat of silence between lines (the pauses are how the panels get timed).
 
-## Part 1 (posted Dec 17): Issue One panels 01 to 04
+## Part 1 (posted on TikTok Dec 17, ElevenLabs voiceover + shakuhachi sound): Issue One panels 01 to 04
 Hook: "The night his lord died." End: "Who came through the door?"
 
 ## Part 2: Issue One panels 05 to 08
