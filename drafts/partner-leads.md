@@ -152,3 +152,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 17, 2026 | 31 | Virtual Moose, mpklamerus@fastmail.com (roundup asks for no-AI games and itch pages; email disclosed the AI art and no itch page) | |
 | Dec 17, 2026 | 37 | Fresh Juice podcast, freshjuicepod@gmail.com (offered to come on as guest) | |
 | Dec 17, 2026 | 36 | Honest Indies: skipped for now (moved to Patreon, no contact found; Substack Message needs an account) | |
+| Dec 17, 2026 | 38 | Indie-Credible Podcast: skipped (no contact in show notes or online) | |
