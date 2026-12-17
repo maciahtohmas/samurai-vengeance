@@ -148,3 +148,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 16, 2026 | 33 | Siliconera, contact form (after the tips@ bounce) | |
 | Dec 16, 2026 | 53 | NBC 7 San Diego, limsandiegonewstips@nbcuni.com (address from a 2020 page; watch for bounce, fallback is the tip form) | |
 | Dec 17, 2026 | 30 | The Indie Informer, contact form | |
+| Dec 17, 2026 | 29 | Indie Games Developer (IGD Developer Central), contact form, About My Game | |
