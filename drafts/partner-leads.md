@@ -150,3 +150,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 17, 2026 | 30 | The Indie Informer, contact form | |
 | Dec 17, 2026 | 29 | Indie Games Developer (IGD Developer Central), contact form, About My Game | |
 | Dec 17, 2026 | 31 | Virtual Moose, mpklamerus@fastmail.com (roundup asks for no-AI games and itch pages; email disclosed the AI art and no itch page) | |
+| Dec 17, 2026 | 37 | Fresh Juice podcast, freshjuicepod@gmail.com (offered to come on as guest) | |
