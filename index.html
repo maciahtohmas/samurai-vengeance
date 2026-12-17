@@ -1889,7 +1889,7 @@ canvas{
 </div>
 
 <!-- TOUCH -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="g-arrow" viewBox="0 0 24 24"><path d="M12 1.6 C14.8 6.3 18.3 12.4 20.8 18.4 C17.7 16.4 14.8 15.4 12 15.4 C9.2 15.4 6.3 16.4 3.2 18.4 C5.7 12.4 9.2 6.3 12 1.6 Z"/></symbol><symbol id="g-slash" viewBox="0 0 24 24"><path d="M22.2 2.1 C11.2 5.8 5.2 12.6 2.6 21.6 C7.6 12.9 13.4 7.9 19.4 6.1 Z"/><path d="M22.6 9.4 C16.2 12.8 12 17.2 9.8 22.4 C12.6 16.9 16.9 12.9 21.9 11 Z" opacity=".5"/></symbol><symbol id="g-dash" viewBox="0 0 24 24"><path opacity=".5" d="M5 6.6 L10.4 12 L5 17.4 L7.9 17.4 L13.3 12 L7.9 6.6 Z"/><path d="M11.3 6.6 L16.7 12 L11.3 17.4 L14.2 17.4 L19.6 12 L14.2 6.6 Z"/></symbol><symbol id="g-ki" viewBox="0 0 24 24"><path d="M10.8 9.03 L12 0.6 L13.2 9.03 Z"/><path d="M13.25 9.05 L17.23 6.77 L14.95 10.75 Z"/><path d="M14.97 10.8 L23.4 12 L14.97 13.2 Z"/><path d="M14.95 13.25 L17.23 17.23 L13.25 14.95 Z"/><path d="M13.2 14.97 L12 23.4 L10.8 14.97 Z"/><path d="M10.75 14.95 L6.77 17.23 L9.05 13.25 Z"/><path d="M9.03 13.2 L0.6 12 L9.03 10.8 Z"/><path d="M9.05 10.75 L6.77 6.77 L10.75 9.05 Z"/><circle cx="12" cy="12" r="3"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="g-arrow" viewBox="0 0 24 24"><path d="M12 1.6 C14.8 6.3 18.3 12.4 20.8 18.4 C17.7 16.4 14.8 15.4 12 15.4 C9.2 15.4 6.3 16.4 3.2 18.4 C5.7 12.4 9.2 6.3 12 1.6 Z"/></symbol><symbol id="g-slash" viewBox="0 0 24 24"><path d="M22.2 2.1 C11.2 5.8 5.2 12.6 2.6 21.6 C7.6 12.9 13.4 7.9 19.4 6.1 Z"/><path d="M22.6 9.4 C16.2 12.8 12 17.2 9.8 22.4 C12.6 16.9 16.9 12.9 21.9 11 Z" opacity=".5"/></symbol><symbol id="g-shield" viewBox="0 0 24 24"><path opacity=".5" d="M12 2.2 L20 5.2 V11.4 C20 16.4 16.6 20 12 21.8 C7.4 20 4 16.4 4 11.4 V5.2 Z"/><path d="M12 2.2 V21.8 C7.4 20 4 16.4 4 11.4 V5.2 Z"/></symbol><symbol id="g-dash" viewBox="0 0 24 24"><path opacity=".5" d="M5 6.6 L10.4 12 L5 17.4 L7.9 17.4 L13.3 12 L7.9 6.6 Z"/><path d="M11.3 6.6 L16.7 12 L11.3 17.4 L14.2 17.4 L19.6 12 L14.2 6.6 Z"/></symbol><symbol id="g-ki" viewBox="0 0 24 24"><path d="M10.8 9.03 L12 0.6 L13.2 9.03 Z"/><path d="M13.25 9.05 L17.23 6.77 L14.95 10.75 Z"/><path d="M14.97 10.8 L23.4 12 L14.97 13.2 Z"/><path d="M14.95 13.25 L17.23 17.23 L13.25 14.95 Z"/><path d="M13.2 14.97 L12 23.4 L10.8 14.97 Z"/><path d="M10.75 14.95 L6.77 17.23 L9.05 13.25 Z"/><path d="M9.03 13.2 L0.6 12 L9.03 10.8 Z"/><path d="M9.05 10.75 L6.77 6.77 L10.75 9.05 Z"/><circle cx="12" cy="12" r="3"/></symbol></defs></svg>
 <div id="tc">
   <div class="dpad">
     <div class="tb" id="bLeft"><svg class="gi" style="transform:rotate(270deg)"><use href="#g-arrow"/></svg></div>
@@ -1897,7 +1897,7 @@ canvas{
     <div class="tb" id="bRight"><svg class="gi" style="transform:rotate(90deg)"><use href="#g-arrow"/></svg></div>
   </div>
   <div class="apad">
-    <div class="tb" id="bParry" style="font-size:14px">🛡</div>
+    <div class="tb" id="bParry"><svg class="gi"><use href="#g-shield"/></svg></div>
     <div class="tb" id="bJump"><svg class="gi"><use href="#g-arrow"/></svg></div>
     <div class="tb" id="bDash"><svg class="gi"><use href="#g-dash"/></svg></div>
     <div class="tb" id="bAtk"><svg class="gi"><use href="#g-slash"/></svg></div>
@@ -3149,6 +3149,24 @@ document.addEventListener('visibilitychange',()=>{
 bt('bLeft','ArrowLeft',()=>_dirTap(-1),0);bt('bRight','ArrowRight',()=>_dirTap(1),0);bt('bDown','ArrowDown',null,0);
 bt('bJump','ArrowUp',doJump);bt('bAtk','KeyZ',doAtk);bt('bSpc','KeyX',doSpc);
 bt('bDash','ShiftLeft',doDash,18);bt('bParry','KeyQ',doParry,10);
+// Thumbs slide on a d-pad instead of lifting. Each button only heard its own
+// touchend, so rolling the thumb from Left onto Right kept Left held and the
+// samurai ran the wrong way until the thumb came up. Track which button each
+// finger is over and hold exactly those. A slide does not count as a tap, so
+// rolling back and forth never fires the double-tap lunge by accident.
+(()=>{
+  const DPK={bLeft:'ArrowLeft',bRight:'ArrowRight',bDown:'ArrowDown'},on={};
+  const pad=document.querySelector('#tc .dpad');if(!pad)return;
+  const at=(x,y)=>{const el=document.elementFromPoint(x,y),b=el&&el.closest&&el.closest('#bLeft,#bRight,#bDown');return b?DPK[b.id]:null;};
+  const sync=()=>{const held=Object.values(on);for(const k of Object.values(DPK))keys[k]=held.includes(k);};
+  pad.addEventListener('touchstart',e=>{for(const t of e.changedTouches)on[t.identifier]=at(t.clientX,t.clientY);sync();});
+  pad.addEventListener('touchmove',e=>{e.preventDefault();let ch=false;
+    for(const t of e.changedTouches){if(!(t.identifier in on))continue;const k=at(t.clientX,t.clientY);
+      if(k!==on[t.identifier]){on[t.identifier]=k;ch=true;if(k)_haptic(6);}}
+    if(ch)sync();},{passive:false});
+  const up=e=>{for(const t of e.changedTouches)delete on[t.identifier];sync();};
+  pad.addEventListener('touchend',up);pad.addEventListener('touchcancel',up);
+})();
 
 // ═══════════════════════════════════════════════════════
 // ACTIONS
