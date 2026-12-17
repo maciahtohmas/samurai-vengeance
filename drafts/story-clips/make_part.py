@@ -51,7 +51,7 @@ hook=None
 if rest and rest[0]=='--hook':hook=(rest[1],rest[2]);rest=rest[3:]
 end=rest[rest.index('--end')+1];rest=rest[:rest.index('--end')]
 shots=[(rest[i],rest[i+1]) for i in range(0,len(rest),2)]
-ain=['-i',audio,'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad'] if audio else []
+ain=['-i',audio,'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-shortest'] if audio else []
 ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',*ain,
   '-c:v','libx264','-pix_fmt','yuv420p','-crf','20','-preset','medium','-movflags','+faststart',out],stdin=subprocess.PIPE)
 prev=None
