@@ -2680,7 +2680,8 @@ function _cutinStart(k,opt){
   opt=opt||{};const o=_cutImgs[k],now=performance.now();
   if(!o||!o.ok||(!opt.force&&now-_cutLast<6000))return false;
   const dur=opt.dur||640;
-  _cutLast=now;_cutin={k,t0:now,dur,pan:opt.pan||0};
+  if(!opt.force)_cutLast=now;   // the boss entrance and finisher don't hold back the next clash
+  _cutin={k,t0:now,dur,pan:opt.pan||0};
   tStop=Math.max(tStop,Math.round(dur/1000*60));
   try{if(opt.silent){}else if(opt.pan){zz('whoosh',.8);tone(140,'sine',.4,.3,.01);}else{zz('clang',1);tone(220,'sawtooth',.25,.12,.002);}}catch(e){}
   try{_count('fight',{k:'cutin_'+k});}catch(e){}
