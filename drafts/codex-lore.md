@@ -2,8 +2,8 @@
 
 Drafted Dec 17 from the comics (Indigo Ronin 1 to 4, Origins 1) and the boss guide.
 Each boss scroll unlocks the first time the player beats that boss.
-Fight tips are taken from boss-guide.html, so they are true in the game today.
-Status: DRAFT. Nothing is built until these are approved.
+Fight tips are the game's own per-boss tips (BOSS_TIP1, also shown on the death screen).
+Status: built Dec 17. Maciah said to use whatever fits: titles only (no new names), the Twin's face kept vague with a pointer to Issue Three, and the "He carries" details kept.
 
 ---
 
@@ -16,7 +16,7 @@ He looked at a retainer with no sword and no lord and decided he was not worth t
 
 He carries: an iron club as long as a man, and a gate key on a cord around his neck from the first gate he ever held.
 
-In the fight: his body only hurts you on the ground. Jump over him as he walks in and cut his back while he walks away.
+In the fight: The Iron Oni's club comes down slow. Parry it just before it lands, then hit back: the Punish does double damage.
 
 ---
 
@@ -25,11 +25,11 @@ Slayer of Apprentices. First met: stage 20.
 
 Raised inside the Crimson Keep, he never asked where he came from. The Shogun dressed him in the indigo of Lord Sakae's house and sent him after Sakae's people, so they would know who had come for them.
 
-He waits for the swing, the way Aizumi does. They learned it from no teacher in common. Under the mask is the same face, with no scar and no winter in it.
+He waits for the swing, the way Aizumi does. They learned it from no teacher in common. Under the mask is a face Aizumi should not know. The comics, Issue Three, tell whose it is.
 
 He carries: the indigo armour of a house he never served, and a mask he no longer needs.
 
-In the fight: when the shots come, dash through them, not away. The dash makes you untouchable for a moment and leaves you at his back.
+In the fight: The Shadow Twin copies your rhythm. Stop swinging, wait for him to attack first, then parry and punish.
 
 ---
 
@@ -42,7 +42,7 @@ The farmers below his keep call their land the Blood Fields. It is not the sunse
 
 He carries: red lacquered armour, and an empty scabbard he wears every day, made for the Kazuma sword he never found.
 
-In the fight: parry, then swing at once. A parry turns your next cut into the heavy finishing blow for double damage.
+In the fight: The Blood Shogun fires faster below half health. Dash straight through his shots: you can't be hurt while dashing.
 
 ---
 

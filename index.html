@@ -353,7 +353,11 @@ canvas{
 /* The boss's story line stands in for the tip, so the screen never gets too tall. */
 #bossIntro.has-story .vs-meta{display:none}
 /* Story beats: one comic panel and a line or two, shown after key stages. */
-#storyP{z-index:85}
+#storyP{z-index:85;overflow-y:auto}
+.st-card.codex .st-line{font-size:clamp(14px,2.4vw,17px);line-height:1.5}
+.st-card.codex .st-txt{max-width:520px}
+.st-card.codex .st-line+.st-line{margin-top:6px}
+@media (orientation:landscape) and (max-height:560px){.st-card.codex .st-line{font-size:14px;line-height:1.42}.st-card.codex img{max-height:62vh}.st-card.codex{margin-block:auto;padding-block:16px}}
 #storyP .ov-bg{background:rgba(2,2,8,.94)}
 .st-card{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.4vh,18px);width:min(92vw,820px);padding:12px 16px;box-sizing:border-box;pointer-events:auto}
 .st-card img{display:block;max-height:46vh;max-width:100%;border:1px solid rgba(220,180,80,.35);box-shadow:0 10px 40px rgba(0,0,0,.6);border-radius:2px;object-fit:contain}
@@ -374,6 +378,11 @@ canvas{
 .sc-row .sc-t{font-size:12px;color:rgba(255,255,255,.75);line-height:1.35}
 .sc-row .sc-k{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.25em;color:rgba(220,180,80,.7);margin-bottom:3px;text-transform:uppercase}
 .sc-row.locked{cursor:default;opacity:.45}
+.sc-head{font-family:'Cinzel',serif;font-size:13px;letter-spacing:.2em;color:#e8b84a;text-transform:uppercase;margin:18px 0 8px;text-align:center}
+.sc-pic{width:54px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;background:#120608;border-radius:2px;font-size:22px;color:#c0392b;overflow:hidden}
+.sc-pic img{width:54px;height:72px;object-fit:cover}
+.st-note{font-size:clamp(14px,2.8vw,16px);color:rgba(244,234,216,.8)}
+.st-note b{color:#e8b84a;font-weight:600}
 .sc-row.locked .sc-lock{width:54px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.4);border-radius:2px;font-size:20px}
 .bi-hp{width:min(280px,75vw);height:5px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin:0 auto 24px;}
 @keyframes biFill{from{width:0}to{width:100%}}
@@ -1807,6 +1816,7 @@ canvas{
       <button class="rbtn sec" onclick="goMenu()">Rest at Menu</button>
     </div>
     <div class="ret-line" id="lcReturn"></div>
+    <div id="lcCodex" style="display:none;margin-top:10px;text-align:center"></div>
     <div id="clipCard" style="display:none;max-width:340px;margin:14px auto 0;text-align:center">
       <video id="clipVid" muted loop playsinline autoplay style="width:100%;border-radius:8px;border:1px solid rgba(220,180,80,.35);background:#000"></video>
       <button class="rbtn pri" style="margin-top:8px;pointer-events:auto" onclick="shareClip()">Share your finisher</button>
@@ -4539,7 +4549,7 @@ function update(){
     document.getElementById('lcStats').textContent=`Stage ${lvl} · ${lvlCoins} Coins · Best Combo ×${maxCombo}`;
     try{_bossGrade();}catch(e){}
     try{_clearStats();}catch(e){}
-    try{_clipUI();}catch(e){}
+    try{_clipUI();const cx=document.getElementById('lcCodex');if(cx)cx.style.display='none';_codexNotice();}catch(e){}
     document.getElementById('lcScreen').classList.add('active');_bfOnStageClear();sfx.lvl();
     try{_storyMaybe(lvl);}catch(e){}
   }
@@ -11193,6 +11203,7 @@ function _storyBossLine(l){
   const bi=document.getElementById('bossIntro');if(bi)bi.classList.toggle('has-story',!!t);
 }
 function _storyFill(b){
+  try{document.querySelector('#storyP .st-card').classList.remove('codex');}catch(e){}
   const im=document.getElementById('stImg');
   if(b.img){im.src=b.img;im.alt=b.lines.join(' ');im.style.display='';}else{im.removeAttribute('src');im.style.display='none';}
   document.getElementById('stKick').textContent=b.k;
@@ -11210,6 +11221,78 @@ function _storyMaybe(l){
   _count('story',{k:'b'+l});
   return true;
 }
+// ── Boss scrolls (Dec 17) ─────────────────────────────────────────────────
+// One scroll per boss, opened the first time you beat him (or once you are
+// past his stage). Lore follows the comics; the fight tip is from the boss
+// guide, so it stays true to the game. Unwritten ones say so.
+const CODEX=[
+ {carry:'An iron club as long as a man, and a gate key on a cord around his neck from the first gate he ever held.',
+  lines:['He broke the gate at Kuroyama on the night Lord Sakae died, and it was the twelfth gate he had broken. He swings first, always. In eleven gates nobody lived long enough to see what he did second.',
+   'He looked at a retainer with no sword and no lord and decided he was not worth the swing. That was the only mistake anyone ever saw him make.'],
+  tip:null,name:'Tetsuzan, the Iron Oni'},
+ {carry:'The indigo armour of a house he never served, and a mask he no longer needs.',
+  lines:['Raised inside the Crimson Keep, he never asked where he came from. The Shogun dressed him in the indigo of Lord Sakae\'s house and sent him after Sakae\'s people, so they would know who had come for them.',
+   'He waits for the swing, the way Aizumi does. They learned it from no teacher in common. Under the mask is a face Aizumi should not know. The comics, Issue Three, tell whose it is.'],
+  tip:null,comic:true},
+ {carry:'Red lacquered armour, and an empty scabbard he wears every day, made for the Kazuma sword he never found.',
+  lines:['He burned the house of Kazuma for two things it would not give him: a sword, and the way of using it. He took a child from that house instead and raised him as a weapon.',
+   'The farmers below his keep call their land the Blood Fields. It is not the sunset. He keeps the gate on the north side. The east gate is where they leave the ones who tried.'],
+  tip:null}
+];
+// Fight tips are the same ones the death screen gives (BOSS_TIP1).
+const _CODEX_KEY='sv5_codex_seen',_codexPics={};
+function _codexOpen(bi){const g=_gradesGet();return g[bi]!=null||(highestLvl||1)>(bi+1)*10;}
+function _codexPic(bi,cb){
+  if(_codexPics[bi])return cb(_codexPics[bi]);
+  const art={0:'bg/vs-boss1.webp',1:'bg/vs-boss2.webp'}[bi];
+  if(art){_codexPics[bi]=art;return cb(art);}
+  const paint=atl=>{try{const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d');
+    x.fillStyle='#120608';x.fillRect(0,0,300,300);
+    const rg=x.createRadialGradient(150,160,10,150,160,170);rg.addColorStop(0,'rgba(160,20,20,.55)');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,300,300);
+    const p=BPARTS.head,s=Math.min(240/p[2],240/p[3]);x.drawImage(atl,p[0],p[1],p[2],p[3],150-p[2]*s/2,160-p[3]*s/2,p[2]*s,p[3]*s);
+    _codexPics[bi]=c.toDataURL('image/png');cb(_codexPics[bi]);}catch(e){cb(null);}};
+  if(_bossAtlas[bi])return paint(_bossAtlas[bi]);
+  try{const list=BOSS_ATLAS_SRC[bi];if(!list)return cb(null);_loadAtlas(list,im=>{_bossAtlas[bi]=im;paint(im);});}catch(e){cb(null);}
+}
+function _codexRows(){
+  return '<div class="sc-head">Boss scrolls</div>'+BOSSES.map((b,bi)=>{
+    const st=(bi+1)*10;
+    if(!_codexOpen(bi))return '<div class="sc-row locked"><div class="sc-lock">&#128274;</div><div><div class="sc-k">Stage '+st+' boss</div><div class="sc-t">Beat him to open his scroll.</div></div></div>';
+    return '<div class="sc-row" data-b="'+bi+'"><div class="sc-lock sc-pic" data-p="'+bi+'">&#38748;</div><div><div class="sc-k">'+_esc(b[0])+'</div><div class="sc-t">'+_esc(b[1])+(CODEX[bi]?'':' · still being written')+'</div></div></div>';
+  }).join('');
+}
+function _codexWire(list){
+  list.querySelectorAll('.sc-pic').forEach(el=>_codexPic(+el.dataset.p,u=>{if(u)el.innerHTML='<img src="'+u+'" alt="">';}));
+  list.querySelectorAll('.sc-row[data-b]').forEach(r=>r.onclick=()=>{_codexShow(+r.dataset.b);closeP('scrollP');openP('storyP');});
+}
+function _codexShow(bi){
+  const b=BOSSES[bi],c=CODEX[bi],im=document.getElementById('stImg');
+  try{document.querySelector('#storyP .st-card').classList.add('codex');}catch(e){}
+  im.style.display='none';im.removeAttribute('src');
+  _codexPic(bi,u=>{if(u){im.src=u;im.alt=b[0];im.style.display='';}});
+  document.getElementById('stKick').textContent=b[1]+' · stage '+(bi+1)*10;
+  const L=c?[...c.lines]:['This scroll is still being written.'];
+  let h='<p class="st-line" style="font-family:\'Cinzel\',serif;font-size:clamp(20px,4vw,28px);color:#f6e7c3">'+_esc(c&&c.name||b[0])+'</p>'+L.map(t=>'<p class="st-line">'+_esc(t)+'</p>').join('');
+  if(c)h+='<p class="st-line st-note"><b>He carries:</b> '+_esc(c.carry)+'</p>';
+  const tip=(typeof BOSS_TIP1!=='undefined')&&BOSS_TIP1[b[0]];
+  if(tip)h+='<p class="st-line st-note"><b>In the fight:</b> '+_esc(tip)+'</p>';
+  document.getElementById('stLines').innerHTML=h;
+  const sc=document.getElementById('stComics');
+  if(sc)sc.style.display=(c&&c.comic&&!(typeof CRAZYGAMES_BUILD!=='undefined'&&CRAZYGAMES_BUILD))?'':'none';
+  try{const s=JSON.parse(localStorage.getItem(_CODEX_KEY)||'[]');if(!s.includes(bi)){s.push(bi);localStorage.setItem(_CODEX_KEY,JSON.stringify(s));}}catch(e){}
+  try{_count('story',{k:'codex'+bi});}catch(e){}
+}
+// After a boss stage clear: a short note the first time a written scroll opens.
+function _codexNotice(){
+  if(lvl%10!==0||(typeof _inDailyBossRun!=='undefined'&&_inDailyBossRun))return;
+  const bi=Math.max(0,Math.floor(lvl/10)-1)%BOSSES.length;if(!CODEX[bi])return;
+  let s=[];try{s=JSON.parse(localStorage.getItem(_CODEX_KEY)||'[]');}catch(e){}
+  if(s.includes(bi))return;
+  const el=document.getElementById('lcCodex');if(!el)return;
+  el.innerHTML='<button class="rbtn sec" style="pointer-events:auto" onclick="_codexFromClear('+bi+')">&#128220; New scroll: '+_esc(BOSSES[bi][0])+'</button>';
+  el.style.display='block';
+}
+function _codexFromClear(bi){_codexShow(bi);openP('storyP');const el=document.getElementById('lcCodex');if(el)el.style.display='none';}
 function storyClose(){closeP('storyP');}
 function storyComics(){
   try{_count('story',{k:'comics'});_ctFlush();}catch(e){}
@@ -11223,6 +11306,7 @@ function openScroll(){
     ?'<div class="sc-row" data-i="'+i+'">'+(b.img?'<img src="'+b.img+'" alt="" loading="lazy">':'<div class="sc-lock">&#9998;</div>')+'<div><div class="sc-k">'+_esc(b.k)+'</div><div class="sc-t">'+_esc(b.lines[0])+'</div></div></div>'
     :'<div class="sc-row locked"><div class="sc-lock">&#128274;</div><div><div class="sc-k">Stage '+b.at+'</div><div class="sc-t">Clear stage '+b.at+' to unlock.</div></div></div>').join('');
   list.querySelectorAll('.sc-row[data-i]').forEach(r=>r.onclick=()=>{_storyFill(STORY[+r.dataset.i]);closeP('scrollP');openP('storyP');});
+  try{list.insertAdjacentHTML('beforeend',_codexRows());_codexWire(list);}catch(e){}
   const cm=document.getElementById('scrollComics');
   if(cm)cm.style.display=(typeof CRAZYGAMES_BUILD!=='undefined'&&CRAZYGAMES_BUILD)?'none':'';
   openP('scrollP');
