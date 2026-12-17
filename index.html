@@ -2669,7 +2669,9 @@ function _fitFont(g,spec,size,text,maxW){
 // A painted close-up shown in a band across the darkened screen, in real
 // time while the game holds still. First one: crossed blades when a boss's
 // two-handed swing is parried perfectly. Art: bg/cutin-*.webp (ChatGPT).
-const _cutImgs={blades:{src:'bg/cutin-blades.webp'},aizumi:{src:'bg/cutin-aizumi.webp'}};
+const _cutImgs={blades:{src:'bg/cutin-blades.webp'},aizumi:{src:'bg/cutin-aizumi.webp'},boss0:{src:'bg/cutin-boss1.webp'}};
+// Boss entrance portraits play once per stage per visit, not on every retry.
+const _bossCutSeen={};
 let _cutin=null,_cutLast=-1e9,_clashWant=false;
 function _cutWant(k){const o=_cutImgs[k];if(!o||o.img)return;o.img=new Image();o.img.onload=()=>{o.ok=true;};o.img.src=o.src;}
 // opt.force skips the 6 s gap (the finisher portrait always plays);
@@ -2678,9 +2680,9 @@ function _cutinStart(k,opt){
   opt=opt||{};const o=_cutImgs[k],now=performance.now();
   if(!o||!o.ok||(!opt.force&&now-_cutLast<6000))return false;
   const dur=opt.dur||640;
-  _cutLast=now;_cutin={k,t0:now,dur,pan:!!opt.pan};
+  _cutLast=now;_cutin={k,t0:now,dur,pan:opt.pan||0};
   tStop=Math.max(tStop,Math.round(dur/1000*60));
-  try{if(opt.pan){zz('whoosh',.8);tone(140,'sine',.4,.3,.01);}else{zz('clang',1);tone(220,'sawtooth',.25,.12,.002);}}catch(e){}
+  try{if(opt.silent){}else if(opt.pan){zz('whoosh',.8);tone(140,'sine',.4,.3,.01);}else{zz('clang',1);tone(220,'sawtooth',.25,.12,.002);}}catch(e){}
   try{_count('fight',{k:'cutin_'+k});}catch(e){}
   return true;
 }
@@ -2696,7 +2698,7 @@ function _drawCutin(g,W,H){
   if(bh>1){
     const z=t<90?1.25-.17*open:1.08-.08*Math.min(1,(t-90)/(c.dur-240));
     let jx=t<160?(Math.random()-.5)*8:0,jy=t<160?(Math.random()-.5)*6:0;
-    if(c.pan){jy=0;jx=W*.05*(1-2*Math.min(1,t/c.dur));}
+    if(c.pan){jy=0;jx=c.pan*W*.05*(1-2*Math.min(1,t/c.dur));}
     g.beginPath();g.rect(0,cy-bh/2,W,bh);g.clip();
     // Fill the band's height; on wide screens don't blow it up to the full
     // width (the blades would crop away), fade the sides into black instead.
@@ -3923,7 +3925,7 @@ function initLevel(){
     // boss stage from 100 to 1000 was Death Itself: 91 identical fights.
     const _bn=Math.max(0,Math.floor(lvl/10)-1);
     const bi=_bn%BOSSES.length, bn=BOSSES[bi];
-    useBossAtlas(bi);try{_cutWant('blades');_cutWant('aizumi');}catch(e){}
+    useBossAtlas(bi);try{_cutWant('blades');_cutWant('aizumi');_cutWant('boss'+bi);}catch(e){}
     document.getElementById('biStg').textContent=lvl;
     document.getElementById('biName').textContent=bn[0].toUpperCase();
     document.getElementById('biSub').textContent=bn[1];
@@ -4943,6 +4945,9 @@ function updateBoss(e,cfg){
     e._roarT--;e.vx=0;e.shotT=Math.max(e.shotT,40);
     if(e._roarN-e._roarT===Math.round(e._roarN*.32)){
       try{sfx.roar();}catch(err){}shake(e._roarN===ROAR_T?14:10);
+      if(e._roarN===ROAR_T&&!_inDailyBossRun&&!_bossCutSeen[lvl]){
+        const ck='boss'+(Math.max(0,Math.floor(lvl/10)-1)%BOSSES.length);
+        try{if(_cutImgs[ck]&&_cutinStart(ck,{force:1,pan:-1,dur:900,silent:1}))_bossCutSeen[lvl]=1;}catch(err){}}
       try{_impactFX(e.x+e.w/2+e.face*8,e.y+e.h*.18,{str:1.4,sparks:0,color:'#ef4444',core:'#fecaca',flash:.12,flashColor:'#7f1d1d',dur:600});}catch(err){}
     }
     return;
