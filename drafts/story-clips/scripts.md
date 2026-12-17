@@ -1,0 +1,45 @@
+# The Indigo Ronin: TikTok story series
+
+TikTok only. Post every 2 to 3 days at the same time (about 6 to 7pm PT).
+Facebook groups stay technical: dev talk and how the game is built, not story clips.
+
+Recipe: voiceover from ElevenLabs (same "Samurai" voice, eleven_multilingual_v2), send the mp3,
+Claude times the panels to the voice with make_part.py --durs --audio.
+Read slow and low, a beat of silence between lines (the pauses are how the panels get timed).
+
+## Part 1 (posted Dec 17): Issue One panels 01 to 04
+Hook: "The night his lord died." End: "Who came through the door?"
+
+## Part 2: Issue One panels 05 to 08
+Hook panel: 07 (on his knees in the courtyard)
+
+The doors broke. They did not stop.
+
+He killed four of them in the lord's receiving room. He fought the way he had been taught, which was well.
+
+It did not matter. There were more of them coming up the stair.
+
+He was late by the length of a corridor. Lord Sakae had not been given the chance to stand.
+
+They took his sword at the gate. He went down on his knees in the snow and waited for the swing.
+
+The man who broke the gate came to look at him. They called him Tetsuzan. The Iron Oni.
+
+Why didn't he swing?
+
+## Part 3: Issue One panels 09 to 12
+Hook panel: 12 (the walk up to the gate)
+
+He was left alive. That was the mistake.
+
+The Iron Oni did not take the swing. He decided the mountain had already finished him, and went to see to the fire.
+
+The cold kept him alive. By morning the fires were white ash, and he was still breathing. A mistake. Not his.
+
+He found his lord's banner in the ruin of the north wall. He put it in the embers and watched the crest go.
+
+It took him until the end of winter to find the Iron Oni's gate. He walked the last of the road with a sword taken off a dead man.
+
+Tetsuzan was waiting.
+
+Fight him yourself. Free at samuraivengeance.com.
