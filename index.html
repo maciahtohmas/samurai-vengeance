@@ -1807,6 +1807,10 @@ canvas{
       <button class="rbtn sec" onclick="goMenu()">Rest at Menu</button>
     </div>
     <div class="ret-line" id="lcReturn"></div>
+    <div id="clipCard" style="display:none;max-width:340px;margin:14px auto 0;text-align:center">
+      <video id="clipVid" muted loop playsinline autoplay style="width:100%;border-radius:8px;border:1px solid rgba(220,180,80,.35);background:#000"></video>
+      <button class="rbtn pri" style="margin-top:8px;pointer-events:auto" onclick="shareClip()">Share your finisher</button>
+    </div>
     <div id="a2hsCard" style="display:none;max-width:340px;margin:14px auto 0;padding:12px 14px;border:1px solid rgba(220,180,80,.3);border-radius:8px;background:rgba(220,180,80,.07);text-align:center">
       <div style="font-size:14px;color:#fbbf24;letter-spacing:.06em;margin-bottom:4px">Play it like an app</div>
       <div id="a2hsText" style="font-size:13px;line-height:1.55;color:rgba(255,240,210,.85)"></div>
@@ -2504,6 +2508,7 @@ function _todomeStart(e){
   // still the first time), and a wrong press costs time instead of the kill.
   let first=false;try{first=localStorage.getItem('sv5_todome_seen')!=='1';localStorage.setItem('sv5_todome_seen','1');}catch(err){}
   _todome={e,seq,idx:0,t:0,a:0,ready:first?90:60,limit:60*(first?6:4.5),flash:0,bad:0,first};
+  try{_clipStart();}catch(err){}
   e._kneel=true;e.hp=Math.max(1,e.hp);
   // The finisher owns the screen: a blow that landed the same frame can't
   // kill the player under it, and no other banner or float talks over it.
@@ -2596,6 +2601,7 @@ function _finTick(){
     addFloat(e.x+e.w/2,e.y-30,'TODOME! +'+bonus,'#fbbf24');
     _inkFX={t:0,x:e.x+e.w/2,y:e.y+e.h*.45};
     if(!e._tdCoins)dropCoins(e);
+    try{_clipFinish();}catch(err){}
     enemies=_reap(enemies);updateHUD();
   }
 }
@@ -2632,6 +2638,7 @@ function _todomeEnd(ok){
     _finStart(e);
   } else {
     e._todomeFailed=true;e.hp=Math.max(1,Math.round(e.maxHp*.12));
+    try{_clipAbort();}catch(err){}
     addFloat(e.x+e.w/2,e.y-30,'HE RISES!','#ef4444');
     P.vx=P.x<e.x?-12:12;P.vy=-6;shake(18);
     try{_count('fight',{k:'todome_fail'});}catch(err){}
@@ -4532,6 +4539,7 @@ function update(){
     document.getElementById('lcStats').textContent=`Stage ${lvl} · ${lvlCoins} Coins · Best Combo ×${maxCombo}`;
     try{_bossGrade();}catch(e){}
     try{_clearStats();}catch(e){}
+    try{_clipUI();}catch(e){}
     document.getElementById('lcScreen').classList.add('active');_bfOnStageClear();sfx.lvl();
     try{_storyMaybe(lvl);}catch(e){}
   }
@@ -8353,7 +8361,7 @@ function loop(ts){
   // Draw first, exactly as before — update() used to run after the draw, and
   // preserving that order keeps the first frame and every draw-time
   // assumption identical to the old behaviour.
-  try{ drawBG();drawGame();drawFG();_drawFight(); }
+  try{ drawBG();drawGame();drawFG();_drawFight();if(_clip)_clipFrame(); }
   catch(err){ console.error('[loop] draw error:',err); _reportErr(err,'draw'); }
 
   try{
@@ -9560,6 +9568,116 @@ async function shareScore(){
   }catch(e){ notif('Share cancelled'); }
 }
 window.shareScore = shareScore;
+
+// ══════════════════════════════════════════════════
+// Finisher clips (Dec 17). From the finisher prompt to the kill, the three
+// game canvases are copied into one small canvas and recorded with the game
+// sound, then a short end card with the site address is added. The stage
+// clear screen offers the clip to share or save. Nothing leaves the device
+// unless the player shares it. Skipped where the browser can't record, and
+// on phones already running in low-effects mode.
+// ══════════════════════════════════════════════════
+let _clip=null,_clipReady=null;
+const CLIP_TAIL=1700,CLIP_CARD=1500;
+function _clipMime(){
+  if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return '';
+  return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']
+    .find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||'';
+}
+function _clipBossName(){
+  if(lvl%10!==0)return 'the boss';
+  const b=BOSSES[Math.max(0,Math.floor(lvl/10)-1)%BOSSES.length];return b?b[0]:'the boss';
+}
+function _clipStart(){
+  try{
+    if(_clip||_lowFx||!gc.captureStream)return;
+    const mime=_clipMime();if(!mime)return;
+    let w=Math.min(960,gc.width),h=Math.round(w*gc.height/gc.width);
+    if(h>960){h=960;w=Math.round(h*gc.width/gc.height);}
+    w-=w%2;h-=h%2;
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const g=cv.getContext('2d');
+    const vs=cv.captureStream(30),tracks=[...vs.getVideoTracks()];
+    let dest=null,taps=[];
+    try{const ac=getAC();dest=ac.createMediaStreamDestination();
+      if(SFXG){SFXG.connect(dest);taps.push(SFXG);}
+      if(typeof SVMusic!=='undefined'&&SVMusic.output&&SVMusic.context===ac){SVMusic.output.connect(dest);taps.push(SVMusic.output);}
+      tracks.push(...dest.stream.getAudioTracks());}catch(e){}
+    const rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:3000000});
+    const parts=[];
+    rec.ondataavailable=ev=>{if(ev.data&&ev.data.size)parts.push(ev.data);};
+    _clip={cv,g,rec,parts,mime,dest,taps,lvl,boss:_clipBossName(),doneAt:0,aborted:false};
+    _clipReady=null;_clipUI();
+    _clipFrame();rec.start(500);
+  }catch(e){_clip=null;}
+}
+function _clipCleanup(c){
+  try{c.taps.forEach(n=>{try{n.disconnect(c.dest);}catch(e){}});}catch(e){}
+  try{c.rec.stream.getTracks().forEach(t=>t.stop());}catch(e){}
+}
+function _clipAbort(){const c=_clip;if(!c)return;c.aborted=true;_clip=null;try{c.rec.onstop=null;c.rec.stop();}catch(e){}_clipCleanup(c);}
+function _clipFinish(){if(_clip&&!_clip.doneAt)_clip.doneAt=performance.now();}
+function _clipEnd(c){
+  _clip=null;
+  c.rec.onstop=()=>{
+    _clipCleanup(c);
+    if(c.aborted||!c.parts.length)return;
+    const type=c.mime.split(';')[0];
+    _clipReady={blob:new Blob(c.parts,{type}),ext:type==='video/mp4'?'mp4':'webm',lvl:c.lvl,boss:c.boss};
+    _clipUI();
+  };
+  try{c.rec.stop();}catch(e){_clipCleanup(c);}
+}
+function _clipFrame(){
+  const c=_clip;if(!c)return;
+  // left the fight before the kill (menu, game over): throw it away
+  if(gState!=='playing'&&!c.doneAt){_clipAbort();return;}
+  const g=c.g,W=c.cv.width,H=c.cv.height,now=performance.now();
+  const since=c.doneAt?now-c.doneAt:0;
+  if(since<CLIP_TAIL){
+    g.drawImage(bgC,0,0,W,H);g.drawImage(gc,0,0,W,H);g.drawImage(fgC,0,0,W,H);
+    const fs=Math.max(12,Math.round(H*.035));
+    g.save();g.font='600 '+fs+'px "Noto Serif JP",serif';g.textAlign='right';g.textBaseline='bottom';
+    g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.7)';g.fillStyle='rgba(255,240,210,.9)';
+    g.strokeText('samuraivengeance.com',W-fs*.7,H-fs*.6);g.fillText('samuraivengeance.com',W-fs*.7,H-fs*.6);g.restore();
+  } else if(since<CLIP_TAIL+CLIP_CARD){
+    const k=Math.min(1,(since-CLIP_TAIL)/300);
+    g.fillStyle='#0b0a0d';g.fillRect(0,0,W,H);
+    g.save();g.globalAlpha=k;g.textAlign='center';g.textBaseline='middle';
+    const big=Math.round(Math.min(H*.12,W*.075));
+    g.fillStyle='#f6e7c3';g.font='700 '+big+'px "Noto Serif JP",serif';g.fillText('SAMURAI VENGEANCE',W/2,H*.38);
+    g.fillStyle='rgba(246,231,195,.75)';g.font='500 '+Math.round(big*.38)+'px "Noto Serif JP",serif';
+    g.fillText('Stage '+c.lvl+' · '+c.boss+' falls',W/2,H*.52);
+    g.fillStyle='#fbbf24';g.font='700 '+Math.round(big*.48)+'px "Noto Serif JP",serif';
+    g.fillText('Play free: samuraivengeance.com',W/2,H*.66);g.restore();
+  } else _clipEnd(c);
+}
+function _clipUI(){
+  const box=document.getElementById('clipCard');if(!box)return;
+  const r=_clipReady;
+  if(!r||r.lvl!==lvl){box.style.display='none';return;}
+  box.style.display='block';
+  const v=document.getElementById('clipVid');
+  try{if(v._u)URL.revokeObjectURL(v._u);v._u=URL.createObjectURL(r.blob);v.src=v._u;v.play().catch(()=>{});}catch(e){}
+}
+async function shareClip(){
+  const r=_clipReady;if(!r)return;
+  const name='samurai-vengeance-stage-'+r.lvl+'.'+r.ext;
+  let f=null;try{f=new File([r.blob],name,{type:r.blob.type});}catch(e){}
+  try{_count('fight',{k:'clip_share'});}catch(e){}
+  try{
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
+      await navigator.share({files:[f],title:'Samurai Vengeance',text:'My finisher on '+r.boss+'. Play free: samuraivengeance.com'});
+      return;
+    }
+  }catch(e){if(e&&e.name==='AbortError')return;}
+  try{
+    const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    notif('Clip saved to your downloads');
+  }catch(e){notif('This browser can\'t save the clip');}
+}
+window.shareClip=shareClip;
 
 // ══════════════════════════════════════════════════
 // FIX 6: Haptic feedback on touch buttons
