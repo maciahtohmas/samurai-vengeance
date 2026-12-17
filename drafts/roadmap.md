@@ -74,3 +74,11 @@ Goal: give Google pages that answer real searches, like Siliconera's archive doe
 - Plain titles that match searches: "How to beat the Iron Oni in Samurai Vengeance".
 - Link them from /news, the press kit and the sitemap. Ship them in one batched release (credits).
 - Facts only from the game's code; check each tip in a test run.
+
+## Art direction goal (Dec 17)
+
+Maciah's reference: an AI-generated anime samurai duel (golden sunset arena, big painted fighters, crossed-blade close-up, face cut-in). Plan, in order:
+1. Cut-ins: crossed blades on a perfect parry against a boss; portrait cut-in when the finisher starts. Needs ChatGPT images: blades, Aizumi portrait, one portrait per boss over time.
+2. Closer boss camera (fighters about 40% of screen height). Ship with step 3, since cut-out parts look rough up close.
+3. Painted Aizumi poses from ChatGPT sheets (the planned player repaint).
+4. Sunset arena backgrounds for some chapters, with matching light grade.
