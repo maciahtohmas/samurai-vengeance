@@ -3836,7 +3836,9 @@ function doSpc(){
   if(P.focus>=P.maxFocus&&gState==='playing'&&!paused){
     P.focus=0;sfx.special();
     // Damage first — then freeze, so kills register before time-stop
+    const _kiT=[];
     enemies.forEach(e=>{
+      _kiT.push({x:e.x+e.w/2,y:e.y+e.h/2,h:e.h,boss:!!e.isBoss});
       e.hp-=500+dmgLvl*80;e.hurtT=9;e.barT=150;e.hurtDir=(e.x+e.w/2)<(P.x+P.w/2)?-1:1;
       spawnP(e.x+e.w/2,e.y+e.h/2,'#60a5fa',32);
       // Blue finisher slash arc on each enemy hit
@@ -3849,9 +3851,78 @@ function doSpc(){
     P.comboStep=0;P.comboWindow=0;P.punishT=0;P.atk=false;P.atkT=0;
     // Now freeze + visual feedback
     tStop=75;shake(32);updateHUD();
-    blasts.push({x:P.x+P.w/2,y:P.y+P.h/2,r:0,maxR:Math.max(VW,VH)*1.2,life:28,maxLife:28});
     spawnP(P.x+P.w/2,P.y+P.h/2,'#fff',28);
+    _kiFX={t0:performance.now(),x:P.x+P.w/2,y:P.y+P.h/2,tg:_kiT};
   }
+}
+// The Ki release, drawn by the clock. The old version was a white flash plus
+// particles, and particles only move in update(), which the 75-frame time
+// stop freezes, so all anyone saw was a blue dot. This runs on wall time, so
+// it plays through the freeze: gather, a shockwave across the screen, a cut
+// through each enemy as the wave reaches it, then the 気 fades out.
+let _kiFX=null;
+const KI_MS=1350;
+function _drawKiFX(g,W,H){
+  const K=_kiFX,t=performance.now()-K.t0;
+  if(t>KI_MS){_kiFX=null;return;}
+  const lowFx=typeof _lowFx!=='undefined'&&_lowFx;
+  const R=Math.hypot(Math.max(K.x,W-K.x),Math.max(K.y,H-K.y));
+  const GATHER=260,WAVE=520;
+  g.save();
+  // darken, deepest during the wave
+  const dk=t<GATHER?t/GATHER:t<GATHER+WAVE?1:Math.max(0,1-(t-GATHER-WAVE)/500);
+  g.fillStyle=`rgba(4,8,28,${.55*dk})`;g.fillRect(0,0,W,H);
+  if(t<GATHER){
+    // lines of light pulled in to the samurai
+    const k=t/GATHER,n=lowFx?10:22;
+    g.strokeStyle='rgba(170,215,255,.85)';g.lineCap='round';
+    for(let i=0;i<n;i++){
+      const a=i/n*Math.PI*2+i*.7,d0=R*(.55+.35*((i*37)%10)/10)*(1-k),d1=d0*.62;
+      g.globalAlpha=.25+.75*k;g.lineWidth=1.5+2*k;
+      g.beginPath();g.moveTo(K.x+Math.cos(a)*d0,K.y+Math.sin(a)*d0);g.lineTo(K.x+Math.cos(a)*d1,K.y+Math.sin(a)*d1);g.stroke();
+    }
+    g.globalAlpha=1;
+    const cr=g.createRadialGradient(K.x,K.y,0,K.x,K.y,60*k+10);
+    cr.addColorStop(0,'rgba(255,255,255,.95)');cr.addColorStop(.4,'rgba(140,200,255,.6)');cr.addColorStop(1,'rgba(60,120,255,0)');
+    g.fillStyle=cr;g.beginPath();g.arc(K.x,K.y,60*k+10,0,Math.PI*2);g.fill();
+  }else{
+    const w=Math.min(1,(t-GATHER)/WAVE),ease=1-Math.pow(1-w,3),r=R*1.05*ease;
+    const fade=t<GATHER+WAVE?1:Math.max(0,1-(t-GATHER-WAVE)/450);
+    // the 気 behind everything
+    const kz=Math.round(Math.min(W,H)*.55*(0.9+.1*ease));
+    g.globalAlpha=.22*fade;g.fillStyle='#9fd0ff';g.textAlign='center';g.textBaseline='middle';
+    g.font='900 '+kz+'px "Noto Serif JP",serif';g.fillText('気',W/2,H/2);
+    // shockwave: a bright edge and a soft trailing band
+    if(w<1){
+      g.globalAlpha=1;
+      const band=g.createRadialGradient(K.x,K.y,Math.max(0,r-70),K.x,K.y,r);
+      band.addColorStop(0,'rgba(80,140,255,0)');band.addColorStop(.85,'rgba(150,205,255,.35)');band.addColorStop(1,'rgba(255,255,255,.9)');
+      g.fillStyle=band;g.beginPath();g.arc(K.x,K.y,r,0,Math.PI*2);g.fill();
+      g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=4*(1-w)+1.5;
+      g.beginPath();g.arc(K.x,K.y,r,0,Math.PI*2);g.stroke();
+    }
+    // one cut through each enemy, the moment the wave reaches it
+    K.tg.forEach((e,i)=>{
+      const d=Math.hypot(e.x-K.x,e.y-K.y);if(d>r)return;
+      const since=(t-GATHER)-WAVE*(1-Math.cbrt(1-Math.min(1,d/(R*1.05))));
+      const a=Math.min(1,since/90),f=Math.max(0,1-Math.max(0,since-160)/420);if(f<=0)return;
+      const L=(e.boss?1.6:1)*Math.max(70,e.h*1.4),ang=-.95+((i*53)%7)/7*.5;
+      const dx=Math.cos(ang)*L/2,dy=Math.sin(ang)*L/2;
+      g.save();g.globalAlpha=f;g.lineCap='round';
+      if(!lowFx){g.shadowColor='#5fb0ff';g.shadowBlur=18;}
+      const bz=Math.max(0,1-since/220);
+      if(bz>0){const br=g.createRadialGradient(e.x,e.y,0,e.x,e.y,L*.55);br.addColorStop(0,`rgba(255,255,255,${.85*bz})`);br.addColorStop(.35,`rgba(120,190,255,${.45*bz})`);br.addColorStop(1,'rgba(60,120,255,0)');g.fillStyle=br;g.beginPath();g.arc(e.x,e.y,L*.55,0,Math.PI*2);g.fill();}
+      g.strokeStyle='#ffffff';g.lineWidth=9*(1-.5*a)+2;
+      g.beginPath();g.moveTo(e.x-dx,e.y-dy);g.lineTo(e.x-dx+2*dx*a,e.y-dy+2*dy*a);g.stroke();
+      g.shadowBlur=0;g.strokeStyle='rgba(120,190,255,.8)';g.lineWidth=1.5;
+      g.beginPath();g.moveTo(e.x-dx*1.15,e.y-dy*1.15+4);g.lineTo(e.x-dx*1.15+2.3*dx*a,e.y-dy*1.15+4+2.3*dy*a);g.stroke();
+      g.restore();
+    });
+    // a white flash on release
+    const fl=Math.max(0,1-(t-GATHER)/160);
+    if(fl>0){g.globalAlpha=.7*fl;g.fillStyle='#fff';g.fillRect(0,0,W,H);}
+  }
+  g.restore();
 }
 
 // ═══════════════════════════════════════════════════════
@@ -3897,7 +3968,7 @@ function initLevel(){
   try{ const _k=_dcKey(lvl); ST.attemptsByStage[_k]=(ST.attemptsByStage[_k]||0)+1; }catch(e){}
   enemies=[];ledges=[];particles=[];coinEs=[];projs=[];floats=[];_embers=[];
   slashes=[];blasts=[];bloodSplats=[];splashes=[];corpses=[];
-  combo=0;comboT=0;maxCombo=Math.max(maxCombo,0);_cutin=null;lvlCoins=0;lvlStartT=gt;_fightDmg=0;_stageCombo=0;_arrowFX=[];_lastTodome=null;_todome=null;_atkBuf=0;_jmpBuf=0;P.trail=[];P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
+  combo=0;comboT=0;maxCombo=Math.max(maxCombo,0);_cutin=null;_kiFX=null;lvlCoins=0;lvlStartT=gt;_fightDmg=0;_stageCombo=0;_arrowFX=[];_lastTodome=null;_todome=null;_atkBuf=0;_jmpBuf=0;P.trail=[];P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
   _prevLvlCoins=0;
   // Clear any in-flight death collapse — a revive or a restart must not
   // drop the player back in mid-fall, face down and fading out.
@@ -8458,7 +8529,7 @@ function loop(ts){
   // Draw first, exactly as before — update() used to run after the draw, and
   // preserving that order keeps the first frame and every draw-time
   // assumption identical to the old behaviour.
-  try{ drawBG();drawGame();drawFG();_drawFight();if(_cutin)_drawCutin(fx,VW,VH);if(_clip)_clipFrame(); }
+  try{ drawBG();drawGame();drawFG();_drawFight();if(_kiFX)_drawKiFX(fx,VW,VH);if(_cutin)_drawCutin(fx,VW,VH);if(_clip)_clipFrame(); }
   catch(err){ console.error('[loop] draw error:',err); _reportErr(err,'draw'); }
 
   try{
