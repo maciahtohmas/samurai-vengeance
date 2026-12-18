@@ -354,6 +354,8 @@ canvas{
 #bossIntro.has-story .vs-meta{display:none}
 /* Story beats: one comic panel and a line or two, shown after key stages. */
 #storyP{z-index:85;overflow-y:auto}
+/* Opened from the stage clear screen, which comes later in the page. */
+#shopP{z-index:85}
 .st-card.codex .st-line{font-size:clamp(14px,2.4vw,17px);line-height:1.5}
 .st-card.codex .st-txt{max-width:520px}
 .st-card.codex .st-line+.st-line{margin-top:6px}
@@ -1817,6 +1819,7 @@ canvas{
     </div>
     <div class="ret-line" id="lcReturn"></div>
     <div id="lcCodex" style="display:none;margin-top:10px;text-align:center"></div>
+    <div id="lcUpg" style="display:none;margin-top:10px;text-align:center"></div>
     <div id="clipCard" style="display:none;max-width:340px;margin:14px auto 0;text-align:center">
       <video id="clipVid" muted loop playsinline autoplay style="width:100%;border-radius:8px;border:1px solid rgba(220,180,80,.35);background:#000"></video>
       <button class="rbtn pri" style="margin-top:8px;pointer-events:auto" onclick="shareClip()">Share your finisher</button>
@@ -1862,6 +1865,7 @@ canvas{
     <div class="ptitle">Paused</div>
     <div class="rbtns">
       <button class="rbtn pri" onclick="doPause()">Resume</button>
+      <button class="rbtn sec" id="pauseDojo" onclick="doPause();openP('shopP')">🏯 Dojo</button>
       <button class="rbtn sec" onclick="doPause();openTutorial()">📖 How to Play</button>
       <button class="rbtn sec" onclick="doPause();practiceTutorial()">🎓 Tutorial</button>
       <button class="rbtn sec" onclick="goMenu()">Main Menu</button>
@@ -2500,6 +2504,8 @@ const TD_ICONS={atk:'⚔',parry:'🛡',jump:'▲'};
 // finishing-move prompt shows exactly the button to press.
 const TD_PATHS={
   atk:[new Path2D('M22.2 2.1 C11.2 5.8 5.2 12.6 2.6 21.6 C7.6 12.9 13.4 7.9 19.4 6.1 Z'),new Path2D('M22.6 9.4 C16.2 12.8 12 17.2 9.8 22.4 C12.6 16.9 16.9 12.9 21.9 11 Z')],
+  // #g-shield: left half solid, whole shield at half strength
+  parry:[new Path2D('M12 2.2 V21.8 C7.4 20 4 16.4 4 11.4 V5.2 Z'),new Path2D('M12 2.2 L20 5.2 V11.4 C20 16.4 16.6 20 12 21.8 C7.4 20 4 16.4 4 11.4 V5.2 Z')],
   jump:[new Path2D('M12 1.6 C14.8 6.3 18.3 12.4 20.8 18.4 C17.7 16.4 14.8 15.4 12 15.4 C9.2 15.4 6.3 16.4 3.2 18.4 C5.7 12.4 9.2 6.3 12 1.6 Z')]
 };
 function _tdIcon(g,k,x,y,r,col){
@@ -4068,15 +4074,18 @@ function buildLvl(cfg,GY){
     // Clamped into the patrol range it is about to be given. Unclamped, a
     // narrow platform spawned the enemy past its own patMax.
     const _pMin=px+2,_pMax=px+pw-34;
-    const ex=Math.max(_pMin, Math.min(_pMax, Math.max(px+Math.floor(pw*0.55), px+pw-36)));
+    // Somewhere in the right half, not always the same spot: every enemy
+    // started at the same offset, facing the same way at the same speed, so
+    // on stacked layouts they walked in step and read as a line.
+    const ex=Math.max(_pMin, Math.min(_pMax, px+Math.floor(pw*(0.5+Math.random()*0.45))-16));
     // Speed — near-flat until lvl 800 (80%), smooth ramp to lvl 1000
     const maxExtra=cfg.ss*40;
     const progress=Math.max(0,(lvl-1)/999);
     const scaledProgress=Math.pow(Math.max(0,(progress-0.80)/0.20),1.5);
     const spd=cfg.spd + maxExtra*Math.min(scaledProgress,1);
     const isElite=lvl%5===0&&Math.random()<0.3&&enemies.length===0;
-    const enemyObj={x:ex,y:cy-60,w:32,h:58,vx:spd,
-      hp:eHp,maxHp:eHp,patMin:_pMin,patMax:_pMax,face:-1,
+    const enemyObj={x:ex,y:cy-60,w:32,h:58,vx:spd*(0.9+Math.random()*0.2),
+      hp:eHp,maxHp:eHp,patMin:_pMin,patMax:_pMax,face:Math.random()<0.5?-1:1,
       atkCD:0,an:Math.random()*100,type:eType,
       shotCD:eType==='archer'?Math.max(35,85-Math.floor(50*Math.min(Math.pow(Math.max(0,(((lvl-1)/999)-0.85)/0.15),0.5),1))):9999,isBoss:false};
     if(eType==='tengu'){
@@ -4620,7 +4629,7 @@ function update(){
     document.getElementById('lcStats').textContent=`Stage ${lvl} · ${lvlCoins} Coins · Best Combo ×${maxCombo}`;
     try{_bossGrade();}catch(e){}
     try{_clearStats();}catch(e){}
-    try{_clipUI();const cx=document.getElementById('lcCodex');if(cx)cx.style.display='none';_codexNotice();}catch(e){}
+    try{_clipUI();const cx=document.getElementById('lcCodex');if(cx)cx.style.display='none';_codexNotice();_upgNotice();}catch(e){}
     document.getElementById('lcScreen').classList.add('active');_bfOnStageClear();sfx.lvl();
     try{_storyMaybe(lvl);}catch(e){}
   }
@@ -4775,8 +4784,12 @@ function patrolStep(e,lockFace){
     e.x=e.patMin; return;
   }
   e.x+=Math.abs(e.vx)*e.face;
-  if(e.x<e.patMin){ e.x=e.patMin; if(!lockFace)e.face=1; }
-  else if(e.x>e.patMax){ e.x=e.patMax; if(!lockFace)e.face=-1; }
+  // A shield bearer keeps facing the player, so when the player is past the
+  // end of its platform it pressed into the edge forever, legs still running.
+  // _stall marks it as standing at the edge so it is drawn standing guard.
+  e._stall=false;
+  if(e.x<e.patMin){ e.x=e.patMin; if(!lockFace)e.face=1; else e._stall=true; }
+  else if(e.x>e.patMax){ e.x=e.patMax; if(!lockFace)e.face=-1; else e._stall=true; }
 }
 
 // ── Enemies change levels ──
@@ -7519,7 +7532,7 @@ function drawEnemy(e){
   // tension on the exact frame the arrow leaves — the telegraph and the shot
   // cannot drift apart.
   if(_apartsReady&&e.type==='archer'&&!e.isBoss){
-    const eMov=Math.abs(e.vx)>.1;
+    const eMov=Math.abs(e.vx)>.1&&!e._stall;
     const st=Math.sin(e.ph||e.an*.22);
     const hurt=(e.hurtT||0)/7;
     const pull=e.shotCD<28?Math.min(1,(28-e.shotCD)/28):0;   // drawing
@@ -7610,7 +7623,7 @@ function drawEnemy(e){
   // below instead of quantising them to a row of frames.
   if(_epartsReady&&!e.isBoss&&e.type!=='tengu'){
     const hp=e.hop,air=!!(hp&&hp.w<=0);
-    const eMov=!hp&&Math.abs(e.vx)>.1;
+    const eMov=!hp&&Math.abs(e.vx)>.1&&!e._stall;
     const ph=e.ph||e.an*.22,st=Math.sin(ph);
     const spd=Math.min(1,Math.abs(e.vx)/2.5);
     const hurt=(e.hurtT||0)/(e._hT0||7)*(1+(e._hBig||0)*.6);
@@ -7754,7 +7767,7 @@ function drawEnemy(e){
     }else if(e.atkCD>62){
       // atkCD is set to 82 on contact, so its first 20 frames ARE the swing.
       anim='attack';prog=1-(e.atkCD-62)/20;
-    }else if(Math.abs(e.vx)>.1){
+    }else if(Math.abs(e.vx)>.1&&!e._stall){
       anim='walk';
     }
     if(drawSprite(_ek,anim,prog,62)){gx.restore();return;}
@@ -8874,6 +8887,7 @@ function doPause(){
   // it with the popup still up, so enemies hit you behind it. Close the popup.
   if(_panelPaused.size){closeP([..._panelPaused].pop());return;}
   paused=!paused;
+  if(paused)try{_pauseDojoLabel();}catch(e){}
   document.getElementById('pauseScreen').classList.toggle('active',paused);
   document.getElementById('pauseBtn').textContent=paused?'▶':'❙❙';
 }
@@ -8889,6 +8903,7 @@ function openP(id){
   document.getElementById(id).classList.add('active');updateHUD();}
 function closeP(id){
   document.getElementById(id).classList.remove('active');
+  if(id==='shopP'&&gState==='lvlcmp')try{_upgNotice();}catch(e){}
   if(_panelPaused.delete(id)&&_panelPaused.size===0&&gState==='playing')paused=false;
 }
 function openCust(){
@@ -11393,6 +11408,30 @@ function _codexNotice(){
   const el=document.getElementById('lcCodex');if(!el)return;
   el.innerHTML='<button class="rbtn sec" style="pointer-events:auto" onclick="_codexFromClear('+bi+')">&#128220; New scroll: '+_esc(BOSSES[bi][0])+'</button>';
   el.style.display='block';
+}
+// Upgrades players can afford right now. The Dojo was only reachable from the
+// main menu and nothing said when coins were enough for an upgrade, so the
+// stage clear screen and the pause menu now say so.
+const UPG_NAMES={hp:'Vitality',dmg:'Strength',spr:'Spirit',dsh:'Swiftness',pry:'Iron Guard'};
+function _upgReady(){
+  const lv={hp:hpLvl,dmg:dmgLvl,spr:sprLvl,dsh:dshLvl,pry:pryLvl};
+  return Object.keys(UPG_NAMES).filter(k=>lv[k]<UPG_MAX&&coins>=_upgCost(k))
+    .map(k=>({k,name:UPG_NAMES[k],cost:_upgCost(k)})).sort((a,b)=>a.cost-b.cost);
+}
+function _upgNotice(){
+  const el=document.getElementById('lcUpg');if(!el)return;
+  const r=(typeof _inDailyBossRun!=='undefined'&&_inDailyBossRun)?[]:_upgReady();
+  if(!r.length){el.style.display='none';return;}
+  const n=r.length;
+  el.innerHTML='<button class="rbtn sec" style="pointer-events:auto;border-color:rgba(251,191,36,.55);color:#fbbf24" onclick="openP(\'shopP\')">&#127983; '
+    +(n===1?'Upgrade ready: '+_esc(r[0].name)+' (&#129689; '+r[0].cost+')':n+' upgrades ready in the Dojo')+'</button>';
+  el.style.display='block';
+}
+function _pauseDojoLabel(){
+  const b=document.getElementById('pauseDojo');if(!b)return;
+  const n=_upgReady().length;
+  b.textContent='\u{1F3EF} Dojo'+(n?' ('+n+' ready)':'');
+  b.style.borderColor=n?'rgba(251,191,36,.55)':'';b.style.color=n?'#fbbf24':'';
 }
 function _codexFromClear(bi){_codexShow(bi);openP('storyP');const el=document.getElementById('lcCodex');if(el)el.style.display='none';}
 function storyClose(){closeP('storyP');}
