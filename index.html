@@ -467,6 +467,12 @@ canvas{
 #bSpc{position:absolute;width:var(--tbK);height:var(--tbK);
   right:calc((var(--atk) - var(--tbK))/2);
   bottom:calc(var(--tbJ) + var(--atk) + clamp(14px,2.6vh,22px));}
+/* On a short landscape screen (a phone inside an app with toolbars) there is
+   no room above Jump: the button landed under Pause. Put it to the left of
+   the Parry shield instead, in the open space between the two pads. */
+@media (orientation:landscape) and (max-height:430px){
+  #bSpc{right:calc(100% + 10px);bottom:calc(var(--atk) + 6px + (var(--tbJ) - var(--tbK))/2);}
+}
 /* Attack is the button pressed most, so it is the biggest target. Scaled off
    viewport width like the others, with a floor that keeps it usable on a small
    phone and a ceiling so it does not dominate a tablet. */
