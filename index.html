@@ -1472,6 +1472,10 @@ canvas{
     <div class="urow"><div class="uinfo"><h3>Swiftness</h3><p>Dash Distance</p><div class="ulvl">LVL <span id="dshLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('dsh')">🪙 <span id="phDsh">120</span></button></div>
     <div class="urow"><div class="uinfo"><h3>Iron Guard</h3><p>Parry Window</p><div class="ulvl">LVL <span id="pryLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('pry')">🪙 <span id="phPry">180</span></button></div>
     <div style="margin:10px 0 4px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px;">
+      <div style="font-size:12px;color:rgba(220,180,80,.7);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px;">🔥 Techniques</div>
+      <div class="urow"><div class="uinfo"><h3>Flame Blade</h3><p id="flameDesc">With half a Ki meter, press Special to set your blade alight for 9 s. Cuts hit harder and burn.</p></div><button class="ubuy" id="flameBuy" onclick="buyFlame()">🪙 600</button></div>
+    </div>
+    <div style="margin:10px 0 4px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px;">
       <div style="font-size:12px;color:rgba(220,180,80,.7);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px;">⚗ Consumables</div>
       <div class="urow"><div class="uinfo"><h3>🧪 Health Potion</h3><p>Restore 50% HP right now</p></div><button class="ubuy" onclick="buyPotion()">🪙 80</button></div>
     </div>
@@ -2439,7 +2443,7 @@ const SVMusic=(()=>{
 // STATE
 // ═══════════════════════════════════════════════════════
 let lvl=1,highestLvl=1,isPrem=false,styleKey='blue',coins=0;
-let hpLvl=1,dmgLvl=1,sprLvl=1,dshLvl=1,pryLvl=1;
+let hpLvl=1,dmgLvl=1,sprLvl=1,dshLvl=1,pryLvl=1,flameOwned=false;
 let deaths4Ad=0,gState='menu',diff='normal',gt=0,shk=0,tStop=0,paused=false;
 let combo=0,comboT=0,maxCombo=0,lvlCoins=0,lvlStartT=0,_stageCombo=0;
 let adCb=null,adInt=null,adCD=0;
@@ -3142,7 +3146,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='ArrowUp'||e.code==='KeyW')doJump();
   // Either Shift. Only the left one was bound, so a right-hand Shift did nothing.
   if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyL')doDash();
-  if(e.code==='KeyX'){if(P.focus<P.maxFocus)_kiNotReady();else doSpc();}
+  if(e.code==='KeyX')doSpc();
   // Standard WASD: S is down (drop through a platform), so parry lives on Q
   // and E. It used to be S or Q, which left no letter key for dropping.
   if((e.code==='KeyQ'||e.code==='KeyE')&&!_parryHeld){_parryHeld=true;doParry();}
@@ -3178,7 +3182,7 @@ function _padPoll(){
     if(edge(0)||edge(12))doJump();
     if(edge(2))doAtk();
     if(edge(1))doDash();
-    if(edge(3)){if(P.focus<P.maxFocus)_kiNotReady();else doSpc();}
+    if(edge(3))doSpc();
     if(edge(4)||edge(5)||edge(6)||edge(7))doParry();
   }
   if(edge(9)&&(gState==='playing'))doPause();
@@ -3636,7 +3640,7 @@ function checkHit(move){
 
   const bd=40+dmgLvl*12;
   const cm=1+Math.min(combo*.06,1.8);
-  const finalDmg=Math.round(bd*cm*move.dmgMul);
+  const finalDmg=Math.round(bd*cm*move.dmgMul*(_flameF>0?1.25:1));
   let hit=false;
 
   enemies.forEach(e=>{
@@ -3645,6 +3649,7 @@ function checkHit(move){
     if(e.type==='shield'&&_shieldBlocks(e)){_shieldBlocked(e,move);return;}
 
     e.hp-=finalDmg;e.barT=150;e.hurtDir=(e.x+e.w/2)<(P.x+P.w/2)?-1:1;
+    if(_flameF>0)e.burnF=BURN_F;
     // Heavy cuts (cut 3, slashes) stagger for longer and harder than the
     // quick ones; every hit flashes the body for a few frames.
     {const big=move&&(move.slash||P.comboStep===2);e.hurtT=big?14:7;e._hT0=e.hurtT;e._hBig=big?1:0;e._flashT=4;}
@@ -3884,12 +3889,71 @@ function doParry(){
 // X before the bar is full used to do nothing at all, which reads as a broken
 // key. Throttled so holding it does not stack floats.
 let _kiNagT=0;
+// ══ FLAME BLADE ══ (Dojo technique)
+// Half a Ki meter sets the blade alight for 9 seconds: cuts hit 25% harder
+// and set the target burning, which ticks for three seconds after.
+const FLAME_COST=600,FLAME_KI=50,FLAME_F=540,BURN_F=180;
+let _flameF=0;
+function _flameIgnite(){
+  P.focus-=FLAME_KI;_flameF=FLAME_F;updateHUD();
+  shake(6);_buzz([20,30,20]);
+  addFloat(P.x+P.w/2,P.y-30,'FLAME BLADE','#ff9a3c');
+  if(CFG.sfx){tone(180,'sawtooth',.35,.12,.02);tone(90,'triangle',.5,.18,.01);try{zz('clang',.15);}catch(e){}}
+  for(let i=0;i<16;i++)particles.push({x:P.x+P.w/2+(Math.random()-.5)*30,y:P.y+P.h*.4+(Math.random()-.5)*30,vx:(Math.random()-.5)*4,vy:-Math.random()*4-1,life:24+Math.random()*12,color:Math.random()<.5?'#ffb347':'#ff5a1f',size:Math.random()*2.5+1.5});
+}
+function _flameTick(){
+  if(_flameF>0){
+    _flameF--;
+    if(_flameF===90)addFloat(P.x+P.w/2,P.y-30,'flame fading','#ffb36b');
+    const b=P._bladeW;
+    if(b&&gt%2===0){const u=.25+Math.random()*.75;particles.push({x:b[0]+(b[2]-b[0])*u,y:b[1]+(b[3]-b[1])*u,vx:(Math.random()-.5)*1.2,vy:-1.2-Math.random()*1.6,life:18+Math.random()*14,color:Math.random()<.4?'#ffd27a':'#ff6a1f',size:Math.random()*2+1});}
+  }
+  let killed=false;
+  enemies.forEach(e=>{
+    if(!(e.burnF>0)||e.hp<=0)return;
+    e.burnF--;
+    if(gt%3===0)particles.push({x:e.x+Math.random()*e.w,y:e.y+e.h*(.3+Math.random()*.6),vx:(Math.random()-.5)*1.2,vy:-1-Math.random()*1.8,life:16+Math.random()*10,color:Math.random()<.5?'#ffb347':'#ff4d1a',size:Math.random()*2+1});
+    if(e.burnF%30===0){
+      const d=6+dmgLvl*3;e.hp-=d;e.barT=150;e._flashT=3;
+      addFloat(e.x+e.w/2,e.y-4,'-'+d,'#ff8a3c');
+      if(e.hp<=0){dropCoins(e);killed=true;}
+    }
+  });
+  if(killed)enemies=_reap(enemies);
+}
+// Fire along the blade. drawPlayer records the blade's two ends in device
+// pixels; drawing here in device space keeps it on the steel at any zoom.
+function _drawFlameBlade(){
+  if(_flameF<=0||!P._bladeDev)return;
+  const [x0,y0,x1,y1]=P._bladeDev,t=performance.now()/1000;
+  const fade=Math.min(1,_flameF/60),lowFx=typeof _lowFx!=='undefined'&&_lowFx;
+  const L=Math.hypot(x1-x0,y1-y0),n=lowFx?7:13,base=L/6;
+  gx.save();gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='lighter';
+  for(let i=0;i<n;i++){
+    const u=i/(n-1),x=x0+(x1-x0)*u,y=y0+(y1-y0)*u;
+    const fl=.75+.25*Math.sin(t*19+i*2.3)+.15*Math.sin(t*31+i),r=base*(1.15-.45*u)*fl;
+    const yy=y-r*.35;
+    const g=gx.createRadialGradient(x,yy,0,x,yy,r);
+    g.addColorStop(0,`rgba(255,240,190,${.75*fade})`);g.addColorStop(.35,`rgba(255,140,40,${.6*fade})`);g.addColorStop(1,'rgba(255,60,10,0)');
+    gx.fillStyle=g;gx.beginPath();gx.arc(x,yy,r,0,Math.PI*2);gx.fill();
+  }
+  gx.strokeStyle=`rgba(255,200,120,${.6*fade})`;gx.lineWidth=Math.max(1.5,base*.22);gx.lineCap='round';
+  gx.beginPath();gx.moveTo(x0,y0);gx.lineTo(x1,y1);gx.stroke();
+  gx.restore();
+}
 function _kiNotReady(){
   if(gState!=='playing'||paused||performance.now()-_kiNagT<900)return;
   _kiNagT=performance.now();
   addFloat(P.x+P.w/2,P.y-30,'KI NOT READY','#94a3b8');
 }
 function doSpc(){
+  // Below a full meter the same button lights the Flame Blade, once it has
+  // been bought in the Dojo and there is half a meter to pay for it.
+  if(P.focus<P.maxFocus){
+    if(flameOwned&&P.focus>=FLAME_KI&&gState==='playing'&&!paused&&_flameF<=0)_flameIgnite();
+    else _kiNotReady();
+    return;
+  }
   if(P.focus>=P.maxFocus&&gState==='playing'&&!paused){
     P.focus=0;sfx.special();
     // Damage first — then freeze, so kills register before time-stop
@@ -4025,7 +4089,7 @@ function initLevel(){
   try{ const _k=_dcKey(lvl); ST.attemptsByStage[_k]=(ST.attemptsByStage[_k]||0)+1; }catch(e){}
   enemies=[];ledges=[];particles=[];coinEs=[];projs=[];floats=[];_embers=[];
   slashes=[];blasts=[];bloodSplats=[];splashes=[];corpses=[];
-  combo=0;comboT=0;maxCombo=Math.max(maxCombo,0);_cutin=null;_kiFX=null;lvlCoins=0;lvlStartT=gt;_fightDmg=0;_stageCombo=0;_arrowFX=[];_lastTodome=null;_todome=null;_atkBuf=0;_jmpBuf=0;P.trail=[];P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
+  combo=0;comboT=0;maxCombo=Math.max(maxCombo,0);_cutin=null;_kiFX=null;_flameF=0;lvlCoins=0;lvlStartT=gt;_fightDmg=0;_stageCombo=0;_arrowFX=[];_lastTodome=null;_todome=null;_atkBuf=0;_jmpBuf=0;P.trail=[];P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
   _prevLvlCoins=0;
   // Clear any in-flight death collapse — a revive or a restart must not
   // drop the player back in mid-fall, face down and fading out.
@@ -4558,6 +4622,7 @@ function update(){
 
   if(tStop>0){tStop--;return;}
   if(_pStop>0){_pStop--;return;}
+  if(gState==='playing'&&!paused)_flameTick();
   if(_hStop>0){_hStop--;return;}
   if(gState!=='playing'||paused)return;
   if(_todome){_todomeTick();return;}
@@ -5823,7 +5888,7 @@ function drawGame(){
   // PLAYER
   _finDrawWorld();
   _litAll(()=>{
-    drawPlayer();
+    drawPlayer();_drawFlameBlade();
     corpses.forEach(e=>{const sl=_corpseSlide(e);gx.save();gx.translate(sl,0);e.isBoss?drawBoss(e):drawEnemy(e);gx.restore();_corpseFX(e,sl);});
     enemies.forEach(e=>e.isBoss?drawBoss(e):drawEnemy(e));
     // Hit flash: the same figure drawn again, added on top, so only its own
@@ -6724,6 +6789,7 @@ const SHOW_ARMOR=true;
 function drawPlayer(){
   const sc=STYLES[styleKey]||STYLES.blue;
   const cx=P.x+P.w/2,cy=P.y;
+  const _wInv=gx.getTransform().inverse();P._bladeDev=null;
   gx.save();gx.translate(cx,cy);gx.scale(P.face,1);
 
   // ══ SPRITE PATH ══
@@ -7084,6 +7150,11 @@ function drawPlayer(){
     // points up, hence the -PI/2. The joint rotations are subtracted so swayA
     // stays the blade's angle in the BODY's space, not the forearm's.
     drawPart('katana',FIST_X,FOREARM,-Math.PI/2+swayA-armRot-elbow+FA_OFF,.74);
+    // Blade ends from the guard to the tip, for the Flame Blade (katana art:
+    // 325px wide, pivot at .206, guard at .26).
+    {gx.save();gx.translate(FIST_X,FOREARM);gx.rotate(-Math.PI/2+swayA-armRot-elbow+FA_OFF);
+     const k=PART_SCALE*.74,m=gx.getTransform(),a=new DOMPoint(17.5*k,0).matrixTransform(m),b=new DOMPoint(258*k,0).matrixTransform(m);
+     P._bladeDev=[a.x,a.y,b.x,b.y];const wa=a.matrixTransform(_wInv),wb=b.matrixTransform(_wInv);P._bladeW=[wa.x,wa.y,wb.x,wb.y];gx.restore();}
     gx.save();gx.scale(ARM_W,1);drawPart('forearm',0,0,0,ARM_SC);gx.restore();   // over the grip: the fist holds it
     gx.restore();
 
@@ -9121,6 +9192,13 @@ async function _cloudLoad(){
     }
   }catch(e){console.error('_cloudLoad error:',e);}
 }
+function buyFlame(){
+  if(flameOwned){notif('Flame Blade is already yours. Press Special with half a Ki meter.');return;}
+  if(coins<FLAME_COST){notif('Not enough coins — need 🪙'+FLAME_COST);return;}
+  coins-=FLAME_COST;flameOwned=true;saveData();updateHUD();sfx.coin();
+  notif('🔥 Flame Blade learned. With half a Ki meter, press Special.');
+  _refreshShopUI();
+}
 function buyUpg(t){
   const lvls={hp:hpLvl,dmg:dmgLvl,spr:sprLvl,dsh:dshLvl,pry:pryLvl};
   if(lvls[t]>=UPG_MAX){notif('Already at MAX level!');return;}
@@ -9204,11 +9282,11 @@ function closeAd(){
 }
 function saveData(){
   _wkUpdate();
-  try{localStorage.setItem('sv5',JSON.stringify({highestLvl,styleKey,isPrem,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,diff}));}catch(e){}
+  try{localStorage.setItem('sv5',JSON.stringify({highestLvl,styleKey,isPrem,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,diff,flame:flameOwned}));}catch(e){}
   saveST();
   _cloudSave();
 }
-function loadData(){try{const d=JSON.parse(localStorage.getItem('sv5'))||JSON.parse(localStorage.getItem('sv4'));if(d){highestLvl=d.highestLvl||1;styleKey=d.styleKey||'blue';isPrem=d.isPrem||false;coins=d.coins||0;hpLvl=d.hpLvl||1;dmgLvl=d.dmgLvl||1;sprLvl=d.sprLvl||1;dshLvl=d.dshLvl||1;pryLvl=d.pryLvl||1;if(d.diff&&DIFF[d.diff])diff=d.diff;}}catch(e){}}
+function loadData(){try{const d=JSON.parse(localStorage.getItem('sv5'))||JSON.parse(localStorage.getItem('sv4'));if(d){highestLvl=d.highestLvl||1;styleKey=d.styleKey||'blue';isPrem=d.isPrem||false;coins=d.coins||0;hpLvl=d.hpLvl||1;dmgLvl=d.dmgLvl||1;sprLvl=d.sprLvl||1;dshLvl=d.dshLvl||1;pryLvl=d.pryLvl||1;flameOwned=!!d.flame;if(d.diff&&DIFF[d.diff])diff=d.diff;}}catch(e){}}
 
 // Arrows no longer just vanish. A parried arrow spins away, one that hits
 // breaks and drops, and one that reaches the ground sticks in it for a moment.
@@ -9991,6 +10069,7 @@ window.addEventListener('offline', _updateOnlineStatus);
 // FIX 10: Upgrade cap UI updates
 // ══════════════════════════════════════════════════
 function _refreshShopUI(){
+  {const fb=document.getElementById('flameBuy');if(fb){fb.textContent=flameOwned?'Learned':'🪙 '+FLAME_COST;fb.disabled=flameOwned;}}
   const map = {hp:'phHp',dmg:'phDmg',spr:'phSpr',dsh:'phDsh',pry:'phPry'};
   const lvls = {hp:hpLvl,dmg:dmgLvl,spr:sprLvl,dsh:dshLvl,pry:pryLvl};
   const lbls = {hp:'hpLbl',dmg:'dmgLbl',spr:'sprLbl',dsh:'dshLbl',pry:'pryLbl'};
@@ -11544,7 +11623,9 @@ const UPG_NAMES={hp:'Vitality',dmg:'Strength',spr:'Spirit',dsh:'Swiftness',pry:'
 function _upgReady(){
   const lv={hp:hpLvl,dmg:dmgLvl,spr:sprLvl,dsh:dshLvl,pry:pryLvl};
   return Object.keys(UPG_NAMES).filter(k=>lv[k]<UPG_MAX&&coins>=_upgCost(k))
-    .map(k=>({k,name:UPG_NAMES[k],cost:_upgCost(k)})).sort((a,b)=>a.cost-b.cost);
+    .map(k=>({k,name:UPG_NAMES[k],cost:_upgCost(k)}))
+    .concat(!flameOwned&&coins>=FLAME_COST?[{k:'flame',name:'Flame Blade',cost:FLAME_COST}]:[])
+    .sort((a,b)=>a.cost-b.cost);
 }
 function _upgNotice(){
   const el=document.getElementById('lcUpg');if(!el)return;
