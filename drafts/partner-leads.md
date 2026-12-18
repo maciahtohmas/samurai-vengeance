@@ -48,7 +48,7 @@ Status key: Email = address found. Form = use their form or contact page. Hold =
 | 28 | GameSpew | hello@gamespew.com (contact page) | Email | |
 | 29 | Indie Games Developer magazine | indiegamesdeveloper.com | Form | Says coverage is free, queue may be long. Skip any paid extras. |
 | 30 | The Indie Informer | theindieinformer.com contact form | Sent | Dec 17 |
-| 31 | Virtual Moose | weekly indie roundup | Form | Smaller games from Steam and itch. |
+| 31 | Virtual Moose | mpklamerus@fastmail.com | Declined | DO NOT CONTACT AGAIN. Does not play games that use AI. |
 | 32 | Noisy Pixel | pr@noisypixel.net (their X, Instagram, Bluesky bios) | Email | |
 | 33 | Siliconera | siliconera.com about page | Form | |
 | 34 | Pocket Gamer | reviews@pocketgamer.co.uk (contact page, may be dated) | Email | Mobile focus. The game plays on phones. |
@@ -155,3 +155,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 17, 2026 | 38 | Indie-Credible Podcast: skipped (no contact in show notes or online) | |
 | Dec 17, 2026 | 35 | 18ws: dead lead, the site is a template custom-merch store, not games. Removed | |
 | Dec 17, 2026 | 5 | VFW CTG: no reply from Scott on call time; follow-up sent proposing Fri Dec 18 4:00 PM PT (7:00 PM ET), phone/Discord/Teams | |
+| Dec 18, 2026 | 31 | Virtual Moose (Michael Klamerus): declined, "I don't play anything using AI. Take me off your mailing list." Maciah replied. Do not contact again. Rule: skip any outlet that says no AI. | |
