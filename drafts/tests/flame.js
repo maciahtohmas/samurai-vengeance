@@ -15,7 +15,7 @@ const r=await p.evaluate(()=>{const o={};P.inv=1e9;
   buyFlame();o.owned=flameOwned;o.coins=coins;
   o.saved=JSON.parse(localStorage.getItem('sv5')).flame===true;
   P.focus=40;doSpc();o.lowKi=_flameF===0;
-  P.focus=60;doSpc();o.lit=_flameF===FLAME_F;o.kiLeft=P.focus;
+  P.focus=60;updateHUD();{const bs=document.getElementById('bSpc');o.btn=bs.style.display==='flex'&&bs.classList.contains('fl-rdy')&&document.getElementById('bSpcG').getAttribute('href')==='#g-flame';}doSpc();o.hidLit=document.getElementById('bSpc').style.display==='none';o.lit=_flameF===FLAME_F;o.kiLeft=P.focus;
   const e=enemies[0];e.hp=9999;P.x=e.x-30;P.y=e.y;P.face=1;checkHit(COMBO_MOVES[0]);o.burn=e.burnF>0;o.hp0=e.hp;
   return o;});
 await p.waitForTimeout(700);await p.screenshot({path:out+'/flame-'+tag+'.png'});
@@ -24,4 +24,4 @@ r.burned=r.hp1<r.hp0;
 await p.waitForTimeout(9200);r.out=await p.evaluate(()=>_flameF===0);
 res.push({tag,r});await p.close();}
 console.log(JSON.stringify(res),'errs',JSON.stringify(errs));
-const ok=res.every(x=>{const r=x.r;return r.nagWithout&&r.inReady&&r.owned&&r.coins===100&&r.saved&&r.lowKi&&r.lit&&r.kiLeft===10&&r.burn&&r.burned&&r.blade&&r.out;})&&!errs.length;console.log(ok?'PASS':'FAIL');await b.close();srv.close();})();
+const ok=res.every(x=>{const r=x.r;return r.btn&&r.hidLit&&r.nagWithout&&r.inReady&&r.owned&&r.coins===100&&r.saved&&r.lowKi&&r.lit&&r.kiLeft===10&&r.burn&&r.burned&&r.blade&&r.out;})&&!errs.length;console.log(ok?'PASS':'FAIL');await b.close();srv.close();})();
