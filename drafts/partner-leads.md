@@ -177,3 +177,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | skip | Fix Gaming Showcase 2026 | trailers@fixgamingchannel.com | Closed Dec 18. |
 | skip | Gamescom Latam 2027 | | In-person exhibition in Brazil. |
 | Dec 19, 2026 | 56 | Discovery Days Games Week, interest form on discoverydays.gg (said it is already out, offered an update-trailer premiere, disclosed AI art). Reply goes to contact@. | |
+| Dec 19, 2026 | 57 | Convergence Games Showcase, convergence@fourthfloorcreative.co (address from their Jul 2026 doc; asked for the form, fee and AI policy; key art attached) | |
