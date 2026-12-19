@@ -20,3 +20,4 @@ Skip for game posts (off topic, likely against their rules): Military to Civilia
 ## Direction (Dec 17)
 Maciah: Facebook posts stay technical, about development (how a system was built, before and after,
 what broke and how it was fixed). Story clips from the comic go to TikTok only.
+| Dec 19, 2026 | Indie dev FB post (Dec 13) | Replied to Keenan McDonald (OWL WORKS; update live, took his frames advice) and Nicholas Cunningham (does it still read as prototype) under their comments. Watch for replies. |
