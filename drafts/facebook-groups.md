@@ -15,6 +15,7 @@ Skip for game posts (off topic, likely against their rules): Military to Civilia
 | Date | Clip | Groups |
 |---|---|---|
 | Dec 13, 2026 | Dec 12 TikTok clip (stage fight, stage 10 boss, finisher, end card). Caption: "I'm a Marine who built this samurai game alone..." | All 5 game groups |
+| Dec 19, 2026 | 24indie feature (#2 Free Indie Browser Games 2026) + Iron Oni update line. Image: drafts/marketing/24indie-quote-square.jpg | All 5 game groups |
 
 ## Direction (Dec 17)
 Maciah: Facebook posts stay technical, about development (how a system was built, before and after,
