@@ -163,3 +163,5 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 19, 2026 | 39b | Muirkoon (Nookrium second channel): skipped, no contact listed. Only route is the Nookrium Discord; not cold-pitching there. | |
 | Dec 19, 2026 | 41 | Indie James, X DM to @IndieJ4mes (his YouTube About says devs can message on Twitter; email only shows in the app) | |
 | Dec 19, 2026 | 42 | Best Indie Games: skipped. @BestIndieGames is an empty channel (5 subscribers, no videos); no other channel by that name found. | |
+| Dec 19, 2026 | 43 | Wanderbots: DO NOT CONTACT. Channel says no games made with generative AI. | |
+| Dec 19, 2026 | note | Original lead list finished. Every lead has been contacted or ruled out. | |
