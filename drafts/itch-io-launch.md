@@ -13,7 +13,7 @@
 
 ## Rules to follow on itch.io
 - AI disclosure: itch.io asks creators to mark games that use generative AI. Mark it honestly
-  (art and portraits made with AI image tools, code and design by Maciah). Do not hide it: the
+  (art and portraits made with AI image tools, code written with an AI coding assistant, design and story by Maciah). Do not hide it: the
   Virtual Moose reply showed some of the indie crowd cares a lot.
 - Use itch's own tags. Pick from: action, platformer, samurai, pixel art (no, it is painted),
   singleplayer, 2D, fighting, browser, mobile friendly, boss battle.
@@ -35,7 +35,7 @@ in a three-button finishing move.
 - Free comic series, The Indigo Ronin, tells the story
 
 Made by one person, a Marine getting out in January 2027, in his off hours.
-Art includes images made with AI tools and edited by hand. Code, design and story by Maciah Thomas.
+Art includes images made with AI tools and edited by hand. Code written with an AI coding assistant. Design and story by Maciah Thomas.
 
 Screenshots needed (5): title splash, a stage fight, a boss with the Iron Oni cut-in, the finishing
 move, the painted death screen. Cover image 630x500. Trailer: a finisher clip from the Share button.

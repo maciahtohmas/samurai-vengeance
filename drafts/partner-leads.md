@@ -178,3 +178,5 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | skip | Gamescom Latam 2027 | | In-person exhibition in Brazil. |
 | Dec 19, 2026 | 56 | Discovery Days Games Week, interest form on discoverydays.gg (said it is already out, offered an update-trailer premiere, disclosed AI art). Reply goes to contact@. | |
 | Dec 19, 2026 | 57 | Convergence Games Showcase, convergence@fourthfloorcreative.co (address from their Jul 2026 doc; asked for the form, fee and AI policy; key art attached) | |
+| Dec 19, 2026 | 58 | v3Expo 2027 signup form (Google Form via gameontour.com). Released, web browser, intends Trailer. AI: Visuals + Code. Trailer (1 to 2 min, made after Mar 1) due Mar 1 to May 21. | |
+| Dec 19, 2026 | note | AI disclosure going forward: art made with AI image tools and edited by hand; code written with an AI coding assistant; design, animation direction and story by Maciah. | |
