@@ -176,3 +176,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | skip | itch.io February 2027 festival | itch.io | itch's Gen AI FAQ asks for no AI in submissions. |
 | skip | Fix Gaming Showcase 2026 | trailers@fixgamingchannel.com | Closed Dec 18. |
 | skip | Gamescom Latam 2027 | | In-person exhibition in Brazil. |
+| Dec 19, 2026 | 56 | Discovery Days Games Week, interest form on discoverydays.gg (said it is already out, offered an update-trailer premiere, disclosed AI art). Reply goes to contact@. | |
