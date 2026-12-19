@@ -10,7 +10,7 @@ Read slow and low, a beat of silence between lines (the pauses are how the panel
 ## Part 1 (posted on TikTok Dec 17, ElevenLabs voiceover + shakuhachi sound): Issue One panels 01 to 04
 Hook: "The night his lord died." End: "Who came through the door?"
 
-## Part 2: Issue One panels 05 to 08 (video ready Dec 17: indigo-ronin-part2-vo.mp4, post about Dec 19 or 20)
+## Part 2: Issue One panels 05 to 08 (posted on TikTok Dec 19, indigo-ronin-part2-vo.mp4)
 Hook panel: 07 (on his knees in the courtyard)
 
 The doors broke. They did not stop.
