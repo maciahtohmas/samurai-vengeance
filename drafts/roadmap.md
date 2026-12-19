@@ -82,3 +82,7 @@ Maciah's reference: an AI-generated anime samurai duel (golden sunset arena, big
 2. Closer boss camera (fighters about 40% of screen height). Ship with step 3, since cut-out parts look rough up close.
 3. Painted Aizumi poses from ChatGPT sheets (the planned player repaint).
 4. Sunset arena backgrounds for some chapters, with matching light grade.
+
+## Netlify credits (Dec 19)
+
+Dec 19 release went live with about 71 credits left. No more deploys for either site (Samurai Vengeance or CivForward) until credits reset on Jan 4, 2027. Keep committing to main; batch everything into one release after the reset.
