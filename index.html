@@ -1979,6 +1979,10 @@ const fgC=document.getElementById('fg'),fx=fgC.getContext('2d');
 // behaviour if a low-end device struggles.
 const DPR_CAP=2;
 let DPR=1;
+// Lowered at runtime (2 -> 1.5 -> 1) when a phone still cannot hold the frame
+// rate after the stage lighting is dropped. Fill cost is DPR squared, so 1.5
+// is about half the pixels of 2 and 1 a quarter.
+let _dprLim=DPR_CAP;
 // ── World zoom ────────────────────────────────────────────────────────────
 // The game is single-screen: a level has exactly as much room as the viewport
 // gives it. Landscape has 320-430px of height, and after the HUD, the control
@@ -2001,7 +2005,7 @@ function topBandW(){ return topUIBand()/WZ; }
 
 function resize(){
   if(typeof layoutTouchControls==='function')layoutTouchControls();
-  DPR=Math.min(DPR_CAP,window.devicePixelRatio||1);
+  DPR=Math.min(_dprLim,window.devicePixelRatio||1);
   WZ=worldZoom(); VW=innerWidth/WZ; VH=innerHeight/WZ;
   [[bgC,bx],[gc,gx],[fgC,fx]].forEach(([c,ctx])=>{
     c.width=Math.round(innerWidth*DPR);
@@ -8680,7 +8684,11 @@ function loop(ts){
     // A phone that cannot hold the frame rate drops the per-fighter stage
     // lighting (the costliest effect) for the rest of the session.
     if(gState==='playing'&&!paused&&dt>0&&dt<200){_frEma=_frEma*.97+dt*.03;
-      if(_frEma>24){if(++_slowFrames>180&&!_lowFx)_lowFx=true;}else _slowFrames=0;}
+      if(_frEma>24){if(++_slowFrames>180&&!_lowFx)_lowFx=true;
+        // Still slow three seconds after that: the cost is the pixel count, so
+        // render fewer of them. One step at a time, never back up mid-session.
+        else if(_lowFx&&_slowFrames>360&&DPR>1){_dprLim=Math.max(1,DPR-.5);resize();_slowFrames=0;_frEma=17;}}
+      else _slowFrames=0;}
     if(_slowT>0)dt*=0.35;     // hint slow-motion: the world runs at about a third
     _acc+=dt;
     let steps=0;
@@ -11090,8 +11098,9 @@ function _ctSend(items){
     }
   }catch(e){}
 }
-// Batched on a short timer so a burst (stage clear then stage start) costs one
-// request. Flushed on hide as well, because a phone can be backgrounded at any
+// Batched on a timer so a run of quick stages costs one request, not one per
+// stage: every request is a Netlify function call, and those cost credits.
+// Six seconds of quiet (or ten events) sends the batch. Flushed on hide as well, because a phone can be backgrounded at any
 // moment and a pending timer dies with the page.
 function _count(e,extra){
   try{
@@ -11099,7 +11108,7 @@ function _count(e,extra){
     _ctQueue.push(it);
     if(_ctQueue.length>=10){_ctFlush();return;}
     if(_ctFlushT)clearTimeout(_ctFlushT);
-    _ctFlushT=setTimeout(_ctFlush,1200);
+    _ctFlushT=setTimeout(_ctFlush,6000);
   }catch(_){}
 }
 function _ctFlush(){
