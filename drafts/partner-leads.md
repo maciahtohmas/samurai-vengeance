@@ -156,3 +156,5 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 17, 2026 | 35 | 18ws: dead lead, the site is a template custom-merch store, not games. Removed | |
 | Dec 17, 2026 | 5 | VFW CTG: no reply from Scott on call time; follow-up sent proposing Fri Dec 18 4:00 PM PT (7:00 PM ET), phone/Discord/Teams | |
 | Dec 18, 2026 | 31 | Virtual Moose (Michael Klamerus): declined, "I don't play anything using AI. Take me off your mailing list." Maciah replied. Do not contact again. Rule: skip any outlet that says no AI. | |
+| Dec 19, 2026 | 27 | PC Gamer Indie GIF Showcase: skipped. Form still asks for Gfycat links (Gfycat shut down 2023), so it looks unmaintained. | |
+| Dec 19, 2026 | 46 | Military.com tips page: certificate warning on Maciah's phone (365.military.com). Did not proceed. Retry later on another network. | |
