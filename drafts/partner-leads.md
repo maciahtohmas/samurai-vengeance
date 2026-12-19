@@ -165,3 +165,14 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 19, 2026 | 42 | Best Indie Games: skipped. @BestIndieGames is an empty channel (5 subscribers, no videos); no other channel by that name found. | |
 | Dec 19, 2026 | 43 | Wanderbots: DO NOT CONTACT. Channel says no games made with generative AI. | |
 | Dec 19, 2026 | note | Original lead list finished. Every lead has been contacted or ruled out. | |
+
+## New leads (Dec 19): showcases that accept AI-assisted games
+
+| # | Lead | Where | Notes |
+|---|---|---|---|
+| 56 | Discovery Days Games Week (Feb 22 to Mar 1, 2027) | discoverydays.gg | One application goes to every partner showcase. Does not block genAI games, discloses it. Showcase deadline reported as Dec 31, 2026 (confirm on site). Platform deadline Feb 1. |
+| 57 | Convergence Games Showcase (Feb 18, 2027) | Fourth Floor, request the form before Jan 11 | AI policy not public; ask when requesting the form. |
+| 58 | v3Expo (Jun 5 to 12, 2027, online) | gameontour.com/events/v3expo-2027 | Sign up now, trailer due Mar 1 to May 21. Form asks how the game uses AI (disclosure, not a ban). |
+| skip | itch.io February 2027 festival | itch.io | itch's Gen AI FAQ asks for no AI in submissions. |
+| skip | Fix Gaming Showcase 2026 | trailers@fixgamingchannel.com | Closed Dec 18. |
+| skip | Gamescom Latam 2027 | | In-person exhibition in Brazil. |
