@@ -158,3 +158,4 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 18, 2026 | 31 | Virtual Moose (Michael Klamerus): declined, "I don't play anything using AI. Take me off your mailing list." Maciah replied. Do not contact again. Rule: skip any outlet that says no AI. | |
 | Dec 19, 2026 | 27 | PC Gamer Indie GIF Showcase: skipped. Form still asks for Gfycat links (Gfycat shut down 2023), so it looks unmaintained. | |
 | Dec 19, 2026 | 46 | Military.com tips page: certificate warning on Maciah's phone (365.military.com). Did not proceed. Retry later on another network. | |
+| Dec 19, 2026 | 55 | IGDA San Diego, chapter contact form on igda.org (asked about mixers and playtest/showcase nights) | |
