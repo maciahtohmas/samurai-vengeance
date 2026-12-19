@@ -48,3 +48,8 @@ move, the painted death screen. Cover image 630x500. Trailer: a finisher clip fr
 4. PC Gamer Indie GIF Showcase: submit after the release, using GIFs cut from finisher clips.
 5. CTG: call with Scott (Sat or Mon), guest speaker Dec 23 or 30, CTG leaderboard in January.
 6. Outreach: follow-ups only for leads with no reply after 2 weeks; skip any outlet that refuses AI.
+
+## itch.io devlog log
+| Date | Post | Notes |
+|---|---|---|
+| Dec 19, 2026 | Update: the Iron Oni rebuilt, finisher clips, and a first press feature | Published with key art. Earlier views for comparison: December update 566, November update 321, launch post 76. Big update posts do best. |
