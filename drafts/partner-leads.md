@@ -193,6 +193,7 @@ Found by web search; the pages themselves could not be opened from the container
 | 61 | Indielisted | ✅ submitted Dec 20 (Videogame, Daily game, Narrative) | Directory of indie web games, free, reviewed by hand. |
 | 62 | Indie Games Searchlight (YouTube) | ❌ skipped Dec 20: channel URL not found and could not verify it is active | Only trace online is a 2010 video credit. |
 | 63 | Mava Games | ⏸ parked Dec 20: not a YouTube channel, it is a Spanish HTML5 portal (16,000 games) that hosts partner studios' builds | Would need a hosted build like CrazyGames (no sign-in/payments). Revisit with the CG build. |
-| 64 | GameDevDB | gamedevdb.com/submit | Lists browser games with a public link; needs sign-in. |
+| 64 | GameDevDB | ✅ submitted Dec 20 via itch.io page (AI use: Generative AI; Free with purchases; human review) | Lists browser games with a public link; needs sign-in. |
 | Dec 20, 2026 | 60 | JayIsGames again (duplicate of Dec 13 row 21, sent by mistake) | |
 | Dec 20, 2026 | 61 | Indielisted, submit form (reply goes to contact@samuraivengeance.com) | |
+| Dec 20, 2026 | 64 | GameDevDB, itch.io page link (own-site listing needs their badge; revisit after Jan 4 deploy) | |
