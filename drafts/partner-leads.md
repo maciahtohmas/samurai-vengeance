@@ -181,3 +181,16 @@ Dec 9: Maciah decided not to hold these. Pitch them as a personal hobby project:
 | Dec 19, 2026 | 58 | v3Expo 2027 signup form (Google Form via gameontour.com). Released, web browser, intends Trailer. AI: Visuals + Code. Trailer (1 to 2 min, made after Mar 1) due Mar 1 to May 21. | |
 | Dec 19, 2026 | note | AI disclosure going forward: art made with AI image tools and edited by hand; code written with an AI coding assistant; design, animation direction and story by Maciah. | |
 | Dec 19, 2026 | Adam (@adamdotenv on X, Dec bug reporter) | Messaged on X: his five bug fixes are live, plus the animation update; invited him back. |
+
+## New leads (Dec 20): browser-game sites, directories and small YouTubers
+
+Found by web search; the pages themselves could not be opened from the container, so each gets checked from Maciah's phone (AI rules, fee, form) before anything is sent.
+
+| # | Lead | Where | Notes |
+|---|---|---|---|
+| 59 | IndieDB | indiedb.com (add a game, needs a free account) | Big indie database with devlog posts. Check its AI rules on the add page. |
+| 60 | JayIsGames | games.jayisgames.com/game-submit/ | Long-running browser game site. Leans casual and puzzle; worth a try. |
+| 61 | Indielisted | indielisted.com/submit/ | Directory of indie web games, free, reviewed by hand. |
+| 62 | Indie Games Searchlight (YouTube) | email on the channel's About page | Takes pitches by email, no guarantee of coverage. |
+| 63 | Mava Games (YouTube) | business email on the channel's About page | Plays free browser games. No formal submission process; a short email. |
+| 64 | GameDevDB | gamedevdb.com/submit | Lists browser games with a public link; needs sign-in. |
