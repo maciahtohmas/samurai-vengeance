@@ -189,9 +189,9 @@ Found by web search; the pages themselves could not be opened from the container
 | # | Lead | Where | Notes |
 |---|---|---|---|
 | 59 | IndieDB | ✅ already listed since Oct 15 (indiedb.com/games/samurai-vengeance); do not re-add | Big indie database with devlog posts. Check its AI rules on the add page. |
-| 60 | JayIsGames | ✅ emailed contact@jayisgames.com Dec 20 (key art attached) | Long-running browser game site. Leans casual and puzzle; worth a try. |
+| 60 | JayIsGames | ⚠️ DUPLICATE of row 21 (first pitched Dec 13); second email sent Dec 20 by mistake. Do not contact again. | Long-running browser game site. Leans casual and puzzle; worth a try. |
 | 61 | Indielisted | indielisted.com/submit/ | Directory of indie web games, free, reviewed by hand. |
 | 62 | Indie Games Searchlight (YouTube) | email on the channel's About page | Takes pitches by email, no guarantee of coverage. |
 | 63 | Mava Games (YouTube) | business email on the channel's About page | Plays free browser games. No formal submission process; a short email. |
 | 64 | GameDevDB | gamedevdb.com/submit | Lists browser games with a public link; needs sign-in. |
-| Dec 20, 2026 | 60 | JayIsGames, contact@jayisgames.com (rolling reviews; did not ask about paid promotion) | |
+| Dec 20, 2026 | 60 | JayIsGames again (duplicate of Dec 13 row 21, sent by mistake) | |
