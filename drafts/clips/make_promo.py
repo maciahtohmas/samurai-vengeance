@@ -28,7 +28,7 @@ for j,i in enumerate(A):
     im=cap(im,[('FULL KI',font('Bold',96),BLUE),('one button clears the screen',font('Bold',54),CREAM)],a)
     out(im)
 # Scene B: Flame Blade
-fl=sorted(os.listdir(S+'/pf'));B=list(range(0,len(fl)))
+fl=[f for f in os.listdir(S+'/pf') if f.endswith('.jpg')];B=list(range(0,len(fl)))
 for j,i in enumerate(B):
     im=Image.open(f'{S}/pf/f{i:04d}.jpg').resize((W,H))
     a=min(1,j/6)

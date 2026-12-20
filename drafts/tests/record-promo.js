@@ -9,8 +9,22 @@ http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u.s
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:960,height:560},deviceScaleFactor:SC});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route(/^https?:\/\/(?!localhost|fonts\.googleapis\.com|fonts\.gstatic\.com)/,r=>r.abort());
+// With AUDIO, keep the game silent until the recorder swaps in its own
+// audio context; otherwise the title-screen music grabs a real one first.
+if(process.env.AUDIO)await p.addInitScript(`localStorage.setItem('sv5_cfg',JSON.stringify({music:false,sfx:false}));`);
 await p.addInitScript(`window._mode='${process.env.MODE||'flame'}';localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_todome_seen','1');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_news_2026_12b','1');`);
 await p.goto(`http://localhost:${PORT}/`);await p.waitForTimeout(2500);
+if(process.env.AUDIO)await p.evaluate((DUR)=>{
+  const SR=44100,oc=new OfflineAudioContext(2,Math.ceil(SR*DUR),SR);window._at=0;
+  Object.defineProperty(oc,'currentTime',{get:()=>window._at});
+  Object.defineProperty(oc,'state',{get:()=>'running'});oc.resume=()=>Promise.resolve();oc.suspend=()=>Promise.resolve();
+  // A source started "now" must start at the virtual now, not at 0.
+  const os=AudioScheduledSourceNode.prototype.start;
+  AudioScheduledSourceNode.prototype.start=function(w,...r){return os.call(this,Math.max(w||0,window._at),...r);};
+  window._oc=oc;CFG.sfx=true;CFG.music=true;CFG.vol=Math.max(CFG.vol||70,70);
+  AC=oc;SFXG=oc.createGain();SFXG.gain.value=CFG.vol/100;SFXG.connect(oc.destination);
+  Object.keys(ZZ).forEach(k=>{try{_zzBuild(oc,k);}catch(e){}});
+},(NF/30)+3);
 await p.evaluate((L)=>{try{enterGame('tap');}catch(e){}
   highestLvl=Math.max(highestLvl||1,L);try{_tutMarkDone();}catch(e){}
   startGame('normal',L);_hintsOn=false;_hintsSafe=false;
@@ -33,7 +47,7 @@ for(let i=0;i<NF;i++){
     if(M==='ki'&&!window._kiDone&&i>=24&&gState==='playing'&&!_todome){P.focus=P.maxFocus;doSpc();window._kiDone=i;}
     if(M==='flame'&&P.focus>P.maxFocus*.8)P.focus=P.maxFocus*.5;
     try{if(gState==='bossintro')dismissBoss();}catch(e){}
-    const NS=(_kiFX&&window._mode==='ki')?1:2;for(let s=0;s<NS;s++){ // 30fps output, game runs 60 steps/s
+    const NS=(_kiFX&&window._mode==='ki')?1:2;for(let s=0;s<NS;s++){window._at=(i+s/NS)/30; // 30fps output, game runs 60 steps/s
       const live=enemies.filter(e=>e.hp>0);
       keys.ArrowLeft=keys.ArrowRight=false;
       if(_todome){const T=_todome;if(T.ready<=0&&T.a%14===0){const k=T.seq[T.idx];if(k==='atk')doAtk();else if(k==='parry')doParry();else doJump();}}
@@ -48,6 +62,7 @@ for(let i=0;i<NF;i++){
       }
       update();window._vt+=1000/60;
     }
+    window._at=(i+1)/30;try{_musicTick();}catch(e){}
     try{drawBG();drawGame();drawFG();_drawFight();if(_kiFX)_drawKiFX(fgC.getContext("2d"),VW,VH);if(_cutin)_drawCutin(fgC.getContext("2d"),VW,VH);}catch(e){}
     let fx=null,fy=null;if(_fin){const F=_fin,k=Math.min(1,(F.z-1)/.8);fx=(F.cx+(VW/2-F.cx)*k)*WZ;fy=(F.cy+(VH*.52-F.cy)*k)*WZ;}
     return {kf:!!_kiFX,ki:window._kiDone||0,fl:_flameF,fx,fy,x:(P.x+P.w/2)*WZ,y:(P.y+P.h*0.6)*WZ,g:gState,n:enemies.filter(e=>e.hp>0).length,td:!!_todome};
@@ -57,5 +72,15 @@ for(let i=0;i<NF;i++){
   await p.screenshot({path:`${out}/f${String(i).padStart(4,'0')}.jpg`,type:'jpeg',quality:92,clip:{x:camX-W/2,y:camY-H/2,width:W,height:H}});
   if(st.g==='lvlcmp'){endAt=endAt||i+25;} if(endAt&&i>=endAt)break;
   if(i%60===0)console.log(i,JSON.stringify(st));
+}
+if(process.env.AUDIO){
+  const tail=+(process.env.TAIL||2.5);
+  for(let k=0;k<tail*30;k++){await p.evaluate(()=>{window._at+=1/30;try{_musicTick();}catch(e){}});await p.waitForTimeout(30);}
+  const b64=await p.evaluate(async()=>{const buf=await window._oc.startRendering();const n=Math.floor(window._at*buf.sampleRate),ch=[buf.getChannelData(0),buf.getChannelData(1)];
+    const dv=new DataView(new ArrayBuffer(44+n*4));const w=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));};
+    w(0,'RIFF');dv.setUint32(4,36+n*4,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,2,true);dv.setUint32(24,buf.sampleRate,true);dv.setUint32(28,buf.sampleRate*4,true);dv.setUint16(32,4,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*4,true);
+    for(let i=0;i<n;i++)for(let c=0;c<2;c++)dv.setInt16(44+i*4+c*2,Math.max(-1,Math.min(1,ch[c][i]))*32767,true);
+    let s='';const u=new Uint8Array(dv.buffer);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);});
+  fs.writeFileSync(out+'/audio.wav',Buffer.from(b64,'base64'));console.log('audio',(b64.length*3/4/176400).toFixed(2),'s');
 }
 console.log('errs',errs.slice(0,3));await b.close();process.exit(0);})();
