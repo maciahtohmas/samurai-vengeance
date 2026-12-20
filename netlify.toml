@@ -24,6 +24,21 @@
   status = 404
   force = true
 
+# Server code and build config are not pages either. Nothing secret is in
+# them (keys live in Netlify env vars), but there is no reason to hand out a
+# map of the payment and stats endpoints. /.netlify/functions is unaffected.
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
 # Pretty URLs for the Stripe endpoints, so the game can call a relative
 # /api/create-checkout instead of a hardcoded deployment hostname.
 [[redirects]]
@@ -217,9 +232,19 @@
   [headers.values]
     # Only this site and itch.io may show the game inside a frame. itch.io
     # plays the live site (Dec 4) instead of a stale uploaded copy.
-    Content-Security-Policy = "frame-ancestors 'self' https://itch.io https://*.itch.io https://*.itch.zone https://*.hwcdn.net"
+    # object-src and base-uri close two classic injection routes (plugin
+    # embeds, and a planted <base> tag re-pointing every relative URL) without
+    # touching the inline scripts, Firebase, Stripe or AdSense.
+    Content-Security-Policy = "frame-ancestors 'self' https://itch.io https://*.itch.io https://*.itch.zone https://*.hwcdn.net; object-src 'none'; base-uri 'self'"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    # The game never uses these. Turning them off means injected or third-party
+    # script cannot ask the player for them either.
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), midi=(), magnetometer=(), payment=()"
+    # Google sign-in opens a popup and talks back to this page, so popups stay
+    # allowed; every other cross-site window loses its handle on this one.
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
 
 # The game must never be served from cache, or players sit on an old build and
 # never see a fix. Netlify matches header rules against the REQUEST path, and

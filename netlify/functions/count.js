@@ -566,13 +566,23 @@ async function readChampions(db) {
   const d = s.exists ? s.data() : {};
   return { history: Array.isArray(d.history) ? d.history : [], stages: d.stages || {} };
 }
+// Constant-time compare for the owner key, so response timing cannot be used
+// to guess it a character at a time.
+function keyOk(got, want) {
+  if (!want || typeof got !== 'string') return false;
+  const a = crypto.createHash('sha256').update(got).digest(), b = crypto.createHash('sha256').update(want).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+const num = x => Math.max(0, Math.floor(Number(x) || 0));
 async function topForWeek(db, wk) {
   try {
     const q = await db.collection('leaderboard').orderBy(wk + '_stage', 'desc').limit(5).get();
     return q.docs.map(x => {
       const v = x.data();
-      return { uid: x.id, name: String(v.name || 'Warrior').slice(0, 40), stage: v[wk + '_stage'] || 0,
-        combo: v[wk + '_combo'] || 0, kills: v[wk + '_kills'] || 0, allTime: v.stage || 0 };
+      // Leaderboard docs are written from players' browsers. Numbers only, so
+      // nothing a player stores can turn into markup on the admin page.
+      return { uid: x.id, name: String(v.name || 'Warrior').slice(0, 40), stage: num(v[wk + '_stage']),
+        combo: num(v[wk + '_combo']), kills: num(v[wk + '_kills']), allTime: num(v.stage) };
     });
   } catch (e) { return []; }
 }
@@ -645,7 +655,7 @@ function renderChampionAdmin(key, lastWk, thisWk, lastTop, thisTop, champs, shar
     : '<tr><th class="empty">No weekly scores yet.</th></tr>';
   const head = '<thead><tr><th></th><th>stage</th><th>combo</th><th>all-time</th><th></th></tr></thead>';
   const hist = champs.history.slice().reverse().slice(0, 8).map(h =>
-    `<tr><th>${esc(h.week)}</th><td>${esc(h.name)}</td><td class="n">${h.stage}</td></tr>`).join('');
+    `<tr><th>${esc(h.week)}</th><td>${esc(h.name)}</td><td class="n">${num(h.stage)}</td></tr>`).join('');
   const stages = Object.keys(champs.stages).map(k => `${esc(k)}: ${esc(champs.stages[k])}`).join(', ');
   return `<section>
   <h2>WEEKLY CHAMPION</h2>
@@ -750,7 +760,7 @@ exports.handler = async (event) => {
     const key = (event.queryStringParameters || {}).key || '';
     const want = process.env.COUNTER_KEY || '';
     // No key configured, or the wrong one: behave as if nothing is here.
-    if (!want || key !== want) {
+    if (!keyOk(key, want)) {
       return { statusCode: 404, headers: { 'Content-Type': 'text/plain' }, body: 'Not found' };
     }
     const db = getDb();
@@ -774,7 +784,9 @@ exports.handler = async (event) => {
     const admin = renderChampionAdmin(key, lastWk, thisWk, lastTop, thisTop, champs, sharers);
     return {
       statusCode: 200,
-      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+      // The owner key rides in this page's URL: never send it on as a referrer,
+      // never index it, never let another site frame it.
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY' },
       // Weekly champion sits right under the 30-day graph, above errors and the daily blocks.
       body: renderReport(days.slice(0, 7), days, admin + '\n' + errHtml),
     };
@@ -789,7 +801,7 @@ exports.handler = async (event) => {
   const qs = event.queryStringParameters || {};
   if (qs.action) {
     const want = process.env.COUNTER_KEY || '';
-    if (!want || qs.key !== want) return { statusCode: 404, body: 'Not found' };
+    if (!keyOk(qs.key, want)) return { statusCode: 404, body: 'Not found' };
     const db = getDb();
     if (!db) return { statusCode: 500, body: 'Counter unavailable: ' + _initError };
     const f = parseForm(event);
@@ -803,7 +815,7 @@ exports.handler = async (event) => {
           const h = (cur.exists && Array.isArray(cur.data().history)) ? cur.data().history : [];
           if (!h.some(x => x.week === f.week)) {
             h.push({ week: f.week, uid: f.uid, name: String(v.name || 'Warrior').slice(0, 40),
-              stage: v[f.week + '_stage'] || 0, combo: v[f.week + '_combo'] || 0, at: new Date().toISOString() });
+              stage: num(v[f.week + '_stage']), combo: num(v[f.week + '_combo']), at: new Date().toISOString() });
             tx.set(ref, { history: h.slice(-200) }, { merge: true });
           }
         });

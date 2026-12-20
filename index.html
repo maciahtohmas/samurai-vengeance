@@ -12466,8 +12466,10 @@ async function openLB(field){
     list.innerHTML=snap.docs.map((d,i)=>{
       const dat=d.data();
       const me=_user&&d.id===_user.uid;
-      const v=f=>_lbWeekly?dat[_wkKey()+'_'+f]:dat[f];
-      const val=_lbField==='stage'?'Stage '+v('stage'):_lbField==='combo'?'×'+v('combo'):(v('kills')||0)+' kills';
+      // Scores are written by players' own browsers, so they are not trusted:
+      // forced to whole numbers before they touch innerHTML.
+      const v=f=>Math.max(0,Math.floor(Number(_lbWeekly?dat[_wkKey()+'_'+f]:dat[f])||0));
+      const val=_lbField==='stage'?'Stage '+v('stage'):_lbField==='combo'?'×'+v('combo'):v('kills')+' kills';
       return`<div class="lb-row${me?' me':''}">
         <div class="lb-rank ${rc[i]||''}">${i+1}</div>
         <div class="lb-name">${_champs.current&&_champs.current.uid===d.id?'👑 ':''}${_esc(dat.name||'Warrior')}${me?' (You)':''}</div>
