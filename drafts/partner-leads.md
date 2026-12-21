@@ -197,3 +197,15 @@ Found by web search; the pages themselves could not be opened from the container
 | Dec 20, 2026 | 60 | JayIsGames again (duplicate of Dec 13 row 21, sent by mistake) | |
 | Dec 20, 2026 | 61 | Indielisted, submit form (reply goes to contact@samuraivengeance.com) | |
 | Dec 20, 2026 | 64 | GameDevDB, itch.io page link (own-site listing needs their badge; revisit after Jan 4 deploy) | |
+
+## New leads (Dec 21): AI-friendly browser game directories and a dev newsletter
+
+Checked against rows 1 to 64. None contacted before. Each one welcomes AI-built games, so the disclosure line will not sink us.
+
+| # | Lead | Contact | Notes |
+|---|---|---|---|
+| 65 | browse.games | browse.games (find its submit page) | Curated free browser games. No ads, no paid placement, public moderation log. Devs claim a listing through a DNS record (DNS changes don't use Netlify build credits). |
+| 66 | Grokade | grokade.com | Directory of AI-built and vibe-coded browser games. New site; submit page not confirmed. |
+| 67 | AI Built Games | aiindigo.com/tool/ai-built-games | Curated directory sorted by genre and AI tool. Free to submit. |
+| 68 | Player1AI | find via search | Curated directory of 500+ free browser games made with AI. |
+| 69 | Game Worlds Weekly (Tony Warriner) | gameworldsweekly.substack.com | Newsletter that follows indie games in development. Contact through Substack About page or a reply to an issue. |
