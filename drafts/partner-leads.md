@@ -208,6 +208,6 @@ Checked against rows 1 to 64. None contacted before. Each one welcomes AI-built 
 | 66 | Grokade | ❌ dead Dec 22: grokade.com does not resolve (server not found) | Only traces are Product Hunt posts. |
 | 67 | AI Built Games | ❌ skipped Dec 22: only a listing on aiindigo.com found, no real site or submit page | |
 | 68 | Player1AI | ❌ skipped Dec 22: no site found in search | Name came from a third-party list. |
-| 69 | Game Worlds Weekly (Tony Warriner) | gameworldsweekly.substack.com | Newsletter that follows indie games in development. Contact through Substack About page or a reply to an issue. |
+| 69 | Game Worlds Weekly (Tony Warriner) | ❌ skipped Dec 22: About page empty, no contact found in the first issue | |
 | Dec 22, 2026 | inbound | Pogl (pogl.com, Junha "Leo" Jang, leo@pogl.com) wrote first: Arrive Program, 50% rev share, non-exclusive, upload via MCP. Could not verify the company online. Reply SENT Dec 22 with questions (hosting vs embed, revenue source, terms, non-Korea players, AI disclosure). No commitment. Await answer. | |
 | Dec 22, 2026 | 65 | browse.games, Submit a game form (in review queue) | |
