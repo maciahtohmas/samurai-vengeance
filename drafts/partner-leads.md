@@ -209,4 +209,4 @@ Checked against rows 1 to 64. None contacted before. Each one welcomes AI-built 
 | 67 | AI Built Games | aiindigo.com/tool/ai-built-games | Curated directory sorted by genre and AI tool. Free to submit. |
 | 68 | Player1AI | find via search | Curated directory of 500+ free browser games made with AI. |
 | 69 | Game Worlds Weekly (Tony Warriner) | gameworldsweekly.substack.com | Newsletter that follows indie games in development. Contact through Substack About page or a reply to an issue. |
-| Dec 22, 2026 | inbound | Pogl (pogl.com, Junha "Leo" Jang, leo@pogl.com) wrote first: Arrive Program, 50% rev share, non-exclusive, upload via MCP. Could not verify the company online. Reply drafted with questions (hosting vs embed, revenue source, terms, non-Korea players, AI disclosure). No commitment. | |
+| Dec 22, 2026 | inbound | Pogl (pogl.com, Junha "Leo" Jang, leo@pogl.com) wrote first: Arrive Program, 50% rev share, non-exclusive, upload via MCP. Could not verify the company online. Reply SENT Dec 22 with questions (hosting vs embed, revenue source, terms, non-Korea players, AI disclosure). No commitment. Await answer. | |
