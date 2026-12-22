@@ -1,0 +1,475 @@
+# English|Japanese|Korean. One line each. DRAFT: needs a native speaker before it goes live.
+# Samurai Vengeance stays in English as the brand name.
+STAGE|ステージ|스테이지
+Stage|ステージ|스테이지
+⚠ Boss|⚠ ボス|⚠ 보스
+Boss|ボス|보스
+BOSS|ボス|보스
+HIT COMBO|ヒットコンボ|히트 콤보
+Path of the Blade · Reborn|剣の道、ふたたび|검의 길, 다시 태어나다
+▶ Play|▶ プレイ|▶ 플레이
+or choose a difficulty|または難易度を選ぶ|또는 난이도 선택
+Continue — Stage|つづきから — ステージ|이어하기 — 스테이지
+or begin a new run|または最初から始める|또는 새로 시작
+Peace|平和|평화
+Forgiving|やさしい|쉬움
+Warrior|武士|무사
+True Path|標準|보통
+Demon|鬼|귀신
+Lethal|むずかしい|어려움
+Battles|戦い|전투
+Stages|ステージ|스테이지
+Daily|デイリー|일일 도전
+Daily Boss|デイリーボス|일일 보스
+Tutorial|チュートリアル|튜토리얼
+Your samurai|あなたの侍|나의 사무라이
+Dojo|道場|도장
+Style|見た目|스타일
+Profile|プロフィール|프로필
+Achievements|実績|업적
+Story|物語|이야기
+Comics|コミック|만화
+Shop|ショップ|상점
+Premium|プレミアム|프리미엄
+Season Pass|シーズンパス|시즌 패스
+Refer a Friend|友達を招待|친구 초대
+Sign In · Cloud Save|ログイン・クラウド保存|로그인 · 클라우드 저장
+About|このゲームについて|게임 소개
+How to Play|遊び方|게임 방법
+Boss Guide|ボス攻略|보스 공략
+Enemy Guide|敵の攻略|적 공략
+Dev Notes|開発ノート|개발 노트
+News|お知らせ|소식
+Contact|お問い合わせ|문의
+Privacy|プライバシー|개인정보
+Terms|利用規約|이용약관
+Honor. Sacrifice. Retribution.|名誉。犠牲。報い。|명예. 희생. 응보.
+Real gameplay · Free · No download|実際のプレイ画面・無料・ダウンロード不要|실제 플레이 · 무료 · 다운로드 없음
+▸ Play Now|▸ 今すぐプレイ|▸ 지금 플레이
+Tap anywhere to start|画面をタップしてスタート|화면을 탭하면 시작
+Sign In|ログイン|로그인
+Register|新規登録|회원가입
+Email|メールアドレス|이메일
+Password|パスワード|비밀번호
+or|または|또는
+and|と|및
+Best Stage|最高ステージ|최고 스테이지
+Total Kills|倒した敵|총 처치 수
+Best Combo|最大コンボ|최고 콤보
+Play Time|プレイ時間|플레이 시간
+Coins Earned|獲得コイン|획득한 코인
+Bosses Slain|倒したボス|처치한 보스
+🏆 Global Leaderboard|🏆 世界ランキング|🏆 세계 순위
+Sign Out|ログアウト|로그아웃
+🏆 Leaderboard|🏆 ランキング|🏆 순위
+This Week|今週|이번 주
+All Time|通算|전체
+Loading warriors...|読み込み中...|불러오는 중...
+👑 Hall of Champions|👑 歴代王者|👑 역대 챔피언
+Settings|設定|설정
+Sound Effects|効果音|효과음
+Slashes, hits and parries|斬撃・ヒット・パリィ|베기, 타격, 패링
+Music|音楽|음악
+Koto, flute and taiko|琴・笛・太鼓|고토, 피리, 북
+Volume|音量|음량
+Screen Shake|画面の揺れ|화면 흔들림
+Camera shake on hits|ヒット時に画面が揺れる|타격 시 화면이 흔들림
+Film Grain|フィルム粒子|필름 노이즈
+Cinematic overlay|映画風の効果|영화 같은 효과
+Blood Effects|血の表現|피 효과
+Impact splats|ヒット時の血しぶき|타격 시 피 튀김
+Boss Rain|ボス戦の雨|보스전 비
+Weather on boss levels|ボスステージの天候|보스 스테이지 날씨
+Vibration|振動|진동
+Buzz on hits and parries (Android)|ヒットとパリィで振動 (Android)|타격과 패링 시 진동 (Android)
+View Guide|ガイドを見る|가이드 보기
+Copy Link|リンクをコピー|링크 복사
+📖 How to Play|📖 遊び方|📖 게임 방법
+⌨ Controls|⌨ 操作|⌨ 조작
+Move|移動|이동
+Jump / Double Jump|ジャンプ／二段ジャンプ|점프 / 이단 점프
+Attack|攻撃|공격
+Dash|ダッシュ|대시
+Parry|パリィ|패링
+Ki Special|気の奥義|기 필살기
+X (when bar is full)|X（ゲージ満タン時）|X (게이지가 가득 찼을 때)
+Drop through|足場から降りる|발판 아래로 내려가기
+Pause|一時停止|일시정지
+📱 Mobile Buttons|📱 スマホのボタン|📱 모바일 버튼
+▲ Jump|▲ ジャンプ|▲ 점프
+Tap twice for double jump|2回タップで二段ジャンプ|두 번 탭하면 이단 점프
+⚔ Attack|⚔ 攻撃|⚔ 공격
+Tap to slash|タップで斬る|탭하면 벤다
+💨 Dash|💨 ダッシュ|💨 대시
+Quick invincible dash|無敵の素早いダッシュ|무적 상태의 빠른 대시
+🛡 Parry|🛡 パリィ|🛡 패링
+Tap to deflect attacks|タップで攻撃をはじく|탭하면 공격을 튕겨낸다
+💥 Ki|💥 気|💥 기
+Shows when Ki bar is full|気ゲージが満タンになると表示|기 게이지가 가득 차면 표시
+⚔ Enemies|⚔ 敵|⚔ 적
+Grunt|足軽|졸개
+Archer|弓兵|궁수
+Shield|盾兵|방패병
+Patrols and attacks at close range. Easy to parry.|巡回して近距離で攻撃。パリィしやすい。|순찰하다 가까이서 공격한다. 패링하기 쉽다.
+Fires arrows from a distance. Dash through them.|遠くから矢を放つ。ダッシュですり抜けよう。|멀리서 화살을 쏜다. 대시로 통과하자.
+Blocks from the front. Jump over, dash past, or parry to break its guard.|正面の攻撃を防ぐ。飛び越えるか、ダッシュで抜けるか、パリィで守りを崩そう。|정면 공격을 막는다. 뛰어넘거나 대시로 지나가거나 패링으로 방어를 무너뜨리자.
+Every 10 stages. Two phases — stay aggressive.|10ステージごとに登場。二段階あり。攻め続けよう。|10스테이지마다 등장. 2단계로 싸운다. 계속 몰아붙이자.
+⚡ Mechanics|⚡ しくみ|⚡ 시스템
+Combo|コンボ|콤보
+Hit enemies without taking damage. Higher combo = more coins.|ダメージを受けずに攻撃を当てよう。コンボが高いほどコインが増える。|피해를 입지 않고 적을 공격하자. 콤보가 높을수록 코인이 늘어난다.
+Ki Gauge|気ゲージ|기 게이지
+Fills when hitting enemies. Full bar = Ki Special attack.|敵に攻撃を当てるとたまる。満タンで気の奥義。|적을 공격하면 찬다. 가득 차면 기 필살기를 쓸 수 있다.
+Cancels the hit, and your next swing does double damage.|攻撃を打ち消し、次の一撃が2倍のダメージになる。|공격을 무효로 하고 다음 공격의 피해가 두 배가 된다.
+Invincible during dash. Goes through arrows.|ダッシュ中は無敵。矢もすり抜ける。|대시 중에는 무적. 화살도 통과한다.
+Spikes|トゲ|가시
+Avoid or jump over. Damage on contact.|避けるか飛び越えよう。触れるとダメージ。|피하거나 뛰어넘자. 닿으면 피해를 입는다.
+Coins|コイン|코인
+Spend in Dojo Shop to upgrade HP, damage, speed.|道場で体力・攻撃力・速さを強化できる。|도장에서 체력, 공격력, 속도를 강화할 수 있다.
+💡 Pro Tips|💡 コツ|💡 팁
+📖 Quick Guide|📖 かんたんガイド|📖 간단 가이드
+← Back|← 戻る|← 이전
+Next →|次へ →|다음 →
+Done ✓|完了 ✓|완료 ✓
+Close ×|閉じる ×|닫기 ×
+Back|戻る|뒤로
+⚡ Daily Challenges|⚡ デイリーチャレンジ|⚡ 일일 도전
+New challenges every day at midnight|毎日0時に更新|매일 자정에 새로운 도전
+Complete all 3 for a 🎁 50 coin bonus|3つ全部達成で🎁50コイン|3개를 모두 완료하면 🎁 50코인 보너스
+Skip tutorial|チュートリアルをスキップ|튜토리얼 건너뛰기
+Got it|わかった|알겠다
+Vitality|体力|체력
+Max HP +20|最大HP +20|최대 HP +20
+LVL|Lv|Lv
+Strength|力|힘
+Slash Damage +12|斬撃ダメージ +12|베기 피해 +12
+Spirit|気力|기력
+Ki Gain Rate|気のたまる速さ|기 획득 속도
+Swiftness|俊足|신속
+Dash Distance|ダッシュの距離|대시 거리
+Iron Guard|鉄の守り|철벽 방어
+Parry Window|パリィの受付時間|패링 판정 시간
+🔥 Techniques|🔥 技|🔥 기술
+Flame Blade|炎の刃|화염검
+With half a Ki meter, press Special to set your blade alight for 9 s. Cuts hit harder and burn.|気ゲージ半分で奥義ボタンを押すと、刀が9秒間燃える。攻撃力が上がり、敵を燃やす。|기 게이지가 절반일 때 필살기 버튼을 누르면 검이 9초 동안 불타오른다. 공격이 강해지고 적을 태운다.
+Learned|習得済み|습득함
+⚗ Consumables|⚗ 消耗品|⚗ 소모품
+🧪 Health Potion|🧪 回復薬|🧪 회복약
+Restore 50% HP right now|今すぐHPを50%回復|지금 바로 HP 50% 회복
+Kimono|着物|기모노
+Reach Stage 20 or get Premium|ステージ20到達、またはプレミアムで解放|스테이지 20 도달 또는 프리미엄으로 해금
+The Indigo Ronin|藍の浪人|쪽빛 낭인
+Continue|続ける|계속
+📖 Comics|📖 コミック|📖 만화
+📜 Story Scroll|📜 物語の巻物|📜 이야기 두루마리
+Read the full comics|コミックを全部読む|만화 전체 보기
+⚔ Select Chapter|⚔ 章を選ぶ|⚔ 장 선택
+🗺 Select Stage|🗺 ステージを選ぶ|🗺 스테이지 선택
+‹ All stages|‹ 全ステージ|‹ 전체 스테이지
+You have reached Stage|到達ステージ：|도달한 스테이지:
+Continue from Stage|つづきから：ステージ|이어서 시작: 스테이지
+Start again from Stage 1|ステージ1からやり直す|스테이지 1부터 다시 시작
+🏆 Achievements|🏆 実績|🏆 업적
+Not Now|今はしない|나중에
+Not now|今はしない|나중에
+No thanks|いいえ|괜찮아요
+Let’s go|いざ参る|가자
+Welcome back|おかえりなさい|돌아왔군요
+Claim|受け取る|받기
+Fallen|討死|전사
+Stage reached|到達ステージ|도달 스테이지
+Your best|自己ベスト|최고 기록
+New best!|新記録！|신기록!
+Top combo|最大コンボ|최고 콤보
+Retry stage|もう一度挑む|다시 도전
+Retry Stage|もう一度挑む|다시 도전
+Retry Boss|ボスに再挑戦|보스 재도전
+Share|シェア|공유
+Menu|メニュー|메뉴
+Vanquished|撃破|격파
+BOSS VANQUISHED|ボス撃破|보스 격파
+ENEMIES VANQUISHED|敵を全滅|적 섬멸
+Journey Onward|先へ進む|앞으로 나아가기
+Rest at Menu|メニューで休む|메뉴로 돌아가기
+Share your finisher|とどめの映像をシェア|마무리 장면 공유
+Play it like an app|アプリのように遊ぶ|앱처럼 플레이하기
+Add to Home Screen|ホーム画面に追加|홈 화면에 추가
+— Boss Encounter|— ボス戦|— 보스전
+Begin Battle|いざ勝負|전투 시작
+Return to Menu|メニューに戻る|메뉴로 돌아가기
+Paused|一時停止|일시정지
+Resume|再開|계속하기
+🏯 Dojo|🏯 道場|🏯 도장
+🎓 Tutorial|🎓 チュートリアル|🎓 튜토리얼
+Main Menu|メインメニュー|메인 메뉴
+AIZUMI|藍墨|아이즈미
+IRON ONI|鉄鬼|철귀
+Iron Oni|鉄鬼|철귀
+SHADOW TWIN|影の双子|그림자 쌍둥이
+Shadow Twin|影の双子|그림자 쌍둥이
+BLOOD SHOGUN|血の将軍|피의 쇼군
+Blood Shogun|血の将軍|피의 쇼군
+JADE SERPENT|翡翠の大蛇|비취 대사
+Jade Serpent|翡翠の大蛇|비취 대사
+STORM DAIMYO|嵐の大名|폭풍 다이묘
+Storm Daimyo|嵐の大名|폭풍 다이묘
+VOID RONIN|虚無の浪人|공허의 낭인
+Void Ronin|虚無の浪人|공허의 낭인
+GHOST EMPEROR|亡霊の帝|망령 황제
+Ghost Emperor|亡霊の帝|망령 황제
+INFERNO TENGU|業火の天狗|업화의 텐구
+Inferno Tengu|業火の天狗|업화의 텐구
+TITAN SAMURAI|巨神の侍|거신 사무라이
+Titan Samurai|巨神の侍|거신 사무라이
+DEATH ITSELF|死神|죽음 그 자체
+Death Itself|死神|죽음 그 자체
+Guardian of the First Gate|第一の門の番人|첫 번째 문의 수호자
+Warden of the First Gate|第一の門の番人|첫 번째 문의 수호자
+Slayer of Apprentices|弟子殺し|제자 살해자
+Lord of the Crimson Keep|紅の城の主|진홍 성의 주인
+Coiled Death of the East|とぐろを巻く東の死|똬리를 튼 동방의 죽음
+Herald of Thunder Blades|雷刃の使者|뇌인의 사자
+The Masterless Abyss|主なき深淵|주인 없는 심연
+Ruler of Dead Dynasties|滅びた王朝の支配者|멸망한 왕조의 지배자
+Wings of Scorched Heaven|焦天の翼|불타는 하늘의 날개
+The Last Undefeated|最後の無敗者|최후의 무패자
+Beyond All Legend|あらゆる伝説の彼方|모든 전설 너머
+GROUND SLAM|地砕き|대지 강타
+SHADOW STEP|影渡り|그림자 걸음
+BLOOD RAIN|血の雨|피의 비
+SERPENT COIL|蛇のとぐろ|뱀의 똬리
+THUNDER BLADES|雷刃|뇌인
+VOID PULL|虚無の引力|공허의 인력
+ROYAL GHOSTS|帝の亡霊|황제의 망령
+FIRE MARCH|炎の行軍|불꽃 행군
+TITAN CHARGE|巨神の突進|거신 돌진
+Jump the wave|波を飛び越えろ|파동을 뛰어넘어라
+He is behind you|後ろだ|뒤에 있다
+Move off the marks|印から離れろ|표시에서 벗어나라
+Parry the coil|弾をはじけ|탄을 패링하라
+Keep moving|動き続けろ|계속 움직여라
+Run or parry|逃げるか、はじけ|도망치거나 패링하라
+Parry the ghosts|亡霊をはじけ|망령을 패링하라
+Dash through|ダッシュで抜けろ|대시로 통과하라
+Jump or parry|飛ぶか、はじけ|점프하거나 패링하라
+PARRY!|パリィ！|패링!
+KI PARRY|気のパリィ|기 패링
+PUNISH!|反撃！|반격!
+PERFECT!|完璧！|완벽!
+STAGGERED!|体勢崩し！|자세 붕괴!
+SHIELD BROKEN!|盾を破壊！|방패 파괴!
+SAVED|命拾い|구사일생
+FLAME BLADE|炎の刃|화염검
+flame fading|炎が消えていく|불꽃이 꺼져간다
+KI NOT READY|気が足りない|기가 부족하다
+PHASE II|第二形態|2단계
+HE RISES!|立ち上がった！|다시 일어선다!
+Side Cut!|横斬り！|옆베기!
+⚡ FINISHER!|⚡ 決め技！|⚡ 마무리 일격!
+TODOME!|とどめ！|마무리!
+Wrong button|違うボタン|잘못된 버튼
+FIRST KILL!|初めての一太刀！|첫 처치!
++25 coins|+25コイン|+25 코인
+SECOND WIND|起死回生|기사회생
+Get up. Finish it.|立て。決着をつけろ。|일어나라. 끝을 내라.
+Hold to move|長押しで移動|길게 눌러 이동
+Tap to attack|タップで攻撃|탭하여 공격
+Parry now!|今だ、パリィ！|지금 패링!
+Swing now: double damage!|今斬れ！ダメージ2倍！|지금 베어라! 피해 2배!
+Tap twice to double jump|2回タップで二段ジャンプ|두 번 탭하면 이단 점프
+Move with|移動：|이동:
+Attack with|攻撃：|공격:
+Jump with|ジャンプ：|점프:
+, twice to double jump|（2回で二段ジャンプ）|(두 번 누르면 이단 점프)
+Close one! Tap the shield just before a hit lands.|危ない！攻撃が当たる直前に盾をタップ。|아슬아슬했다! 공격이 닿기 직전에 방패를 탭하자.
+✓ Done|✓ 完了|✓ 완료
+Hold the arrows on the left to move|左の矢印を長押しして移動|왼쪽 화살표를 길게 눌러 이동
+Here comes one. Tap the sword to attack.|敵が来た。刀をタップして攻撃。|적이 온다. 칼을 탭하여 공격하자.
+Tap jump. Tap it again in the air to jump higher.|ジャンプをタップ。空中でもう一度タップするとさらに高く跳べる。|점프를 탭하자. 공중에서 다시 탭하면 더 높이 뛴다.
+An arrow is coming. Tap the shield just before it reaches you. It lights up when the timing is right.|矢が飛んでくる。届く直前に盾をタップ。タイミングが合うと盾が光る。|화살이 날아온다. 닿기 직전에 방패를 탭하자. 타이밍이 맞으면 방패가 빛난다.
+Tap the lightning button to dash. You can’t be hurt while dashing.|ダッシュボタンをタップ。ダッシュ中は無敵。|대시 버튼을 탭하자. 대시 중에는 피해를 입지 않는다.
+Tutorial complete|チュートリアル完了|튜토리얼 완료
+SWARM|大群|떼거리
+More of them. Less of each.|数は多いが、一体ずつは弱い。|수는 많지만 하나하나는 약하다.
+STORM OF ARROWS|矢の嵐|화살 폭풍
+Everything shoots.|全員が矢を放つ。|모두가 활을 쏜다.
+GLASS BLADE|硝子の刃|유리 검
+Double damage taken. Double coin.|受けるダメージ2倍。コインも2倍。|받는 피해 2배. 코인도 2배.
+SKY ASSAULT|空からの襲撃|공중 습격
+They come from above.|敵は上から来る。|적은 위에서 온다.
+FEATHER STEP|羽の足取り|깃털 걸음
+The air holds you longer.|いつもより長く宙に浮く。|공중에 더 오래 머문다.
+The Awakening|目覚め|각성
+Blood Fields|血の野|피의 들판
+The Siege|攻城|공성
+Dark Forest|闇の森|어둠의 숲
+Storm Pass|嵐の峠|폭풍의 고개
+The Citadel|城塞|성채
+Ash Lands|灰の地|잿빛 땅
+Crimson Peaks|紅の峰|진홍 봉우리
+The Gauntlet|試練の道|시련의 길
+Final Vengeance|最後の復讐|최후의 복수
+Parry the club the moment before it lands. The boss staggers, and your next swing is a Punish that hits twice as hard.|攻撃が当たる直前にパリィ。ボスがよろめき、次の一撃は2倍の反撃になる。|공격이 닿기 직전에 패링하자. 보스가 비틀거리고 다음 공격은 두 배로 강한 반격이 된다.
+Below half health the boss moves faster and fires three shots at once. Dash through them: you can’t be hurt while dashing.|体力が半分を切るとボスは速くなり、3発同時に撃ってくる。ダッシュですり抜けよう。ダッシュ中は無敵だ。|체력이 절반 아래로 떨어지면 보스가 빨라지고 한 번에 세 발을 쏜다. 대시로 통과하자. 대시 중에는 피해를 입지 않는다.
+Every hit you land fills your Ki bar. Save a full bar for Phase II, when the Ki strike counts the most.|攻撃を当てると気ゲージがたまる。満タンの気は第二形態まで取っておこう。|공격을 맞힐 때마다 기 게이지가 찬다. 가득 찬 기는 2단계를 위해 아껴 두자.
+Don’t chase the boss. Let it come to you, parry, then hit back with the Punish.|ボスを追いかけるな。引きつけてパリィし、反撃しよう。|보스를 쫓지 말자. 다가오게 한 뒤 패링하고 반격하자.
+The Iron Oni’s club comes down slow. Parry it just before it lands, then hit back: the Punish does double damage.|鉄鬼の金棒は振りが遅い。当たる直前にパリィして反撃しよう。反撃は2倍のダメージ。|철귀의 쇠몽둥이는 느리게 내려온다. 닿기 직전에 패링하고 반격하자. 반격은 피해가 두 배다.
+The Shadow Twin copies your rhythm. Stop swinging, wait for him to attack first, then parry and punish.|影の双子はこちらの間合いを真似る。手を止め、先に攻撃させてからパリィして反撃しよう。|그림자 쌍둥이는 당신의 리듬을 따라 한다. 멈추고 먼저 공격하게 한 뒤 패링하고 반격하자.
+The Blood Shogun fires faster below half health. Dash straight through his shots: you can’t be hurt while dashing.|血の将軍は体力が半分を切ると連射が速くなる。ダッシュですり抜けよう。ダッシュ中は無敵だ。|피의 쇼군은 체력이 절반 아래로 떨어지면 더 빨리 쏜다. 대시로 통과하자. 대시 중에는 피해를 입지 않는다.
+You reached him|ボスに到達|보스에게 도달
+1 stage away|あと1ステージ|1스테이지 남음
+Slaughter|大殺陣|대학살
+First Blood|初陣|첫 피
+Stage Walker|旅の侍|스테이지 여행자
+Combo Master|連撃の達人|콤보의 달인
+Legend Combo|伝説の連撃|전설의 콤보
+Giant Slayer|巨人殺し|거인 사냥꾼
+Hoarder|ため込み屋|수집가
+Ghost Blade|幽霊の刃|유령 검
+Unstoppable|止まらぬ刃|멈출 수 없는 자
+Initiated|入門|입문
+Veteran Warrior|歴戦の武士|노련한 무사
+Century Blade|百段の刃|백 단의 검
+Demon Slayer|鬼を討つ者|귀신을 벤 자
+Boss Slayer|ボス討伐|보스 처치자
+Dragon Hunter|竜狩り|용 사냥꾼
+Coin Collector|コイン集め|코인 수집가
+Treasure Hoard|財宝の山|보물 더미
+Untouchable|不可侵|불가침
+Defeat 10 enemies|敵を10体倒す|적 10명 처치
+Defeat 30 enemies|敵を30体倒す|적 30명 처치
+Reach Stage 5|ステージ5に到達|스테이지 5 도달
+Achieve a ×10 combo|×10コンボを達成|×10 콤보 달성
+Achieve a ×20 combo|×20コンボを達成|×20 콤보 달성
+Defeat a Boss|ボスを倒す|보스 처치
+Parry 5 times|5回パリィする|패링 5회 성공
+Collect 50 coins in one run|1回の挑戦で50コイン集める|한 번의 도전에서 코인 50개 획득
+Clear a stage without taking damage|ダメージを受けずにクリア|피해 없이 스테이지 클리어
+Kill your first enemy|初めて敵を倒す|첫 적 처치
+Reach a ×10 combo|×10コンボに到達|×10 콤보 도달
+Reach a ×50 combo|×50コンボに到達|×50 콤보 도달
+Reach Stage 10|ステージ10に到達|스테이지 10 도달
+Reach Stage 50|ステージ50に到達|스테이지 50 도달
+Reach Stage 100|ステージ100に到達|스테이지 100 도달
+Reach Stage 500|ステージ500に到達|스테이지 500 도달
+Complete all 1000 stages|全1000ステージをクリア|1000개 스테이지 모두 클리어
+Defeat your first boss|初めてボスを倒す|첫 보스 처치
+Defeat 10 bosses|ボスを10体倒す|보스 10명 처치
+Earn 1,000 total coins|累計1,000コイン獲得|총 1,000코인 획득
+Earn 10,000 total coins|累計10,000コイン獲得|총 10,000코인 획득
+Successfully parry 10 attacks|パリィを10回成功|패링 10회 성공
+Successfully parry 100 attacks|パリィを100回成功|패링 100회 성공
+Upgraded! ⚔|強化した！⚔|강화 완료! ⚔
+MAX LEVEL reached! ⭐|最大レベル到達！⭐|최대 레벨 도달! ⭐
+Already at MAX level!|すでに最大レベルです|이미 최대 레벨입니다
+HP is already full!|HPはすでに満タンです|HP가 이미 가득 찼습니다
+Only usable during play|プレイ中のみ使えます|플레이 중에만 사용할 수 있습니다
+🧪 Potion used — HP restored!|🧪 回復薬を使った！HP回復|🧪 회복약 사용! HP 회복
+🔥 Flame Blade learned. With half a Ki meter, press Special.|🔥 炎の刃を習得。気ゲージ半分で奥義ボタンを押そう。|🔥 화염검을 익혔다. 기 게이지가 절반일 때 필살기 버튼을 누르자.
+Shields block from the front. Keep hitting to break one, or jump over, dash past or parry to get behind.|盾は正面の攻撃を防ぐ。攻撃を続けて壊すか、飛び越え・ダッシュ・パリィで背後に回ろう。|방패는 정면을 막는다. 계속 공격해 부수거나, 뛰어넘기·대시·패링으로 뒤를 잡자.
+☠ Daily Boss! Defeat for big rewards!|☠ デイリーボス！倒して報酬を手に入れろ！|☠ 일일 보스! 쓰러뜨리고 큰 보상을 받자!
+Daily bonus! +50 🪙|デイリーボーナス！+50 🪙|일일 보너스! +50 🪙
+Style updated!|見た目を変更しました|스타일을 변경했습니다
+Kuroyama|黒山|구로야마
+The third hour|三の刻|세 번째 시각
+Lord Sakae|栄公|사카에 공
+The snow|雪|눈
+The first gate|第一の門|첫 번째 문
+The swing|一振り|일격
+The road down|下り道|내려가는 길
+The Blood Fields|血の野|피의 들판
+The first arrow|最初の矢|첫 번째 화살
+The east gate|東の門|동쪽 문
+The road ahead|行く手|앞길
+To be continued|つづく|계속
+Kuroyama kept a thousand lanterns lit through every winter.|黒山は、冬のあいだ千の灯籠をともし続けた。|구로야마는 겨울마다 천 개의 등불을 밝혀 두었다.
+On the last night, they were still burning.|最後の夜も、灯はまだ燃えていた。|마지막 밤에도 등불은 여전히 타고 있었다.
+The doors came apart at the third hour. Snow came in first.|三の刻、扉が砕けた。先に入ってきたのは雪だった。|세 번째 시각에 문이 부서졌다. 먼저 들어온 것은 눈이었다.
+Aizumi killed four of them. There were more coming up the stair.|藍墨は四人を斬った。階段をさらに多くの敵が上ってくる。|아이즈미는 네 명을 베었다. 더 많은 적이 계단을 올라오고 있었다.
+He was late by the length of a corridor.|廊下ひとつ分、間に合わなかった。|복도 하나만큼 늦었다.
+His lord was never given the chance to stand.|主君には、立ち上がる間も与えられなかった。|주군에게는 일어설 기회조차 없었다.
+The man who broke the gate was called Tetsuzan, the Iron Oni.|門を破った男の名は鉄山。鉄鬼と呼ばれていた。|문을 부순 사내의 이름은 데쓰잔, 철귀라 불렸다.
+He had done this eleven times before.|これまでに十一度、同じことをしてきた男だ。|이미 열한 번이나 같은 일을 해 온 자였다.
+Tetsuzan left him alive in the snow. Not worth the swing.|鉄山は彼を雪の中に生かして残した。振るう価値もないと。|데쓰잔은 그를 눈 속에 살려 두었다. 휘두를 가치도 없다며.
+By morning Aizumi understood that was a mistake. Not his.|朝には、藍墨は悟っていた。それは過ちだと。自分のではなく。|아침이 되자 아이즈미는 깨달았다. 그것은 실수였다. 자신의 실수가 아니었다.
+It took until the end of winter to find the Iron Oni's gate.|鉄鬼の門を見つけたのは、冬の終わりだった。|겨울이 끝날 무렵에야 철귀의 문을 찾았다.
+Tetsuzan was waiting.|鉄山は待っていた。|데쓰잔이 기다리고 있었다.
+"Who sent you up the mountain?"|「誰がお前を山へ行かせた？」|"누가 너를 산으로 보냈지?"
+The Oni told him. Then Aizumi did what Tetsuzan had not done for him, and took the swing.|鬼は答えた。そして藍墨は、鉄山がしなかったことをした。刀を振り下ろした。|귀신은 대답했다. 그리고 아이즈미는 데쓰잔이 하지 않았던 일을 했다. 칼을 휘둘렀다.
+He left the club where it fell.|金棒は、落ちた場所に残していった。|쇠몽둥이는 떨어진 자리에 두고 갔다.
+He kept the name.|名だけを、胸に刻んだ。|이름만은 간직했다.
+The farmers below the Crimson Keep called their land the Blood Fields.|紅の城のふもとの農民たちは、自分たちの土地を血の野と呼んでいた。|진홍 성 아래의 농부들은 자신들의 땅을 피의 들판이라 불렀다.
+It was not the sunset.|夕日のせいではなかった。|노을 때문이 아니었다.
+The first arrow was meant for an old woman.|最初の矢は、老女を狙っていた。|첫 번째 화살은 노파를 향한 것이었다.
+Aizumi was standing in the way of it, and then of the rest.|藍墨はその前に立ちはだかった。そして、残りの矢の前にも。|아이즈미가 그 앞을 막아섰다. 그리고 나머지 화살 앞도.
+"You will want the east gate," she said.|「東の門へ行きなさい」と老女は言った。|"동쪽 문으로 가시오." 노파가 말했다.
+"It is where they leave the ones who tried."|「挑んだ者たちが捨てられる場所だよ」|"도전했던 이들을 버려두는 곳이오."
+Someone was standing in the road ahead, dressed the way Aizumi had dressed for nineteen years.|行く手に誰かが立っていた。藍墨が十九年着続けたのと同じ装束で。|앞길에 누군가 서 있었다. 아이즈미가 십구 년 동안 입어 온 것과 같은 차림으로.
+He had not thought there was anyone else left to wear it.|それを着る者が、ほかに残っているとは思わなかった。|그 옷을 입을 사람이 더 남아 있으리라고는 생각지 못했다.
+The story goes on in the comics. Issues Three and Four, and the first Origins issue, are free on the Comics page.|物語はコミックへ続く。第3話、第4話、外伝第1話はコミックページで無料公開中（英語）。|이야기는 만화에서 이어집니다. 3화와 4화, 오리진 1화를 만화 페이지에서 무료로 볼 수 있습니다(영어).
+Keep climbing.|登り続けろ。|계속 올라가라.
+Tetsuzan. He burned Kuroyama and left you in the snow. He did not think you were worth the swing.|鉄山。黒山を焼き、お前を雪の中に残した男。振るう価値もないと考えた。|데쓰잔. 구로야마를 불태우고 당신을 눈 속에 버려둔 자. 휘두를 가치도 없다고 여겼다.
+He wears the indigo of a house that no longer exists. So do you.|今はなき家の藍をまとう男。お前と同じように。|이제는 사라진 가문의 쪽빛을 두른 자. 당신도 마찬가지다.
+Accept and we use Firebase for saves and leaderboards, Google Analytics to see how the game is played, and Google AdSense for ads. Decline and you still get the full game, saved on this device only.|同意すると、セーブとランキングにFirebase、プレイ状況の把握にGoogle Analytics、広告にGoogle AdSenseを使用します。拒否してもゲームはすべて遊べます。データはこの端末にのみ保存されます。|동의하면 저장과 순위에 Firebase를, 플레이 분석에 Google Analytics를, 광고에 Google AdSense를 사용합니다. 거부해도 게임 전체를 즐길 수 있으며 데이터는 이 기기에만 저장됩니다.
+. We never sell your data.|。データを販売することはありません。|. 데이터를 판매하지 않습니다.
+Privacy Policy|プライバシーポリシー|개인정보 처리방침
+Accept & Continue|同意して続ける|동의하고 계속
+Decline|拒否|거부
+Language|言語|언어
+Tap twice to double jump.|2回タップで二段ジャンプ。|두 번 탭하면 이단 점프.
+Parry just before an attack lands for best results|攻撃が当たる直前のパリィが一番効果的|공격이 닿기 직전에 패링하면 가장 효과적
+Dash through archer arrows to close distance safely|弓兵の矢はダッシュで抜けて安全に近づこう|궁수의 화살은 대시로 통과해 안전하게 접근하자
+Hit Shield enemies from behind — or use Ki Special|盾兵は背後から斬るか、気の奥義を使おう|방패병은 뒤에서 공격하거나 기 필살기를 쓰자
+Daily Challenges give bonus coins — check every day|デイリーチャレンジでコインがもらえる。毎日チェックしよう|일일 도전으로 보너스 코인을 받자. 매일 확인하자
+Boss fights every 10 stages — save your Ki for them|10ステージごとにボス戦。気をためておこう|10스테이지마다 보스전. 기를 아껴 두자
+Buy HP upgrades first — survival beats damage early on|まずは体力を強化。序盤は攻撃より生存が大事|체력 강화부터 하자. 초반에는 공격력보다 생존이 중요하다
+Arrow Keys / A D|矢印キー / A D|방향키 / A D
+↑ / W (tap twice)|↑ / W（2回押す）|↑ / W (두 번)
+Hold S / ↓|S / ↓ を長押し|S / ↓ 길게 누르기
+guest|ゲスト|게스트
+Guest|ゲスト|게스트
+Top 20 global warriors · Updates on stage clear|世界トップ20・ステージクリア時に更新|세계 상위 20명 · 스테이지 클리어 시 갱신
+🔔 Daily Notifications|🔔 毎日の通知|🔔 매일 알림
+Enable|オンにする|켜기
+🔗 Refer a Friend|🔗 友達を招待|🔗 친구 초대
+📬 Feedback / Bug Report|📬 ご意見・不具合報告|📬 의견 / 버그 신고
+Report|報告|신고
+Export My Data|データを書き出す|내 데이터 내보내기
+Terms of Service|利用規約|이용약관
+Data stored securely via Firebase (Google)|データはFirebase（Google）に保存されます|데이터는 Firebase(Google)에 저장됩니다
+Delete Account & All Data|アカウントと全データを削除|계정과 모든 데이터 삭제
+刀の道 · Sign in to save progress|刀の道・ログインして進行状況を保存|도의 길 · 로그인하여 진행 상황 저장
+Connecting|接続中|연결 중
+Enter the Dojo|道場に入る|도장에 들어가기
+Forgot password?|パスワードを忘れた場合|비밀번호를 잊으셨나요?
+Display Name|表示名|표시 이름
+Confirm Password|パスワード（確認）|비밀번호 확인
+Begin the Path|道を歩み始める|길을 시작하기
+🔵 Continue with Google|🔵 Googleで続ける|🔵 Google로 계속
+🍎 Continue with Apple|🍎 Appleで続ける|🍎 Apple로 계속
+◂ Back — keep playing as guest|◂ 戻る — ゲストのまま遊ぶ|◂ 뒤로 — 게스트로 계속 플레이
+📬 Send Feedback|📬 ご意見を送る|📬 의견 보내기
+Bug reports, suggestions, or anything on your mind|不具合・ご提案・ご感想など何でもどうぞ|버그, 제안, 무엇이든 알려 주세요
+Category|種類|분류
+🐛 Bug|🐛 不具合|🐛 버그
+💡 Suggestion|💡 提案|💡 제안
+⚖️ Balance|⚖️ バランス|⚖️ 밸런스
+💬 Other|💬 その他|💬 기타
+Message|メッセージ|메시지
+(optional)|（任意）|(선택)
+Send Feedback ⚔️|送信 ⚔️|보내기 ⚔️
+Choose a chapter to start from. Progress within chapters is still saved.|始める章を選んでください。章の中の進行状況は保存されます。|시작할 장을 고르세요. 장 안의 진행 상황은 저장됩니다.
+Perfect Hunter|完全なる狩人|완벽한 사냥꾼
+Defeat a boss without taking damage|ダメージを受けずにボスを倒す|피해 없이 보스 처치
+Devoted Warrior|精進の武士|헌신적인 무사
+Play 7 days in a row|7日連続でプレイ|7일 연속 플레이
+Centurion|百人斬り|백인 베기
+Kill 100 enemies|敵を100体倒す|적 100명 처치
+Thousand Blades|千人斬り|천인 베기
+Kill 1,000 enemies|敵を1,000体倒す|적 1,000명 처치
+parry at the very last moment for a Perfect Parry.|ぎりぎりのタイミングで受けると完璧なパリィになる。|마지막 순간에 패링하면 완벽한 패링이 된다.
+Retry boss|ボスに再挑戦|보스 재도전
+had|の残り体力：|의 남은 체력:
+health left.|　|　
+VS|対|대
+NEW|新|신규
+Follow Billfiti Studios|Billfiti Studiosをフォロー|Billfiti Studios 팔로우

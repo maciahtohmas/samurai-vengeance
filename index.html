@@ -12893,5 +12893,17 @@ requestAnimationFrame(()=>{
   sync();
 })();
 </script>
+<script>
+// Language. Japanese and Korean are drafts, so nobody gets them automatically:
+// set LANG_AUTO to true once a native speaker has checked lang/strings.txt.
+(function(){
+  const LANG_AUTO=false;let l=null;
+  try{const q=new URLSearchParams(location.search).get('lang');
+    if(q==='ja'||q==='ko'||q==='en')localStorage.setItem('sv5_lang',q);
+    l=localStorage.getItem('sv5_lang');}catch(e){}
+  if(!l&&LANG_AUTO)l=String(navigator.language||'').slice(0,2);
+  if(l==='ja'||l==='ko'){window._svLang=l;const c=document.createElement('script');c.src='/lang/lang.js';document.body.appendChild(c);}
+})();
+</script>
 </body>
 </html>

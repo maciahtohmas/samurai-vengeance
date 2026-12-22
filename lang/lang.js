@@ -1,0 +1,80 @@
+// Japanese and Korean text. English players never download this file.
+// It swaps text on screen after the game writes it, so the game code itself
+// stays in English and a missing line simply shows in English.
+// Turn it on for a test with ?lang=ja or ?lang=ko, off with ?lang=en.
+(function(){
+  const L=window._svLang;if(L!=='ja'&&L!=='ko')return;
+  const D=new Map(),P=[];
+  const j=(ja,ko)=>L==='ja'?ja:ko;
+  // Lines with numbers or names in them. Captures are looked up in turn.
+  [
+    [/^Stage (\d+)$/,j('ステージ$1','스테이지 $1')],
+    [/^· (Peace|Warrior|Demon)$/,'· $1'],
+    [/^Boss stage (\d+)$/,j('ボスステージ$1','보스 스테이지 $1')],
+    [/^Next boss: stage (\d+)$/,j('次のボス：ステージ$1','다음 보스: 스테이지 $1')],
+    [/^(\d+) stages away$/,j('あと$1ステージ','$1스테이지 남음')],
+    [/^Step (\d+) of (\d+)$/,j('ステップ $1／$2','$1/$2 단계')],
+    [/^✓ Checkpoint saved — Stage (\d+)$/,j('✓ セーブしました — ステージ$1','✓ 저장 완료 — 스테이지 $1')],
+    [/^Continuing from Stage (\d+) ⚔️$/,j('ステージ$1から再開 ⚔️','스테이지 $1부터 이어서 ⚔️')],
+    [/^⚔ Stage (\d+) — Boss$/,j('⚔ ステージ$1 — ボス','⚔ 스테이지 $1 — 보스')],
+    [/^⚔ Stage (\d+)$/,j('⚔ ステージ$1','⚔ 스테이지 $1')],
+    [/^⚔ (.+) — (.+)$/,'⚔ $1 — $2'],
+    [/^🏆 Achievement: (.+) \+(\d+) coins$/,j('🏆 実績：$1 +$2コイン','🏆 업적: $1 +$2코인')],
+    [/^Challenge done! \+(\d+) 🪙$/,j('チャレンジ達成！+$1 🪙','도전 완료! +$1 🪙')],
+    [/^Not enough coins — need 🪙 ?(\d+)$/,j('コインが足りません — 🪙$1必要','코인이 부족합니다 — 🪙$1 필요')],
+    [/^☠ Daily Boss defeated! \+(\d+) coins 🎉$/,j('☠ デイリーボス撃破！+$1コイン 🎉','☠ 일일 보스 처치! +$1코인 🎉')],
+    [/^⏰ Welcome back! Earned (\d+) coins while away$/,j('⏰ おかえりなさい！留守中に$1コイン獲得','⏰ 돌아왔군요! 자리를 비운 동안 $1코인 획득')],
+    [/^🔥 Day (\d+) streak! Keep it up$/,j('🔥 $1日連続！その調子','🔥 $1일 연속! 계속 가자')],
+    [/^Day (\d+) in a row$/,j('$1日連続','$1일 연속')],
+    [/^BLOCKED (\d+)\/(\d+)$/,j('防御 $1/$2','막힘 $1/$2')],
+    [/^TODOME! \+(\d+)$/,j('とどめ！+$1','마무리! +$1')],
+    [/^×([\d.]+) COIN$/,j('コイン×$1','코인 ×$1')],
+    [/^Try this stage on (.+)$/,j('「$1」でこのステージに挑む','이 스테이지를 "$1"(으)로 도전')],
+    [/^Tip: (.+)$/s,j('ヒント：$1','팁: $1')],
+    [/^(.+) — PHASE II$/,j('$1 — 第二形態','$1 — 2단계')],
+    [/^(.+)\. Round (\d+)\.$/,j('$1　第$2戦','$1 — $2번째 대결')],
+    [/^(\d+) of (\d+) unlocked\. Clear stages to unlock the rest\.$/,j('$2話中$1話を解放。ステージをクリアして続きを解放しよう。','$2개 중 $1개 해금. 스테이지를 클리어해 나머지를 해금하자.')],
+    [/^(.+) — Reward: (\d+) coins$/,j('$1 — 報酬：$2コイン','$1 — 보상: $2코인')],
+    [/^🏆 Achievements \((\d+)\/(\d+)\)$/,j('🏆 実績 ($1/$2)','🏆 업적 ($1/$2)')],
+    [/^Stage (\d+) · Best Combo ×(\d+)$/,j('ステージ$1・最大コンボ×$2','스테이지 $1 · 최고 콤보 ×$2')],
+    [/^Best: Stage (\d+) · All-time Combo ×(\d+)$/,j('最高：ステージ$1・通算最大コンボ×$2','최고: 스테이지 $1 · 역대 최고 콤보 ×$2')],
+    [/^🎁 Come back tomorrow for \+(\d+) coins and a new Daily Boss\.$/,j('🎁 明日また来ると+$1コインと新しいデイリーボス。','🎁 내일 다시 오면 +$1코인과 새로운 일일 보스가 기다립니다.')],
+    [/^• (.+)$/,'• $1']
+  ].forEach(x=>P.push(x));
+  const norm=s=>s.replace(/\s+/g,' ').replace(/[\u2018\u2019]/g,"'").trim();
+  const miss=new Set();
+  function T(s){
+    const k=norm(s);if(!k)return null;
+    const hit=D.get(k);if(hit)return hit;
+    if(miss.has(k)||!/[A-Za-z]{2}|^\u2022|^\u00d7/.test(k))return null;
+    for(const [re,out] of P){const m=k.match(re);if(m){
+      const r=out.replace(/\$(\d)/g,(_,i)=>D.get(norm(m[i]))||m[i]);
+      if(r!==k)return r;}}
+    if(miss.size<4000)miss.add(k);
+    return null;
+  }
+  const SKIP='script,style,textarea,input,#lbList,#devP,#deathCurveP';
+  function node(n){
+    const v=n.nodeValue;if(!v||n.parentElement&&n.parentElement.closest(SKIP))return;
+    const t=T(v);if(t===null||t===v)return;
+    n.nodeValue=(/^\s/.test(v)?' ':'')+t+(/\s$/.test(v)?' ':'');
+  }
+  function walk(r){
+    if(r.nodeType===3){node(r);return;}
+    if(r.nodeType!==1)return;
+    const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;const all=[];while(n=w.nextNode())all.push(n);all.forEach(node);
+  }
+  // Text the game paints on the canvas.
+  const proto=CanvasRenderingContext2D.prototype;
+  for(const m of ['fillText','strokeText','measureText']){const f=proto[m];proto[m]=function(s,...a){if(typeof s==='string'){const t=T(s);if(t!==null)s=t;}return f.call(this,s,...a);};}
+  window._svT=T;window._svMiss=miss;
+  fetch('/lang/strings.txt').then(r=>r.ok?r.text():Promise.reject()).then(txt=>{
+    const col=L==='ja'?1:2;
+    txt.split('\n').forEach(l=>{if(!l||l[0]==='#')return;const c=l.split('|');if(c.length===3&&c[col])D.set(norm(c[0]),c[col]);});
+    miss.clear();
+    document.documentElement.lang=L;
+    walk(document.body);
+    new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')node(m.target);else m.addedNodes.forEach(walk);}})
+      .observe(document.body,{childList:true,subtree:true,characterData:true});
+  }).catch(()=>{});
+})();
