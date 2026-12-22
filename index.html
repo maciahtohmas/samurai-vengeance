@@ -4108,7 +4108,7 @@ function initLevel(){
   _updateBossBar(null);
   try{ const _k=_dcKey(lvl); ST.attemptsByStage[_k]=(ST.attemptsByStage[_k]||0)+1; }catch(e){}
   enemies=[];ledges=[];particles=[];coinEs=[];projs=[];floats=[];_embers=[];
-  slashes=[];blasts=[];bloodSplats=[];splashes=[];corpses=[];
+  slashes=[];blasts=[];bloodSplats=[];splashes=[];corpses=[];_haz=[];
   combo=0;comboT=0;maxCombo=Math.max(maxCombo,0);_cutin=null;_kiFX=null;_flameF=0;lvlCoins=0;lvlStartT=gt;_fightDmg=0;_stageCombo=0;_arrowFX=[];_lastTodome=null;_todome=null;_atkBuf=0;_jmpBuf=0;P.trail=[];P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
   _prevLvlCoins=0;
   // Clear any in-flight death collapse — a revive or a restart must not
@@ -4755,6 +4755,12 @@ function update(){
   _separateEnemies();
 
   projs.forEach(p=>{
+    if(p.ghost){                                  // drifts after the player, then fades
+      const a=Math.atan2(P.y+P.h/2-p.y,P.x+P.w/2-p.x);p.vx+=Math.cos(a)*.11;p.vy+=Math.sin(a)*.11;
+      const v=Math.hypot(p.vx,p.vy),mx=2.7;if(v>mx){p.vx*=mx/v;p.vy*=mx/v;}
+      if((p.age||0)>330){p.done=true;spawnP(p.x,p.y,'#e2e8f0',8);}
+    }
+    if(p.snake){p.ph+=.13;p.vy=0;p.y=p.y0+Math.sin(p.ph)*34;}
     p.x+=p.vx;p.y+=p.vy;p.age=(p.age||0)+1;
     if(!p.done&&ri(P,{x:p.x-8,y:p.y-8,w:16,h:16})){
       if(P.parry){
@@ -4776,6 +4782,7 @@ function update(){
   });
   projs=projs.filter(p=>!p.done);
   _tickArrowFX();
+  _hazTick(cfg);
 
   coinEs.forEach(c=>{
     if(c.done)return;c.x+=c.vx;c.y+=c.vy;c.vy+=.32;
@@ -5181,12 +5188,174 @@ function _roarK(e){   // 0..1 progress through the current roar, or -1
 // used to flip his facing instead, so he turned his back, then patrol
 // turned him round again next frame, which read as a glitch.
 function _bossParried(e,dur){
-  e.stun=e._stunN=dur;e.sw=0;e.vx=0;
+  e.stun=e._stunN=dur;e.sw=0;e.vx=0;if(e.sig){e.sig=null;e.sigT=_sigGap(e);}
   e.face=(P.x+P.w/2)>(e.x+e.w/2)?1:-1;
   e._kbV=-e.face*(dur>=50?4.5:3.2);
 }
+// ── SIGNATURE MOVES ──
+// All ten bosses used to fight the same way: one swing and one aimed shot.
+// Each now has a move of his own, with a named warning before it. Every one
+// can be parried, dashed through or walked out of. Past stage 100 the roster
+// repeats, so each lap adds one more move borrowed from another boss.
+const SIGS=[
+  {n:'GROUND SLAM',tip:'Jump the wave',tell:46,anim:'swing',c:'#fbbf24'},
+  {n:'SHADOW STEP',tip:'He is behind you',tell:34,anim:'cast',c:'#a78bfa'},
+  {n:'BLOOD RAIN',tip:'Move off the marks',tell:30,anim:'cast',c:'#ef4444'},
+  {n:'SERPENT COIL',tip:'Parry the coil',tell:34,anim:'cast',c:'#34d399'},
+  {n:'THUNDER BLADES',tip:'Keep moving',tell:26,anim:'cast',c:'#93c5fd'},
+  {n:'VOID PULL',tip:'Run or parry',tell:26,anim:'cast',c:'#c084fc'},
+  {n:'ROYAL GHOSTS',tip:'Parry the ghosts',tell:34,anim:'cast',c:'#e2e8f0'},
+  {n:'FIRE MARCH',tip:'Dash through',tell:36,anim:'swing',c:'#fb923c'},
+  {n:'TITAN CHARGE',tip:'Jump or parry',tell:48,anim:'cast',c:'#facc15'}
+];
+let _haz=[],_sigTips={};
+function _bossIdx(e){
+  if(_inDailyBossRun)return new Date().getDate()%BOSSES.length;
+  const i=BOSSES.findIndex(b=>b[0]===e.name);
+  return i>=0?i:Math.max(0,Math.floor(lvl/10)-1)%BOSSES.length;
+}
+function _bossSigs(e){
+  const bi=_bossIdx(e),lap=_inDailyBossRun?0:Math.min(8,Math.floor((Math.max(1,Math.floor(lvl/10))-1)/BOSSES.length));
+  if(bi>=SIGS.length)return SIGS.map((_,i)=>i);                 // Death Itself knows them all
+  const out=[bi];for(let k=1;k<=lap;k++){const m=(bi+k*2)%SIGS.length;if(!out.includes(m))out.push(m);}
+  return out;
+}
+function _sigGap(e){return (e.phase===2?230:330)-Math.min(70,Math.floor(lvl/10)*2);}
+function _sigStart(e,cfg){
+  const list=_bossSigs(e);let id=list[Math.floor(Math.random()*list.length)];
+  if(list.length>1&&id===e._lastSig)id=list[(list.indexOf(id)+1)%list.length];
+  e._lastSig=id;e.sig={id,t:0,n:0};e.sw=0;e.face=(P.x+P.w/2)>(e.x+e.w/2)?1:-1;
+  const S=SIGS[id];
+  addFloat(e.x+e.w/2,e.y-14,S.n,S.c);
+  // The first two times a player meets a move, say how to answer it.
+  _sigTips[id]=(_sigTips[id]||0)+1;
+  if(_sigTips[id]<=2)addFloat(P.x+P.w/2,P.y-26,S.tip,'#fde68a');
+  try{sfx.special();}catch(err){}
+}
+function _sigEnd(e){e.sig=null;e.sigT=_sigGap(e);e.shotT=Math.max(e.shotT,55);e.sw=0;e.swT=0;}
+function _sigHit(cfg,m,dir){
+  if(P.dash||P.inv>0)return false;
+  const d=modDmg(cfg.dmg*m);P.hp-=d;P.inv=Math.max(P.inv,24);P.vx=dir*10;P.vy=-6;
+  shake(14);sfx.hurt();_buzz(55);updateHUD();addFloat(P.x+P.w/2,P.y,-Math.round(d),'#ff0000');return true;
+}
+function _strike(x,tell,kind,m){_haz.push({x:Math.max(24,Math.min(VW-24,x)),t:0,tell,kind,m:m||.85,w:46});}
+function _sigStep(e,cfg){
+  const s=e.sig,S=SIGS[s.id],t=++s.t,T=S.tell,px=P.x+P.w/2,ex=e.x+e.w/2,sp=cfg.pSpd;
+  // Borrow the existing wind-up poses for the warning.
+  if(t<=T){if(S.anim==='swing'){e.sw=1;e.swT=Math.round(t/T*26);}else{e.sw=0;e.shotT=Math.max(1,Math.round(18*(1-t/T)));}}
+  switch(s.id){
+  case 0:
+    if(t===T){shake(16);sfx.special();const y=_groundY-13;
+      [-1,1].forEach(d=>projs.push({x:ex+d*50,y,vx:d*Math.max(4.2,sp*.9),vy:0,done:false,wave:true,m:1}));
+      if(e.phase===2)s.n=1;}
+    if(s.n&&t===T+30){const y=_groundY-13;[-1,1].forEach(d=>projs.push({x:ex+d*50,y,vx:d*Math.max(4.2,sp*.9),vy:0,done:false,wave:true,m:1}));}
+    if(t>T&&e.sw)e.swT=Math.min(47,26+t-T);
+    if(t>=T+36)_sigEnd(e);break;
+  case 1:
+    if(t===T){spawnP(ex,e.y+e.h/2,'#a78bfa',22);
+      const back=P.face>0?-1:1;let nx=px+back*95-e.w/2;
+      if(nx<e.patMin-60||nx>e.patMax+60)nx=px-back*95-e.w/2;
+      e.x=Math.max(0,Math.min(VW-e.w,nx));e.face=px>(e.x+e.w/2)?1:-1;spawnP(e.x+e.w/2,e.y+e.h/2,'#a78bfa',22);
+      _sigEnd(e);e.sw=1;e.swT=0;e.swCD=0;}                       // straight into a normal, parryable swing
+    break;
+  case 2:{
+    const n=e.phase===2?5:3;
+    if(t>=T&&(t-T)%14===0&&s.n<n){_strike(s.n===0?px:px+(Math.random()-.5)*Math.min(420,VW*.8),44,'blade');s.n++;}
+    if(s.n>=n&&t>T+n*14+20)_sigEnd(e);break;}
+  case 3:{
+    const n=e.phase===2?5:3;
+    if(t>=T&&(t-T)%11===0&&s.n<n){const d=px>ex?1:-1;
+      projs.push({x:ex+d*34,y:_groundY-46,y0:_groundY-46,vx:d*sp*.8,vy:0,done:false,orb:true,snake:1,ph:0,sp0:0,tint:S.c});s.n++;sfx.proj();}
+    if(s.n>=n&&t>T+n*11+24)_sigEnd(e);break;}
+  case 4:{
+    const n=e.phase===2?4:3;
+    if(t>=T&&(t-T)%26===0&&s.n<n){_strike(px+P.vx*6,38,'bolt');s.n++;}
+    if(s.n>=n&&t>T+n*26+20)_sigEnd(e);break;}
+  case 5:
+    if(t>T&&t<=T+70){if(!P.dash&&P.stun!==1)P.x+=(ex>px?1:-1)*(e.phase===2?2.3:1.8);P.x=Math.max(0,Math.min(VW-P.w,P.x));s.pull=1;}
+    if(t>T+70||(t>T+18&&Math.abs(px-ex)<105)){_sigEnd(e);e.face=px>ex?1:-1;e.sw=1;e.swT=0;e.swCD=0;}
+    break;
+  case 6:{
+    const n=2;
+    if(t>=T&&(t-T)%20===0&&s.n<n){const a=-Math.PI/2+(s.n-(n-1)/2)*1.1;
+      projs.push({x:ex,y:e.y+20,vx:Math.cos(a)*3,vy:Math.sin(a)*3,done:false,orb:true,ghost:1,sp0:0,tint:S.c});s.n++;sfx.proj();}
+    if(s.n>=n&&t>T+n*20+30)_sigEnd(e);break;}
+  case 7:{
+    const d=s.d||(s.d=px>ex?1:-1);
+    if(t>=T&&(t-T)%9===0&&s.n<14){const x=ex+d*(70+s.n*58);s.n++;if(x>0&&x<VW)_strike(x,24,'fire',.8);else s.n=14;}
+    if(t>T&&e.sw)e.swT=Math.min(47,26+t-T);
+    if(s.n>=14&&t>T+40)_sigEnd(e);break;}
+  case 8:{
+    if(t===T){s.d=px>ex?1:-1;e.face=s.d;shake(8);}
+    if(t>T){
+      e.x+=s.d*Math.min(11,4+(t-T)*.6);if(t%4===0)spawnP(ex-s.d*40,_groundY-6,'#d6b36a',3);
+      if(!s.hit&&P.y+P.h>e.y+34&&Math.abs(px-(e.x+e.w/2))<52){
+        if(P.parry){_sigEnd(e);_bossParried(e,60);sfx.parry();_pStop=PARRY_STOP;_parryFX(1.6);shake(14);
+          addFloat(e.x+e.w/2,e.y-10,'STAGGERED!','#60a5fa');combo+=5;comboT=180;updateHUD();grantPunish(px,P.y);break;}
+        if(_sigHit(cfg,1.4,s.d))s.hit=1;}
+      const lo=4,hi=VW-e.w-4;
+      if(e.x<=lo||e.x>=hi){e.x=Math.max(lo,Math.min(hi,e.x));shake(12);
+        // Missed: he hits the wall and is open for a moment.
+        _sigEnd(e);if(!s.hit){e.stun=e._stunN=46;e._kbV=0;}}
+    }
+    break;}
+  }
+}
+function _hazTick(cfg){
+  if(!_haz.length)return;
+  const px=P.x+P.w/2,live=enemies.some(e=>e.isBoss&&e.hp>0);
+  _haz.forEach(h=>{
+    h.t++;if(h.t===h.tell){shake(5);if(h.kind==='bolt')_buzz(20);try{sfx.proj();}catch(err){}}
+    if(live&&!h.hit&&h.t>=h.tell&&h.t<h.tell+8&&Math.abs(px-h.x)<h.w/2+8&&(h.kind!=='fire'||P.y+P.h>_groundY-90)){
+      if(P.parry){h.hit=1;sfx.parry();_pStop=PARRY_STOP;_parryFX(.9);shake(6);spawnP(px,P.y,'#60a5fa',14);
+        addFloat(px,P.y,'PARRY!','#60a5fa');combo+=3;comboT=130;updateHUD();grantPunish(px,P.y);}
+      else if(_sigHit(cfg,h.m,px<h.x?-1:1))h.hit=1;
+    }
+  });
+  _haz=_haz.filter(h=>h.t<h.tell+16);
+}
+const HAZ_C={blade:['239,68,68','255,220,220'],bolt:['147,197,253','255,255,255'],fire:['251,146,60','255,240,190']};
+function _drawHaz(){
+  for(const h of _haz){
+    const [c,core]=HAZ_C[h.kind],k=Math.min(1,h.t/h.tell),gy=_groundY;
+    gx.save();
+    if(h.t<h.tell){
+      // Warning: a ring on the ground that closes in as the strike comes.
+      gx.fillStyle=`rgba(${c},${.10+.16*k})`;gx.fillRect(h.x-h.w/2,h.kind==='fire'?gy-60*k:0,h.w,h.kind==='fire'?60*k:gy);
+      gx.strokeStyle=`rgba(${c},${.5+.5*k})`;gx.lineWidth=2.5;
+      gx.beginPath();gx.ellipse(h.x,gy,h.w/2*(1.7-.7*k),7*(1.7-.7*k),0,0,Math.PI*2);gx.stroke();
+      gx.fillStyle=`rgba(${c},.35)`;gx.beginPath();gx.ellipse(h.x,gy,h.w/2*k,7*k,0,0,Math.PI*2);gx.fill();
+    }else{
+      const f=1-(h.t-h.tell)/16;
+      if(h.kind==='bolt'){
+        for(const [w,col] of [[13,`rgba(${c},${.45*f})`],[4,`rgba(${core},${f})`]]){gx.strokeStyle=col;gx.lineWidth=w;gx.beginPath();gx.moveTo(h.x,-10);
+          for(let i=1;i<9;i++)gx.lineTo(h.x+Math.sin(i*5.1+h.x)*16*(1-i/12),gy*i/9);gx.lineTo(h.x,gy);gx.stroke();}
+      }else if(h.kind==='fire'){
+        for(let i=0;i<4;i++){const hh=(96-i*18)*f+14,ox=Math.sin(h.t*.7+i*2)*7;gx.fillStyle=i<2?`rgba(${c},${.55*f})`:`rgba(${core},${.7*f})`;
+          gx.beginPath();gx.moveTo(h.x-20+i*4,gy);gx.quadraticCurveTo(h.x-16+ox,gy-hh*.5,h.x+ox,gy-hh);gx.quadraticCurveTo(h.x+16+ox,gy-hh*.5,h.x+20-i*4,gy);gx.fill();}
+      }else{
+        const g=gx.createLinearGradient(0,gy-230,0,gy);g.addColorStop(0,`rgba(${c},0)`);g.addColorStop(1,`rgba(${c},${.7*f})`);gx.fillStyle=g;gx.fillRect(h.x-9,gy-230,18,230);
+        gx.fillStyle=`rgba(${core},${f})`;gx.beginPath();gx.moveTo(h.x,gy+4);gx.lineTo(h.x-7,gy-26);gx.lineTo(h.x-4,gy-120);gx.lineTo(h.x+4,gy-120);gx.lineTo(h.x+7,gy-26);gx.fill();
+      }
+    }
+    gx.restore();
+  }
+  // Void pull: rings closing on the boss.
+  for(const e of enemies)if(e.sig&&e.sig.pull&&e.hp>0){gx.save();
+    for(let i=0;i<4;i++){const r=230-((gt*4+i*58)%230);gx.strokeStyle=`rgba(192,132,252,${.55*(1-r/230)})`;gx.lineWidth=3;gx.beginPath();gx.ellipse(e.x+e.w/2,e.y+e.h/2,r,r*.5,0,0,Math.PI*2);gx.stroke();}
+    gx.restore();}
+}
+function _drawWave(p){   // already translated to the wave's position
+  const d=p.vx>0?1:-1;gx.rotate(-Math.atan2(p.vy,p.vx));gx.scale(d,1);
+  const f=.85+Math.sin((p.age||0)*.8)*.15;
+  gx.fillStyle='rgba(251,191,36,.35)';gx.beginPath();gx.moveTo(-46,13);gx.quadraticCurveTo(-6,8,8,-26*f);gx.quadraticCurveTo(22,-6,18,13);gx.fill();
+  gx.fillStyle='rgba(255,243,200,.9)';gx.beginPath();gx.moveTo(-20,13);gx.quadraticCurveTo(2,8,9,-15*f);gx.quadraticCurveTo(15,0,13,13);gx.fill();
+}
 function updateBoss(e,cfg){
   _updateBossBar(e);
+  // The roar and the stagger stop his legs by zeroing vx. Nothing ever gave it
+  // back, so after his entrance a boss stood on one spot for the whole fight.
+  if(e.vx)e._walk=e.vx;
   if(!e._roared&&e.hp>0){e._roared=1;e._roarT=e._roarN=ROAR_T;e.vx=0;e.face=(P.x+P.w/2)>(e.x+e.w/2)?1:-1;}
   if(e._roarT>0){
     e._roarT--;e.vx=0;e.shotT=Math.max(e.shotT,40);
@@ -5210,6 +5379,11 @@ function updateBoss(e,cfg){
   if(e.stun>0){e.stun--;
     if(e._kbV){e.x=Math.max(e.patMin??0,Math.min(e.patMax??(VW-e.w),e.x+e._kbV));e._kbV*=.82;if(Math.abs(e._kbV)<.1)e._kbV=0;}
     _updateBossShotHold(e);return;}
+  if(!e.vx&&e._walk)e.vx=e._walk;
+  if(e.sig){_sigStep(e,cfg);return _updateBossShotHold(e);}
+  if(e.sigT===undefined)e.sigT=lvl<=10?150:90;   // seen early: a good player ends a fight fast
+  if(e.sigT>0)e.sigT--;
+  else if(!e.sw&&e.shotT>16){_sigStart(e,cfg);return _updateBossShotHold(e);}
   // MELEE SWING. Each boss swings his own weapon when you are in reach: a
   // clear wind-up (weapon drawn back, a glint at the top), then the cut.
   // Parry it and he staggers; a heavy hit otherwise.
@@ -5783,6 +5957,7 @@ function drawGame(){
   });
 
   _drawArrowFX();
+  _drawHaz();
   // Projectiles — realistic energy bolt
   projs.forEach(p=>{
     gx.save();gx.translate(p.x,p.y);gx.rotate(Math.atan2(p.vy,p.vx));
@@ -5793,6 +5968,8 @@ function drawGame(){
     // background — the art alone is near-black and would vanish in flight.
     // Boss shots: the boss's own painted orb, spinning, with a fading trail,
     // instead of the placeholder yellow bolt.
+    if(p.wave){_drawWave(p);gx.restore();return;}
+    if(p.tint){const tg=gx.createRadialGradient(0,0,2,0,0,24);tg.addColorStop(0,p.tint);tg.addColorStop(1,'transparent');gx.globalAlpha=.55;gx.fillStyle=tg;gx.beginPath();gx.arc(0,0,24,0,Math.PI*2);gx.fill();gx.globalAlpha=1;}
     if(p.orb&&_bpartsReady){
       gx.rotate(-Math.atan2(p.vy,p.vx));
       const sp=(p.sp0||0)+(p.age||0)*.18;
@@ -10404,7 +10581,7 @@ function startDailyBoss(){
   _inDailyBossRun=true;
   // Special boss level
   enemies=[];ledges=[];particles=[];coinEs=[];projs=[];floats=[];_embers=[];
-  slashes=[];blasts=[];bloodSplats=[];splashes=[];corpses=[];
+  slashes=[];blasts=[];bloodSplats=[];splashes=[];corpses=[];_haz=[];
   combo=0;comboT=0;lvlCoins=0;lvlStartT=gt;P.trail=[];
   P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
   // initLevel() resets these; this function is a parallel path that did not,
@@ -10414,7 +10591,7 @@ function startDailyBoss(){
   _groundY=GY;
   // Ground
   ledges.push({x:0,y:GY,w:VW,h:20,spikes:0,isGround:true});
-  P.maxHp=100+(hpLvl-1)*20; P.hp=P.maxHp; P.x=60; P.y=GY-60; P.inv=30;
+  P.maxHp=100+(hpLvl-1)*20; P.hp=P.maxHp; P.x=spawnX(); P.y=GY-60; P.inv=30;
   // Daily boss — stronger than normal
   const bHp=(300+highestLvl*5)*(1+dmgLvl*.1)*2;
   enemies.push({
