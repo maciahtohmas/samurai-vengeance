@@ -66,3 +66,24 @@ Then Aizumi did what Tetsuzan had not done for him, and took the swing.
 Parry the Iron Oni yourself. Free at samuraivengeance.com.
 
 Pronunciation if ElevenLabs gets it wrong: Tetsuzan = "Tets-zahn", Aizumi = "Eye-zoo-mee".
+
+## Part 5: Issue Two panels 05 to 08 (script ready Dec 22, needs ElevenLabs voiceover)
+Hook panel: 08 (the Shogun's men with bows drawn)
+
+He left the club where it fell. He kept the name.
+
+The farmers below the Crimson Keep called their land the Blood Fields.
+
+Aizumi assumed it was the sunset.
+
+It was not the sunset.
+
+The old woman gave him water and did not ask his name. She asked whose sword he was carrying.
+
+When he said it belonged to a dead man, she nodded, as if that settled it.
+
+The Shogun's men came at the end of the day to count the rice.
+
+They counted the farmers too. And kept their bows drawn while they did it.
+
+Stand in their way yourself. Free at samuraivengeance.com.
