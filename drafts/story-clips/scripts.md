@@ -44,7 +44,7 @@ Tetsuzan was waiting.
 
 Fight him yourself. Free at samuraivengeance.com.
 
-## Part 4: Issue Two panels 01 to 04 (script ready Dec 22, needs ElevenLabs voiceover)
+## Part 4: Issue Two panels 01 to 04 (video ready Dec 22: indigo-ronin-part4-vo.mp4, post Sun Dec 27)
 Hook panel: 03 (the club through the gate post)
 
 Tetsuzan swung first. He always did.
