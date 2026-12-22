@@ -76,7 +76,7 @@ const CRAZYGAMES_BUILD=true,POGL_BUILD=true;   // the first switches on every ex
 const tail=`<script type="game/js">
 // Pogl: straight into play, no splash. Shop, sign-in and share controls go.
 (function(){
-  const HIDE=/openSignIn|premP|seasonP|openStarter|copyRef|buyPrem|buySeason|buyStarter|exportData|otif|feedbackP|openComics|openProfile|lbP|openLB|a2hs|shareClip|shareScore|showLegal|doSignOut|deleteAcc/;
+  const HIDE=/openSignIn|premP|seasonP|openStarter|copyRef|buyPrem|buySeason|buyStarter|exportData|otif|feedbackP|openComics|openProfile|lbP|openLB|a2hs|shareClip|showLegal|doSignOut|deleteAcc/;
   document.querySelectorAll('[onclick]').forEach(e=>{if(!HIDE.test(e.getAttribute('onclick')))return;
     const row=e.closest('.srow,.set-row,.setting');(row||e).style.setProperty('display','none','important');});
   document.querySelectorAll('.mbtn-later,.mg-util').forEach(e=>{if(!/settingsP/.test(e.innerHTML))e.style.display='none';});
@@ -84,6 +84,7 @@ const tail=`<script type="game/js">
   document.querySelectorAll('#settingsP div').forEach(d=>{if(/^\\s*Data stored securely/.test(d.textContent))d.style.display='none';});
   const c=document.getElementById('gc')||document.querySelector('canvas');
   try{pogl.performance.registerSurface(c,{kind:'2d',primary:true});}catch(e){}
+  window.shareScore=()=>{try{pogl.shell.invite();}catch(e){}};
   // Wait for the game to read its save first, or a returning player looks new.
   let n=0;(function go(){if(!window.__saveRead&&n++<200)return setTimeout(go,25);
     try{enterGame('tap');}catch(e){console.warn(e);}

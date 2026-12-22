@@ -12691,9 +12691,9 @@ function checkGDPR(){
 // splash and the main menu. Until it is answered nothing changes: no analytics,
 // no ads, no cloud save.
 function _gdprSync(){
-  let c=null;try{c=localStorage.getItem('sv5_gdpr');}catch(e){}
   const g=document.getElementById('gdpr');if(!g)return;
-  const want=!c&&gState==='menu';
+  // Runs every frame, so storage is only read on the menu.
+  let want=gState==='menu';if(want)try{want=!localStorage.getItem('sv5_gdpr');}catch(e){}
   if((g.style.display==='block')===want)return;
   g.style.display=want?'block':'none';layoutTouchControls();
 }
