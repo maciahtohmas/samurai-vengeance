@@ -145,7 +145,15 @@ async function grantSeason(db, userId, subscriptionId) {
   console.log('✅ Season pass granted:', userId, '→', new Date(expiry).toISOString());
 }
 
-async function grantStarter(db, userId) {
+async function grantStarter(db, userId, sessionId) {
+  // Stripe can deliver the same event more than once. The coins are added,
+  // not set, so a repeat of a purchase already granted must do nothing.
+  const ref = db.collection('players').doc(userId);
+  const had = await ref.get();
+  if (sessionId && had.exists && had.data().starterSessionId === sessionId) {
+    console.log('Starter bundle already granted for this purchase:', userId);
+    return;
+  }
   const batch = db.batch();
   // Premium + 500 coins + bronze skin. `starterCoinsClaimed: false` lets the
   // client credit the coins exactly once and then flip the flag; without it
@@ -153,6 +161,7 @@ async function grantStarter(db, userId) {
   batch.set(db.collection('players').doc(userId), {
     isPrem: true,
     starterClaimed: true,
+    starterSessionId: sessionId || '',
     starterCoins: admin.firestore.FieldValue.increment(500),
     starterCoinsClaimed: false,
     starterSkin: 'bronze',
@@ -224,7 +233,7 @@ exports.handler = async (event) => {
         return { statusCode: 200, body: JSON.stringify({ received: true }) };
       }
       if (product === 'premium') await grantPremium(db, userId);
-      if (product === 'starter') await grantStarter(db, userId);
+      if (product === 'starter') await grantStarter(db, userId, session.id);
       if (product === 'season')  await grantSeason(db, userId, session.subscription);
     }
 
