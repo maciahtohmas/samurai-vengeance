@@ -21,7 +21,7 @@ s=s.replace("try{enterGame('tap');}catch(e){console.warn(e);}",`try{enterGame('t
   back.onclick=()=>{try{goMenu();}catch(e){}back.hidden=true;box.hidden=false;};
   BOSSES.forEach((b,i)=>{const n=(i+1)*10,x=document.createElement('button');x.textContent=b[0];const t=document.createElement('small');
     t.textContent='Stage '+n+' · '+(SIGS[i]?SIGS[i].n.toLowerCase().replace(/\\b\\w/g,c=>c.toUpperCase()):'All nine moves');x.append(t);
-    x.onclick=()=>{hpLvl=dmgLvl=1+Math.floor(n/14);sprLvl=dshLvl=pryLvl=1+Math.floor(n/25);highestLvl=100;_devGodMode=document.getElementById('btG').checked;
+    x.onclick=()=>{hpLvl=dmgLvl=Math.min(UPG_MAX,1+Math.floor(n/14));sprLvl=dshLvl=pryLvl=Math.min(UPG_MAX,1+Math.floor(n/25));highestLvl=100;_devGodMode=document.getElementById('btG').checked;
       box.hidden=true;back.hidden=false;startGame('normal',n);setTimeout(()=>{try{dismissBoss();}catch(e){}},300);};
     g.append(x);});
   document.body.append(box,back);}`);

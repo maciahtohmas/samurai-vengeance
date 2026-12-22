@@ -4704,7 +4704,7 @@ function update(){
       P.y=l.y-P.h;P.vy=0;P.gnd=true;P.jumps=2;
     }
     if(l.spikes>0&&!P.dash&&P.vy>=0&&P.inv<=0&&spikeBoxes(l).some(sb=>ri(P,sb))){
-      P.hp-=.65;updateHUD();
+      P.hp-=.65;_hurtBy='spike';updateHUD();
       _onSpike=true;_spikeT++;
       // Counts from the moment you touch a spike rather than off the global
       // clock, so the first frame of contact always shows a number. On the old
@@ -4772,7 +4772,7 @@ function update(){
         p.done=true;_tutArrowMissed();       // practice arrow: a lesson, not damage
       } else if(!P.dash&&P.inv<=0){
         if(p.arrow)_arrowDebris(p,'break');
-        p.done=true;P.hp-=modDmg(cfg.dmg*.55);shake(8);sfx.hurt();_buzz(45);updateHUD();
+        p.done=true;_hurtBy='arrow';P.hp-=modDmg(cfg.dmg*.55);shake(8);sfx.hurt();_buzz(45);updateHUD();
         spawnP(p.x,p.y,'#f97316',10);addFloat(P.x+P.w/2,P.y,-Math.round(modDmg(cfg.dmg*.55)),'#ff4444');
         P.vx=P.x<p.x?-7:7;P.vy=-4;
       }
@@ -4979,7 +4979,7 @@ function updateTengu(e,cfg){
       e.diving=0;e.diveT=130;e.atkCD=60;updateHUD();
       grantPunish(P.x+P.w/2,P.y);
     } else if(!P.dash&&P.inv<=0){
-      P.hp-=modDmg(cfg.dmg*.9);e.atkCD=70;shake(13);sfx.hurt();_buzz(55);updateHUD();
+      _hurtBy='tengu';P.hp-=modDmg(cfg.dmg*.9);e.atkCD=70;shake(13);sfx.hurt();_buzz(55);updateHUD();
       addFloat(P.x+P.w/2,P.y,-Math.round(modDmg(cfg.dmg*.9)),'#ff3333');
       P.vy=-5;P.vx=P.x<ecx?-8:8;
       e.diving=0;e.diveT=120;
@@ -5144,7 +5144,7 @@ function updateEnemy(e,cfg){
   if(e.calmT>0)e.calmT--;
   if(_sameFooting&&riHit(P,e)&&e.atkCD<=0&&!(e.calmT>0)){
     if(P.parry){if(e.type==='shield'){e.guardT=SHIELD_BREAK;e.turnT=0;}sfx.parry();_pStop=PARRY_STOP;_parryFX(1.0);e._gb=GB_T;e._gbVx=(e.x+e.w/2<P.x+P.w/2?-1:1)*3.2;e.atkCD=115;shake(5);spawnP(e.x+e.w/2,e.y+e.h/2,'#60a5fa',18);addFloat(e.x+e.w/2,e.y,'PARRY!','#60a5fa');combo+=3;comboT=130;updateHUD();grantPunish(P.x+P.w/2,P.y);}
-    else if(!P.dash&&P.inv<=0){P.hp-=modDmg(cfg.dmg);e.atkCD=82;P.vx=P.x<e.x?-10:10;P.vy=-6;shake(14);sfx.hurt();_buzz(55);updateHUD();addFloat(P.x+P.w/2,P.y,-Math.round(modDmg(cfg.dmg)),'#ff3333');}
+    else if(!P.dash&&P.inv<=0){_hurtBy=e.type==='shield'?'shield':'blade';P.hp-=modDmg(cfg.dmg);e.atkCD=82;P.vx=P.x<e.x?-10:10;P.vy=-6;shake(14);sfx.hurt();_buzz(55);updateHUD();addFloat(P.x+P.w/2,P.y,-Math.round(modDmg(cfg.dmg)),'#ff3333');}
   }
 }
 
@@ -9147,6 +9147,17 @@ function nextLevel(){
 // setting lasts until the stage is cleared or they leave for the menu, then
 // their own choice comes back. Nothing about the fight itself changes.
 var _windStage=null,_stageLoss={},_diffRestore=null,_secondWindUsed=false,_bossRetry=false;
+// Ordinary stages used to offer nothing however often a player lost, though
+// they are nine stages in every ten. From the second loss in a row the tip
+// answers whatever landed the last hit; the easier offer comes at the third.
+var _hurtBy='';
+const HURT_TIPS={
+  spike:'Spikes hurt for as long as you stand on them. Dash across, or drop through the platform and climb up another way.',
+  arrow:'Archers glow just before they shoot. Tap the shield as the arrow arrives, or dash straight through it.',
+  tengu:'The tengu hangs above you, then dives. Parry the dive, or dash away and cut it when it lands.',
+  shield:'Shield bearers block the front. Parry to break the guard, or jump over and strike from behind.',
+  blade:'Let them come to you. Parry as they step in, and your next swing hits twice as hard.'
+};
 const BOSS_TIPS=[
   'Parry the club the moment before it lands. The boss staggers, and your next swing is a Punish that hits twice as hard.',
   'Below half health the boss moves faster and fires three shots at once. Dash through them: you can’t be hurt while dashing.',
@@ -9215,8 +9226,18 @@ function _bossAssist(){
   if(btn)btn.style.display='none';
   if(near)near.style.display='none';
   if(rb)rb.textContent='Retry Stage';
-  if(_lastRunDaily||lvl%10!==0)return;
+  if(_lastRunDaily)return;
   const k=lvl+'|'+diff,n=_stageLoss[k]=(_stageLoss[k]||0)+1;
+  const easier={hard:'normal',normal:'easy'}[diff];
+  const offer=()=>{if(n>=3&&easier&&btn){
+    btn.textContent='Try this stage on '+_diffName(easier);
+    btn.style.display='';
+    if(n===3)_count('assist',{k:'offer'});
+  }};
+  if(lvl%10!==0){
+    if(n>=2&&tip&&HURT_TIPS[_hurtBy]){tip.textContent='Tip: '+HURT_TIPS[_hurtBy];tip.style.display='block';}
+    offer();return;
+  }
   const B=enemies.find(e=>e.isBoss);
   if(rb)rb.textContent='Retry Boss';
   if(B&&near){
@@ -9230,12 +9251,7 @@ function _bossAssist(){
     tip.style.display='block';
     if(n===1)_count('assist',{k:'hint'});
   }
-  const easier={hard:'normal',normal:'easy'}[diff];
-  if(n>=3&&easier&&btn){
-    btn.textContent='Try this stage on '+_diffName(easier);
-    btn.style.display='';
-    if(n===3)_count('assist',{k:'offer'});
-  }
+  offer();
 }
 function retryEasier(){
   const easier={hard:'normal',normal:'easy'}[diff];
