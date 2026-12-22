@@ -43,3 +43,26 @@ It took him until the end of winter to find the Iron Oni's gate. He walked the l
 Tetsuzan was waiting.
 
 Fight him yourself. Free at samuraivengeance.com.
+
+## Part 4: Issue Two panels 01 to 04 (script ready Dec 22, needs ElevenLabs voiceover)
+Hook panel: 03 (the club through the gate post)
+
+Tetsuzan swung first. He always did.
+
+In eleven gates, nobody had lived long enough to see what he did second.
+
+Aizumi had spent the winter learning one thing. Not how to hit harder.
+
+When.
+
+The club went through the gate post instead of through him.
+
+"Who sent you up the mountain?"
+
+The Oni told him. He seemed glad to have someone to tell.
+
+Then Aizumi did what Tetsuzan had not done for him, and took the swing.
+
+Parry the Iron Oni yourself. Free at samuraivengeance.com.
+
+Pronunciation if ElevenLabs gets it wrong: Tetsuzan = "Tets-zahn", Aizumi = "Eye-zoo-mee".
