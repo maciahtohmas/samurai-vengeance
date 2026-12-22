@@ -205,9 +205,9 @@ Checked against rows 1 to 64. None contacted before. Each one welcomes AI-built 
 | # | Lead | Contact | Notes |
 |---|---|---|---|
 | 65 | browse.games | ✅ submitted Dec 22 (Link only: our CSP blocks their iframe; signed in with Google) | Curated free browser games. No ads, no paid placement, public moderation log. Devs claim a listing through a DNS record (DNS changes don't use Netlify build credits). |
-| 66 | Grokade | grokade.com | Directory of AI-built and vibe-coded browser games. New site; submit page not confirmed. |
-| 67 | AI Built Games | aiindigo.com/tool/ai-built-games | Curated directory sorted by genre and AI tool. Free to submit. |
-| 68 | Player1AI | find via search | Curated directory of 500+ free browser games made with AI. |
+| 66 | Grokade | ❌ dead Dec 22: grokade.com does not resolve (server not found) | Only traces are Product Hunt posts. |
+| 67 | AI Built Games | ❌ skipped Dec 22: only a listing on aiindigo.com found, no real site or submit page | |
+| 68 | Player1AI | ❌ skipped Dec 22: no site found in search | Name came from a third-party list. |
 | 69 | Game Worlds Weekly (Tony Warriner) | gameworldsweekly.substack.com | Newsletter that follows indie games in development. Contact through Substack About page or a reply to an issue. |
 | Dec 22, 2026 | inbound | Pogl (pogl.com, Junha "Leo" Jang, leo@pogl.com) wrote first: Arrive Program, 50% rev share, non-exclusive, upload via MCP. Could not verify the company online. Reply SENT Dec 22 with questions (hosting vs embed, revenue source, terms, non-Korea players, AI disclosure). No commitment. Await answer. | |
 | Dec 22, 2026 | 65 | browse.games, Submit a game form (in review queue) | |
