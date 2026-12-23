@@ -219,3 +219,4 @@ Checked against rows 1 to 64. None contacted before. Each one welcomes AI-built 
 | Dec 22, 2026 | 46 | Military.com: closed. Tips page still shows a certificate warning (also on Wi-Fi Dec 22), and search shows it still lists Drew Lawrence, whose address bounced Dec 11. No current Marine Corps contact found. Military Times / Marine Corps Times already pitched. | |
 | Dec 22, 2026 | 5 | VFW CTG: Scott replied the same evening. Guest speaker Wed Dec 30, 9 PM ET (6 PM PT), pushed an hour past the usual 8 PM meeting. Call Wed Dec 23, 2 PM ET (11 AM PT). Discord invite still to come. | Active |
 | Dec 23, 2026 | n/a | Push Your App (Simon Reed) followed up with a paid promotion media pack; Maciah declined. Do not contact again. | Closed |
+| Dec 23, 2026 | 5 | VFW CTG: call with Scott went well. Guest speaker time now 5 PM PT (8 PM ET), Wed Dec 30. Recap email drafted, asks for Discord invite. Prep reminders set Dec 29 and 30. | Active |
