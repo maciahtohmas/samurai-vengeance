@@ -2941,6 +2941,12 @@ const DIFF={
   normal:{spd:.4,ss:.05,eHp:20,eHs:5,dmg:12,pSpd:3.5},
   hard:  {spd:.8,ss:.08,eHp:35,eHs:8,dmg:20,pSpd:5}
 };
+// Sword damage stops growing at five upgrades but health used to climb with
+// the stage number forever, so stage 500 took five times the swings of stage
+// 100 and asked nothing new. Past 100 health climbs at a tenth of the rate;
+// the late game gets harder through who turns up and how bosses chain moves.
+function hpStage(n){return n<=100?n:Math.round(100+(n-100)*.1);}
+function lateK(){return Math.max(0,Math.min(1,(lvl-100)/400));}   // 0 at stage 100, 1 from stage 500
 const BOSSES=[
   ['Iron Oni','Warden of the First Gate'],['Shadow Twin','Slayer of Apprentices'],
   ['Blood Shogun','Lord of the Crimson Keep'],['Jade Serpent','Coiled Death of the East'],
@@ -4167,7 +4173,7 @@ function initLevel(){
     document.getElementById('biName').textContent=bn[0].toUpperCase();
     document.getElementById('biSub').textContent=bn[1];
     try{_vsSetup(bi,bn[0]);}catch(e){}
-    const bHp=900+lvl*25;
+    const bHp=900+hpStage(lvl)*25;
     enemies.push({x:VW/2-50,y:GY-110,w:100,h:110,vx:2+(3*Math.min(Math.pow(Math.max(0,(((lvl-1)/999)-0.85)/0.15),0.5),1)),
       hp:bHp,maxHp:bHp,patMin:80,patMax:VW-180,face:1,
       isBoss:true,an:0,phase:1,shotT:65,name:bn[0],type:'boss'});
@@ -4213,13 +4219,14 @@ function buildLvl(cfg,GY){
     if(levelMod==='ranged') return 'archer';
     if(levelMod==='sky')    return Math.random()<.72?'tengu':'archer';
     // The tengu is rationed. It is the only vertical threat in the game and a
-    // stage full of them stops being a platformer, so one in seven.
-    if(lvl>=6&&Math.random()<.14) return 'tengu';
+    // stage full of them stops being a platformer, so one in seven, rising to
+    // one in five deep into the run.
+    if(lvl>=6&&Math.random()<.14+.07*lateK()) return 'tengu';
     const r=Math.random();
     if(tier===0) return r<.15?'archer':'grunt';
     if(tier===1) return r<.3?'archer':r<.45?'shield':'grunt';
     if(tier===2) return r<.35?'archer':r<.55?'shield':'grunt';
-    return r<.4?'archer':r<.6?'shield':'grunt'; // late game: lots of ranged
+    return r<.4?'archer':r<.6+.15*lateK()?'shield':'grunt'; // late game: lots of ranged, then more shields
   }
 
   // ── Spikes ──
@@ -4280,7 +4287,7 @@ function buildLvl(cfg,GY){
   }
   function makeEnemy(px,pw,cy){
     const eType=pickType();
-    let eHp=cfg.eHp+lvl*cfg.eHs;
+    let eHp=cfg.eHp+hpStage(lvl)*cfg.eHs;
     if(levelMod==='swarm')eHp=Math.round(eHp*.55);
     // Spawn enemy on RIGHT side of platform — player spawns left, gives safe gap
     // Clamped into the patrol range it is about to be given. Unclamped, a
@@ -4295,7 +4302,7 @@ function buildLvl(cfg,GY){
     const progress=Math.max(0,(lvl-1)/999);
     const scaledProgress=Math.pow(Math.max(0,(progress-0.80)/0.20),1.5);
     const spd=cfg.spd + maxExtra*Math.min(scaledProgress,1);
-    const isElite=lvl%5===0&&Math.random()<0.3&&enemies.length===0;
+    const isElite=(lvl%5===0&&Math.random()<0.3&&enemies.length===0)||(lvl>100&&Math.random()<.04+.06*lateK());
     const enemyObj={x:ex,y:cy-60,w:32,h:58,vx:spd*(0.9+Math.random()*0.2),
       hp:eHp,maxHp:eHp,patMin:_pMin,patMax:_pMax,face:Math.random()<0.5?-1:1,
       atkCD:0,an:Math.random()*100,type:eType,
@@ -4571,7 +4578,7 @@ function buildLvl(cfg,GY){
       const ex=pcx<VW/2?Math.max(40,VW-90):40;
       best={x:ex,y:GY-58,pat:[40,Math.max(60,VW-42)]};
     }
-    let eHp=cfg.eHp+lvl*cfg.eHs;
+    let eHp=cfg.eHp+hpStage(lvl)*cfg.eHs;
     if(levelMod==='swarm')eHp=Math.round(eHp*.55);
     enemies.push({x:best.x,y:best.y,w:32,h:58,vx:cfg.spd,
       hp:eHp,maxHp:eHp,patMin:best.pat[0],patMax:best.pat[1],face:-1,
@@ -5232,7 +5239,13 @@ function _sigStart(e,cfg){
   if(_sigTips[id]<=2)addFloat(P.x+P.w/2,P.y-26,S.tip,'#fde68a');
   try{sfx.special();}catch(err){}
 }
-function _sigEnd(e){e.sig=null;e.sigT=_sigGap(e);e.shotT=Math.max(e.shotT,55);e.sw=0;e.swT=0;}
+// Past stage 100 a boss in Phase II can run one signature move straight into a
+// second. Never a third, and a parry still ends it: _bossParried resets sigT.
+function _sigChains(e){
+  if(lvl<=100||_inDailyBossRun||e.phase!==2||e._chained)return false;
+  return Math.random()<.3+.4*lateK();
+}
+function _sigEnd(e){e.sig=null;e._chained=_sigChains(e);e.sigT=e._chained?24:_sigGap(e);e.shotT=Math.max(e.shotT,55);e.sw=0;e.swT=0;}
 function _sigHit(cfg,m,dir){
   if(P.dash||P.inv>0)return false;
   const d=modDmg(cfg.dmg*m);P.hp-=d;P.inv=Math.max(P.inv,24);P.vx=dir*10;P.vy=-6;
@@ -10609,7 +10622,7 @@ function startDailyBoss(){
   ledges.push({x:0,y:GY,w:VW,h:20,spikes:0,isGround:true});
   P.maxHp=100+(hpLvl-1)*20; P.hp=P.maxHp; P.x=spawnX(); P.y=GY-60; P.inv=30;
   // Daily boss — stronger than normal
-  const bHp=(300+highestLvl*5)*(1+dmgLvl*.1)*2;
+  const bHp=(300+hpStage(highestLvl)*5)*(1+dmgLvl*.1)*2;
   enemies.push({
     x:VW/2-50,y:GY-110,w:100,h:110,
     vx:2.5,hp:bHp,maxHp:bHp,
