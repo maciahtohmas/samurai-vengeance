@@ -3138,6 +3138,9 @@ function _reportErr(err,where){
     let m=err&&err.message?err.message:(err&&err.reason&&err.reason.message)?err.reason.message:String(err||'');
     m=String(m).slice(0,160);
     if(!m||m==='Script error.')return;                       // cross-origin noise, nothing to act on
+    // Android in-app browsers (Facebook, Instagram) inject their own bridge and
+    // it throws this when the app closes the page. The game never calls it.
+    if(/Java object is gone/i.test(m))return;
     if(/Failed to fetch|Load failed|NetworkError|network connection was lost|offline/i.test(m))return;
     m=m.replace(/https?:\/\/\S+/g,'<url>').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'<email>');
     let w=where||'';
