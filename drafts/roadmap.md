@@ -102,3 +102,17 @@ Maciah: the falling-swords move needs better animation and graphics. Motion redo
 Boss moves shown more often (Dec 23): a boss opens with his signature move, repeats it at Phase II, shorter gaps. Test bot: about 1 per fight before, about 2 after; Iron Oni went from none to 1.
 
 More painted art (Dec 23): 8. warning arcs and slashes, done (bg/fx-slash.webp); 9. HUD bars and icons, done (bg/hud-*.webp); 10. touch buttons, done (bg/btns.webp), also used by the finisher prompt, tutorial, How to Play and guide pages; 11. TODOME finisher, done (bg/fx-todome.webp); 12. parry circle, clash, perfect burst, done (bg/fx-parry.webp). After 11: retake presskit screenshots (they show the old buttons and HUD).
+
+## Boss bodies (Dec 24): Maciah finds them blocky and wants different structures
+
+All ten share one rig (BPARTS cells, thigh/shin barrels, coded grey hakama). Plan: a new ChatGPT parts sheet and its own rig per boss, one at a time. Hit box, timing and moves stay the same.
+- 10 Iron Oni: keep the build, repaint thighs and skirt.
+- 20 Shadow Twin: slim, fast, the player's dark mirror.
+- 30 Blood Shogun: tall general, huge shoulder guards, long war coat.
+- 40 Jade Serpent: snake from the waist down, no legs. FIRST, prompt sent Dec 24.
+- 50 Storm Daimyo: ring of thunder drums on his back.
+- 60 Void Ronin: thin wanderer, straw hat, torn robe.
+- 70 Ghost Emperor: floats, no legs, trailing robes.
+- 80 Inferno Tengu: wings, long nose, bird legs.
+- 90 Titan Samurai: giant, hunched, small head, huge arms.
+- 100 Death Itself: hooded skeleton, scythe.
