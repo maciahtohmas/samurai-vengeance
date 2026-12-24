@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=process.argv[2],out=process.argv[3];
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u.startsWith('/api/')){r.writeHead(204);r.end();return;}let f=path.join(root,u);if(u==='/')f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return;}const x=path.extname(f);r.writeHead(200,{'content-type':x==='.html'?'text/html':x==='.webp'?'image/webp':x==='.png'?'image/png':'application/octet-stream'});r.end(d);});}).listen(0);
-const one=async(b,id)=>{const p=await b.newPage({viewport:{width:844,height:390}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&/frame error/.test(m.text()))errs.push(m.text());});
+const one=async(b,id)=>{const p=await b.newPage({viewport:{width:844,height:390}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&/(frame|draw) error/.test(m.text()))errs.push(m.text());});
 await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(`localStorage.setItem('sv5_gdpr','declined');localStorage.setItem('sv5_tut_done','1');localStorage.setItem('sv5_todome_seen','1');`+`localStorage.setItem('sv5_news_2026_12','1');localStorage.setItem('sv5_news_2026_12b','1');`);
 await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForTimeout(1000);
 await p.evaluate(id=>{try{enterGame('tap');}catch(e){}goMenu();highestLvl=100;startGame('normal',(id+1)*10);try{dismissBoss();}catch(e){}},id);await p.waitForTimeout(700);

@@ -86,3 +86,15 @@ Maciah's reference: an AI-generated anime samurai duel (golden sunset arena, big
 ## Netlify credits (Dec 19)
 
 Dec 19 release went live with about 71 credits left. No more deploys for either site (Samurai Vengeance or CivForward) until credits reset on Jan 4, 2027. Keep committing to main; batch everything into one release after the reset.
+
+## Boss special move art (Dec 23)
+
+Maciah: the falling-swords move needs better animation and graphics. Motion redone in code on wip/ctg-challenge (Blood Rain: the sword hangs, drops, cracks the ground, stands and fades). Painted art comes next from ChatGPT, one image at a time:
+
+1. Blood Rain (Blood Shogun, 30): katana, impact burst, cracked ground
+2. Thunder Blades (Storm Daimyo, 50): lightning strike
+3. Fire March (Inferno Tengu, 80): flame pillar
+4. Ground Slam (Iron Oni, 10): stone and dust wave
+5. Serpent Coil (Jade Serpent, 40): jade serpent head and body
+6. Royal Ghosts (Ghost Emperor, 70): ghost samurai
+7. Void Pull (Void Ronin, 60): void vortex
