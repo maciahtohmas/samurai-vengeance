@@ -5201,7 +5201,7 @@ function _roarK(e){   // 0..1 progress through the current roar, or -1
 // used to flip his facing instead, so he turned his back, then patrol
 // turned him round again next frame, which read as a glitch.
 function _bossParried(e,dur){
-  e.stun=e._stunN=dur;e.sw=0;e.vx=0;if(e.sig){e.sig=null;e.sigT=Math.min(120,_sigGap(e));}
+  e.stun=e._stunN=dur;e.sw=0;e.vx=0;if(e.sig){if(e.sig.id===5)_voidFX(e);e.sig=null;e.sigT=Math.min(120,_sigGap(e));}
   e.face=(P.x+P.w/2)>(e.x+e.w/2)?1:-1;
   e._kbV=-e.face*(dur>=50?4.5:3.2);
 }
@@ -5261,6 +5261,7 @@ function _sigHit(cfg,m,dir){
 }
 function _strike(x,tell,kind,m){_haz.push({x:Math.max(24,Math.min(VW-24,x)),t:0,tell,kind,m:m||.85,w:46});}
 // Picture only: 'hit' is already set, so the smashed ground never does damage.
+function _voidFX(e){_haz.push({x:e.x+e.w/2,y:e.y+e.h*.45,t:0,tell:0,kind:'void',m:0,w:0,hit:1});}
 function _slamFX(x){_haz.push({x,t:0,tell:0,kind:'slam',m:0,w:0,hit:1});for(const c of ['#57534e','#fbbf24'])spawnP(x,_groundY-8,c,9);}
 function _sigStep(e,cfg){
   const s=e.sig,S=SIGS[s.id],t=++s.t,T=S.tell,px=P.x+P.w/2,ex=e.x+e.w/2,sp=cfg.pSpd;
@@ -5296,7 +5297,7 @@ function _sigStep(e,cfg){
     if(s.n>=n&&t>T+n*26+20)_sigEnd(e);break;}
   case 5:
     if(t>T&&t<=T+70){if(!P.dash&&P.stun!==1)P.x+=(ex>px?1:-1)*(e.phase===2?2.3:1.8);P.x=Math.max(0,Math.min(VW-P.w,P.x));s.pull=1;}
-    if(t>T+70||(t>T+18&&Math.abs(px-ex)<105)){_sigEnd(e);e.face=px>ex?1:-1;e.sw=1;e.swT=0;e.swCD=0;}
+    if(t>T+70||(t>T+18&&Math.abs(px-ex)<105)){_voidFX(e);_sigEnd(e);e.face=px>ex?1:-1;e.sw=1;e.swT=0;e.swCD=0;}
     break;
   case 6:{
     const n=2;
@@ -5335,7 +5336,7 @@ function _hazTick(cfg){
       else if(_sigHit(cfg,h.m,px<h.x?-1:1))h.hit=1;
     }
   });
-  _haz=_haz.filter(h=>h.t<h.tell+({blade:46,bolt:34,fire:34,slam:56,coil:22,wisp:30}[h.kind]||16));   // swords stand and struck ground glows a moment
+  _haz=_haz.filter(h=>h.t<h.tell+({blade:46,bolt:34,fire:34,slam:56,coil:22,wisp:30,void:26}[h.kind]||16));   // swords stand and struck ground glows a moment
 }
 const HAZ_C={bolt:['147,197,253','255,255,255'],fire:['251,146,60','255,240,190']};
 // Blood Rain: one falling katana, point down, tip at 0,0. Hangs over the mark
@@ -5439,6 +5440,26 @@ function _drawSlam(h){
     gx.globalAlpha=q<.5?1:1-(q-.5)/.5;gx.drawImage(im,530,0,269,181,h.x-w*.45,gy+7-w*.673+q*q*16,w,w*.673);
   }
 }
+function _drawVoidBurst(h){
+  if(!_pvo.ok)return;const q=h.t/26,w=250*(.4+.65*(1-(1-q)*(1-q)));
+  gx.globalAlpha=q<.3?1:1-(q-.3)/.7;gx.drawImage(_pvo.img,355,300,311,198,h.x-w*.5,h.y-w*.32,w,w*.637);
+}
+// Void Pull: a hole opens behind him during the warning, then drags the wind,
+// the stones and you into it. It turns the way that makes the arms run inward.
+function _drawVoid(e){
+  const t=e.sig.t,T=SIGS[5].tell,o=Math.min(1,t/T),im=_pvo.img,x=e.x+e.w/2,y=e.y+e.h*.45,on=t>T;
+  gx.save();
+  if(on)for(let i=0;i<6;i++){   // wind, from both sides of him
+    const d=i%2?1:-1,u=((t*.026+i*.37)%1),len=150*(1-.45*u),dist=70+(1-u)*300,yy=y+((i*53)%110-62)*(1-u*.7);
+    gx.save();gx.translate(x+d*dist,yy);gx.scale(-d,1);gx.globalAlpha=Math.min(1,u*4)*Math.min(1,(1-u)*4)*.8;
+    gx.drawImage(im,0,355,331,112,-len/2,-len*.17,len,len*.34);gx.restore();}
+  gx.translate(x,y);
+  const R=(on?104+Math.sin(t*.35)*5:100*o*o);
+  const g=gx.createRadialGradient(0,0,R*.5,0,0,R*1.5+1);g.addColorStop(0,`rgba(147,51,234,${.4*o})`);g.addColorStop(1,'rgba(147,51,234,0)');gx.fillStyle=g;gx.fillRect(-R*1.6,-R*1.6,R*3.2,R*3.2);
+  gx.save();gx.rotate(t*.13);gx.globalAlpha=.95*o;gx.drawImage(im,0,0,347,347,-R,-R,R*2,R*2);gx.restore();
+  if(on)for(let i=0;i<2;i++){const u=((t*.03+i*.5)%1),r=R*(1.75-.95*u);gx.save();gx.rotate(t*.05+i*2);gx.globalAlpha=Math.min(1,u*3)*Math.min(1,(1-u)*3);gx.drawImage(im,355,0,309,287,-r,-r*.93,r*2,r*1.86);gx.restore();}
+  gx.restore();
+}
 function _drawWisp(h){
   if(!_pgh.ok)return;const q=h.t/30,w=130*(.5+.6*(1-(1-q)*(1-q)));
   gx.globalAlpha=q<.3?1:1-(q-.3)/.7;gx.drawImage(_pgh.img,345,182,266,189,h.x-w*.5,h.y-w*.36-q*14,w,w*.71);
@@ -5494,7 +5515,7 @@ function _drawSerpents(){
 }
 function _drawHaz(){
   for(const h of _haz){
-    const art=h.kind==='blade'?_drawBlade:h.kind==='bolt'&&_pth.ok?_drawBolt:h.kind==='fire'&&_pfi.ok?_drawFire:h.kind==='slam'?_drawSlam:h.kind==='coil'?_drawCoilBurst:h.kind==='wisp'?_drawWisp:null;
+    const art=h.kind==='blade'?_drawBlade:h.kind==='bolt'&&_pth.ok?_drawBolt:h.kind==='fire'&&_pfi.ok?_drawFire:h.kind==='slam'?_drawSlam:h.kind==='coil'?_drawCoilBurst:h.kind==='wisp'?_drawWisp:h.kind==='void'?_drawVoidBurst:null;
     if(art){gx.save();art(h);gx.restore();continue;}
     const [c,core]=HAZ_C[h.kind],k=Math.min(1,h.t/h.tell),gy=_groundY;
     gx.save();
@@ -5517,7 +5538,8 @@ function _drawHaz(){
     gx.restore();
   }
   // Void pull: rings closing on the boss.
-  for(const e of enemies)if(e.sig&&e.sig.pull&&e.hp>0){gx.save();
+  for(const e of enemies)if(_pvo.ok&&e.sig&&e.sig.id===5&&e.hp>0)_drawVoid(e);
+  else if(e.sig&&e.sig.pull&&e.hp>0){gx.save();
     for(let i=0;i<4;i++){const r=230-((gt*4+i*58)%230);gx.strokeStyle=`rgba(192,132,252,${.55*(1-r/230)})`;gx.lineWidth=3;gx.beginPath();gx.ellipse(e.x+e.w/2,e.y+e.h/2,r,r*.5,0,0,Math.PI*2);gx.stroke();}
     gx.restore();}
 }
@@ -6845,6 +6867,7 @@ const _pfi={img:null,ok:false};   // Fire March: spark, two pillars, dying flame
 const _psl={img:null,ok:false};   // Ground Slam: two rolling stone waves, impact burst, smashed ground
 const _psr={img:null,ok:false};   // Serpent Coil: two heads, shatter burst, tail, body
 const _pgh={img:null,ok:false};   // Royal Ghosts: two drifting, one lunging, one torn apart
+const _pvo={img:null,ok:false};   // Void Pull: vortex, closing ring, wind streak, burst
 const _pbr={img:null,ok:false};   // Blood Rain: sword, burst, cracked ground on one sheet
 // Painted tengu: two frames of the same crow-demon, wings up and wings down,
 // lined up on the eye so the flap does not jitter. Hovering alternates the
@@ -6859,7 +6882,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');
+  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
     st.onReady=im=>{st.light=_lightOf(im);};one(st,PAINTED_BG[n]);});
