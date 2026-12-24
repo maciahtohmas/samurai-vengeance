@@ -2644,6 +2644,7 @@ function _tdIcon(g,k,x,y,r,col){
 const TD_KEYS={atk:'Z',parry:'Q',jump:'↑'};
 const TD_BTN={atk:'bAtk',parry:'bParry',jump:'bJump'};
 function _todomeStart(e){
+  P.parry=false;P.parryT=0;   // or the guard ring freezes on screen through the finisher
   const pool=['atk','parry','jump'],seq=['atk'];
   while(seq.length<3)seq.push(pool[Math.floor(Math.random()*pool.length)]);
   // Playtest (Dec 3): it came too fast to be ready for. Now there is a beat
@@ -2688,7 +2689,7 @@ const FIN={zoomIn:20,dash:34,c1:46,c2:58,c3:72,hold:104,pass:116,stand:150};
 function _finStart(e){
   const bx=e.x+e.w/2,s=(P.x+P.w/2)<bx?-1:1;
   _fin={e,t:0,s,bx,x0:P.x,front:bx+s*62-P.w/2,past:bx-s*100-P.w/2,ghosts:[],bursts:[],z:_bcz,z0:_bcz,lines:[]};_bcz=1;
-  P.face=-s;P.vx=0;P.vy=0;P.atk=false;projs=[];slashes=[];particles=[];_embers=[];_fxs=[];P.trail=[];
+  P.face=-s;P.vx=0;P.vy=0;P.atk=false;P.parry=false;P.parryT=0;projs=[];slashes=[];particles=[];_embers=[];_fxs=[];P.trail=[];
   try{sfx.special();}catch(err){}
   try{_cutinStart('aizumi',{force:1,pan:1,dur:860});}catch(err){}
 }

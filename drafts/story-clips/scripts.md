@@ -67,7 +67,7 @@ Parry the Iron Oni yourself. Free at samuraivengeance.com.
 
 Pronunciation if ElevenLabs gets it wrong: Tetsuzan = "Tets-zahn", Aizumi = "Eye-zoo-mee".
 
-## Part 5: Issue Two panels 05 to 08 (script ready Dec 22, needs ElevenLabs voiceover)
+## Part 5: Issue Two panels 05 to 08 (video ready Dec 24: indigo-ronin-part5-vo.mp4, post Sun Jan 3)
 Hook panel: 08 (the Shogun's men with bows drawn)
 
 He left the club where it fell. He kept the name.
