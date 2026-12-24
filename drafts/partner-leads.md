@@ -220,3 +220,4 @@ Checked against rows 1 to 64. None contacted before. Each one welcomes AI-built 
 | Dec 22, 2026 | 5 | VFW CTG: Scott replied the same evening. Guest speaker Wed Dec 30, 9 PM ET (6 PM PT), pushed an hour past the usual 8 PM meeting. Call Wed Dec 23, 2 PM ET (11 AM PT). Discord invite still to come. | Active |
 | Dec 23, 2026 | n/a | Push Your App (Simon Reed) followed up with a paid promotion media pack; Maciah declined. Do not contact again. | Closed |
 | Dec 23, 2026 | 5 | VFW CTG: call with Scott went well. Guest speaker TONIGHT, Wed Dec 23, 5 PM PT (8 PM ET), not Dec 30. Asked Scott for the Discord invite (draft). | Active |
+| Dec 24, 2026 | 5 | VFW CTG: thank-you drafted in Gmail for Scott, asking if the CTG name can be used for the weekly challenge. NOT SENT YET. Nothing goes live under that name without a yes | |
