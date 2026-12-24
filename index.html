@@ -2594,12 +2594,24 @@ function _impactFX(x,y,o){
   }
   _fxs.push({t:performance.now(),x,y,str,sparks:sp,color:o.color||'#fde68a',core:o.core||'#fff',
     flash:o.flash||0,flashColor:o.flashColor||'#fff',zoom:o.zoom||0,zoomMs:o.zoomMs||200,dur:o.dur||340,ring:o.ring!==false,
-    slash:o.slash,star:!!o.star});
+    slash:o.slash,star:!!o.star,art:o.art,dir:o.dir,rot:Math.random()*.8-.4});
   if(_fxs.length>14)_fxs.shift();
 }
+// Painted parry pieces (bg/fx-parry.webp, 3x2 cells of 288). s is the size of
+// the whole cell on screen; the rings inside have a radius of .365 of it.
+const _paDye={};
+function _paArt(g,i,x,y,s,rot,flip,rgb){
+  let im=_ppa.img,sx=(i%3)*288,sy=(i/3|0)*288;
+  if(rgb){const k=i+rgb;if(!_paDye[k]){const c=document.createElement('canvas');c.width=c.height=288;const q=c.getContext('2d');
+      q.drawImage(im,sx,sy,288,288,0,0,288,288);q.globalCompositeOperation='source-atop';q.globalAlpha=.75;q.fillStyle=rgb;q.fillRect(0,0,288,288);_paDye[k]=c;}
+    im=_paDye[k];sx=sy=0;}
+  g.save();g.translate(x,y);if(flip)g.scale(-1,1);if(rot)g.rotate(rot);g.drawImage(im,sx,sy,288,288,-s/2,-s/2,s,s);g.restore();
+}
+let _guardBreak=0;   // when the guard ring last shattered
 function _parryFX(str){
+  _guardBreak=performance.now();
   str=str||1;_phT=PH_T;_phStr=Math.min(1.4,.7+str*.35);
-  _impactFX(P.x+P.w/2+P.face*14,P.y+P.h*.42,{str,dir:P.face,flash:.3*Math.min(1.3,str),zoom:.045*str});
+  _impactFX(P.x+P.w/2+P.face*14,P.y+P.h*.42,{str,dir:P.face,flash:.3*Math.min(1.3,str),zoom:.045*str,art:'clash'});
   _clashSparks(P.x+P.w/2+P.face*16,P.y+P.h*.42,P.face,Math.round(9+5*Math.min(str,2)));
   try{sfx.parryRing(str);}catch(e){}
   _buzz(str>=1.4?[35,25,35]:30);
@@ -2674,7 +2686,7 @@ let _fin=null;
 const FIN={zoomIn:20,dash:34,c1:46,c2:58,c3:72,hold:104,pass:116,stand:150};
 function _finStart(e){
   const bx=e.x+e.w/2,s=(P.x+P.w/2)<bx?-1:1;
-  _fin={e,t:0,s,bx,x0:P.x,front:bx+s*62-P.w/2,past:bx-s*100-P.w/2,ghosts:[],z:_bcz,z0:_bcz,lines:[]};_bcz=1;
+  _fin={e,t:0,s,bx,x0:P.x,front:bx+s*62-P.w/2,past:bx-s*100-P.w/2,ghosts:[],bursts:[],z:_bcz,z0:_bcz,lines:[]};_bcz=1;
   P.face=-s;P.vx=0;P.vy=0;P.atk=false;projs=[];
   try{sfx.special();}catch(err){}
   try{_cutinStart('aizumi',{force:1,pan:1,dur:860});}catch(err){}
@@ -2683,8 +2695,16 @@ function _finCut(step,move){
   P.atk=true;P.comboStep=step;P.maxAtk=12;P.atkT=12;P.curMove=move||COMBO_MOVES[step];P.slashSeed=Math.random()*1000;
   try{sfx.slash();}catch(err){}
 }
+// Painted finisher pieces in bg/fx-todome.webp: x, y, w, h.
+const TDA={slash:[0,0,1200,227],title:[0,232,720,256],burst:[726,232,470,299],cut:[0,536,640,110],sun:[650,536,240,242],zan:[900,536,290,286]};
+// Draws one centred at x,y, w wide; show 0..1 reveals it from the left.
+function _tdArt(g,k,x,y,w,show){
+  const a=TDA[k],h=w*a[3]/a[2],q=show===undefined?1:Math.max(0,Math.min(1,show));
+  if(q>0)g.drawImage(_ptd.img,a[0],a[1],a[2]*q,a[3],x-w/2,y-h/2,w*q,h);
+}
 function _finHit(str){
   const F=_fin,e=F.e,x=e.x+e.w/2,y=e.y+e.h*.42;
+  F.bursts.push({x,y,t:0,str,r:F.bursts.length*2.1-.4});
   e._jolt=10;shake(10+str*6);
   try{_impactFX(x,y,{str:.8+str*.3,sparks:6+str*3,flash:str>=3?.18:0,dur:240});}catch(err){}
   try{_clashSparks(x,y,-F.s,8);}catch(err){}
@@ -2724,7 +2744,7 @@ function _finTick(){
   }
   if(t>FIN.pass)P.atk=false;
   F.ghosts.forEach(g=>g.a-=.05);F.ghosts=F.ghosts.filter(g=>g.a>0);
-  F.lines.forEach(l=>l.t++);
+  F.lines.forEach(l=>l.t++);F.bursts.forEach(b=>b.t++);F.bursts=F.bursts.filter(b=>b.t<30);
   if(t>=FIN.stand){
     // he falls: the ink, the stamp, the coins and the usual boss death
     _fin=null;e._kneel=false;e._jolt=0;P.inv=60;
@@ -2743,8 +2763,14 @@ function _finDrawWorld(){
   const sx=P.x;
   F.ghosts.forEach(g=>{gx.save();gx.globalAlpha=g.a*.55;P.x=g.x;try{drawPlayer();}catch(err){}gx.restore();});
   P.x=sx;
+  // ink and blood bursting out of the boss on every hit
+  if(_ptd.ok)F.bursts.forEach(b=>{const q=b.t/30,o=1-Math.pow(1-Math.min(1,q*2.2),3);gx.save();gx.globalAlpha=Math.min(1,(1-q)*2);
+    gx.translate(b.x,b.y+q*6);gx.rotate(b.r);_tdArt(gx,'burst',0,0,(70+b.str*40)*(.35+.65*o+.12*q));gx.restore();});
   // the draw-cut line through the boss
-  F.lines.forEach(l=>{const a=Math.max(0,1-l.t/30);gx.save();gx.globalAlpha=a;gx.lineCap='round';
+  F.lines.forEach(l=>{const a=Math.max(0,1-l.t/30);
+    if(_ptd.ok){const len=Math.abs(l.x1-l.x0)*1.7,q=Math.min(1,(l.t+2)/6);gx.save();gx.globalAlpha=Math.min(1,a*1.6);
+      gx.translate((l.x0+l.x1)/2,l.y-3);gx.scale(l.x1<l.x0?-1:1,1-.75*(1-a));gx.rotate(-.05);_tdArt(gx,'cut',0,0,len,q);gx.restore();return;}
+    gx.save();gx.globalAlpha=a;gx.lineCap='round';
     gx.strokeStyle='rgba(255,255,255,.95)';gx.lineWidth=3*(1-l.t/40)+1;gx.shadowColor='#bfe3ff';gx.shadowBlur=18;
     gx.beginPath();gx.moveTo(l.x0,l.y);gx.lineTo(l.x1,l.y-6);gx.stroke();gx.restore();});
 }
@@ -2848,10 +2874,13 @@ function _drawFight(){
     // Title: とどめ over TODOME!
     const sc=1+Math.max(0,1-T.a/10)*.8,cy=H*.22;
     g.translate(W/2,cy);g.scale(sc,sc);g.textAlign='center';g.textBaseline='middle';
+    if(_ptd.ok&&!window._svLang)_tdArt(g,'title',0,H>W?H*.012:-H*.035,Math.min(W*.88,H*.24*720/256));
+    else{
     _fitFont(g,'700 #px "Noto Serif JP",serif',Math.round(H*.05),'とどめ',W*.9);g.fillStyle='rgba(255,220,200,.85)';g.fillText('とどめ',0,-H*.075);
     _fitFont(g,'900 #px "Cinzel Decorative","Cinzel",Georgia,serif',Math.round(H*.12),'TODOME!',W*.86);
     g.lineWidth=6;g.strokeStyle='#000';g.strokeText('TODOME!',0,0);
     g.fillStyle='#ef2b2b';g.shadowColor='#ff3030';g.shadowBlur=24;g.fillText('TODOME!',0,0);g.shadowBlur=0;
+    }
     g.setTransform(DPR*WZ,0,0,DPR*WZ,0,0);
     // The input sequence
     const n=T.seq.length,r=Math.min(30,H*.06),gap=r*2.9,x0=W/2-gap*(n-1)/2,y=H*.42;
@@ -2901,6 +2930,12 @@ function _drawFight(){
     // A brush slash grows corner to corner, then the 斬 stamp lands.
     const p=Math.min(1,F.t/10),fade=F.t>70?Math.max(0,1-(F.t-70)/30):1;
     g.globalAlpha=fade;
+    if(_ptd.ok){   // the red sun, the slash tearing across it, then 斬 stamped on top
+      const L=Math.hypot(W*1.1,H*.5),sw=Math.min(H*.5,W*.62),k=1-Math.pow(1-Math.min(1,F.t/9),3),z=F.t>13?Math.max(1,1.9-(F.t-13)*.15):0;
+      g.save();g.globalAlpha=fade*Math.min(1,F.t/8);_tdArt(g,'sun',W/2,H*.42,sw*(.8+.2*k));g.restore();
+      g.save();g.translate(W/2,H*.47);g.rotate(-Math.atan2(H*.5,W*1.1));_tdArt(g,'slash',0,0,Math.max(L*1.04,H*1.25),k);g.restore();
+      if(z)_tdArt(g,'zan',W/2,H*.42,sw*.72*z);
+    }else{
     const x1=-W*.05,y1=H*.78,x2=W*1.05,y2=H*.18,xm=x1+(x2-x1)*p,ym=y1+(y2-y1)*p;
     g.lineCap='round';
     g.strokeStyle='rgba(8,4,6,.92)';g.lineWidth=H*.07;g.beginPath();g.moveTo(x1,y1);g.lineTo(xm,ym);g.stroke();
@@ -2910,7 +2945,7 @@ function _drawFight(){
       g.translate(W/2,H*.4);g.scale(s,s);g.textAlign='center';g.textBaseline='middle';
       g.font='900 '+Math.round(H*.2)+'px "Noto Serif JP",serif';
       g.fillStyle='rgba(200,18,18,.92)';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10;g.fillText('斬',0,0);
-    }
+    }}
     g.restore();
     if(F.t>100)_inkFX=null;
   }
@@ -3890,7 +3925,7 @@ function grantPunish(x,y){
     P.focus=Math.min(P.maxFocus,P.focus+10);
     addFloat(x,y-44,'PERFECT!','#ffffff');
     if(_clashWant){try{_cutinStart('blades');}catch(e){}}
-    try{_impactFX(x,y,{str:1.3,color:'#ffffff',core:'#ffffff',flash:.45,flashColor:'#ffffff',dur:380});}catch(e){}
+    try{_impactFX(x,y,{str:1.3,color:'#ffffff',core:'#ffffff',flash:.45,flashColor:'#ffffff',dur:520,art:'perfect',ring:false});}catch(e){}
     try{_countOnce('perfect_'+lvl,'fight',{k:'perfect'});}catch(e){}
   }
   addFloat(x,y-22,'PUNISH!','#ffe066');
@@ -6430,7 +6465,13 @@ function drawGame(){
   });
 
   // Parry orb — realistic energy shield
-  if(P.parry){
+  const _gb=performance.now()-_guardBreak;
+  if(_ppa.ok&&_gb<300){   // the guard ring breaks apart as the hit is turned away
+    const q=_gb/300;gx.save();gx.globalAlpha=1-q*q;_paArt(gx,1,P.x+P.w/2,P.y+P.h/2,128*(1+.55*(1-Math.pow(1-q,2))),q*.5*P.face);gx.restore();
+  }else if(P.parry&&_ppa.ok){   // guard up: snaps in from slightly larger, turning
+    const age=7+pryLvl*3-P.parryT,q=Math.max(0,Math.min(1,(age+1)/4));gx.save();
+    gx.globalAlpha=(.55+.45*q)*Math.min(1,(P.parryT+2)/4);_paArt(gx,0,P.x+P.w/2,P.y+P.h/2,128*(1.3-.3*q),gt*.12*P.face);gx.restore();
+  }else if(P.parry){
     gx.save();
     const cx=P.x+P.w/2,cy=P.y+P.h/2;
     const pr=gx.createRadialGradient(cx,cy,0,cx,cy,40);
@@ -6491,7 +6532,16 @@ function drawGame(){
       const age=now-f.t;if(age>=f.dur)return;
       const k=age/f.dur, e=1-Math.pow(1-k,3);
       gx.save();
-      if(f.ring){
+      if(_ppa.ok&&f.art){   // steel on steel, or the perfect parry's bigger bloom
+        const pop=.45+.55*Math.min(1,k*5);gx.globalAlpha=Math.min(1,(1-k)*1.2);
+        if(f.art==='perfect')_paArt(gx,4,f.x,f.y,165*pop*(1+.12*k),f.rot*.4);
+        else{if(k<.7){gx.globalAlpha=1-k/.7;_paArt(gx,2,f.x,f.y,(80+42*f.str)*pop,f.rot);}
+          const w=(90+45*f.str)*(.5+.6*e);gx.globalAlpha=1-k;_paArt(gx,5,f.x+(f.dir||1)*w*.42,f.y,w,0,f.dir<0);}
+        gx.globalAlpha=1;
+      }
+      if(f.ring&&_ppa.ok){
+        gx.globalAlpha=Math.min(1,(1-k)*1.3);_paArt(gx,3,f.x,f.y,(8+62*f.str*e)*2.7,f.rot+k*.5,0,f.color==='#fde68a'||f.color==='#fbbf24'?'':f.color);
+      }else if(f.ring){
         gx.globalAlpha=(1-k)*.9;gx.strokeStyle=f.color;gx.lineWidth=5*(1-k)*Math.min(f.str,1.6)+1.5;
         gx.shadowColor=f.color;gx.shadowBlur=12;
         gx.beginPath();gx.arc(f.x,f.y,8+62*f.str*e,0,Math.PI*2);gx.stroke();
@@ -6523,7 +6573,7 @@ function drawGame(){
       }
       gx.globalAlpha=1-k;gx.lineCap='round';
       if(f.star)gx.globalCompositeOperation='lighter';
-      f.sparks.forEach(sp=>{
+      if(!f.art||!_ppa.ok)f.sparks.forEach(sp=>{
         const d=sp.v*age*.09, x=f.x+Math.cos(sp.a)*d, y=f.y+Math.sin(sp.a)*d+age*age*.00018;
         gx.strokeStyle=k<.35?f.core:f.color;gx.lineWidth=f.str<.8?2:3;
         gx.beginPath();gx.moveTo(x,y);gx.lineTo(x-Math.cos(sp.a)*sp.len*(1-k),y-Math.sin(sp.a)*sp.len*(1-k));gx.stroke();
@@ -6970,6 +7020,8 @@ const _psr={img:null,ok:false};   // Serpent Coil: two heads, shatter burst, tai
 const _pgh={img:null,ok:false};   // Royal Ghosts: two drifting, one lunging, one torn apart
 const _pvo={img:null,ok:false};   // Void Pull: vortex, closing ring, wind streak, burst
 const _pbt={img:null,ok:false,onReady:()=>document.documentElement.classList.add('pb')};   // touch buttons + finisher icons
+const _ptd={img:null,ok:false};   // TODOME: slash, title, burst, cut, sun, 斬
+const _ppa={img:null,ok:false};   // parry: guard ring, ring breaking, clash, gold ring, perfect, sparks
 const _pss={img:null,ok:false};   // six painted brush arcs: warn, now, light, heavy, ninja, boss
 const _pbr={img:null,ok:false};   // Blood Rain: sword, burst, cracked ground on one sheet
 // Painted tengu: two frames of the same crow-demon, wings up and wings down,
@@ -6985,7 +7037,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');
+  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');
   for(const n of ['hp','ki','combo','boss','icons'])one({},'bg/hud-'+n+'.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
@@ -10126,7 +10178,7 @@ function riHit(a,b,fx,fy){
   const oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
   return ox>a.w*(fx===undefined?.30:fx) && oy>a.h*(fy===undefined?.45:fy);
 }
-function notif(msg){if(_todome||_fin){setTimeout(()=>notif(msg),1200);return;}const el=document.getElementById('notif');el.textContent=msg;el.style.display='block';clearTimeout(notif._t);notif._t=setTimeout(()=>el.style.display='none',2800);}
+function notif(msg){if(_todome||_fin||_inkFX){setTimeout(()=>notif(msg),1200);return;}const el=document.getElementById('notif');el.textContent=msg;el.style.display='block';clearTimeout(notif._t);notif._t=setTimeout(()=>el.style.display='none',2800);}
 
 // ════════════════════════════════════
 // SETTINGS
