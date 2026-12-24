@@ -114,7 +114,7 @@ All ten share one rig (BPARTS cells, thigh/shin barrels, coded grey hakama). Pla
 - 60 Void Ronin: thin wanderer, straw hat, torn robe.
 - 70 Ghost Emperor: floats, no legs, trailing robes.
 - 80 Inferno Tengu: wings, long nose, bird legs. DONE Dec 24: bg/boss8-rig.webp, _rigTengu.
-- 90 Titan Samurai: giant, hunched, small head, huge arms.
+- 90 Titan Samurai: giant, hunched, small head, huge arms. DONE Dec 24: bg/boss9-rig.webp, _rigTitan (drawn 1.2x, throws a boulder).
 - 100 Death Itself: hooded skeleton, scythe. DONE Dec 24: bg/boss10-rig.webp, _rigDeath.
 
 ## Splash and main menu art (Dec 24, Maciah asked)
