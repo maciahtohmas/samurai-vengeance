@@ -2545,7 +2545,7 @@ let _fxs=[], _finishHold=0;
 // Shake setting; rings and sparks always show.
 function _impactFX(x,y,o){
   const str=o.str||1,dir=o.dir,sp=[];
-  for(let i=0,n=Math.round((o.sparks||10)*str);i<n;i++){
+  for(let i=0,n=Math.round((o.sparks===undefined?10:o.sparks)*str);i<n;i++){
     const a=dir===undefined?Math.random()*Math.PI*2:(dir>0?0:Math.PI)+(Math.random()-.5)*2.4;
     sp.push({a,v:2.6+Math.random()*3.6*str,len:10+Math.random()*14*Math.min(str,1.5)});
   }
@@ -2644,7 +2644,7 @@ const FIN={zoomIn:20,dash:34,c1:46,c2:58,c3:72,hold:104,pass:116,stand:150};
 function _finStart(e){
   const bx=e.x+e.w/2,s=(P.x+P.w/2)<bx?-1:1;
   _fin={e,t:0,s,bx,x0:P.x,front:bx+s*62-P.w/2,past:bx-s*100-P.w/2,ghosts:[],bursts:[],z:_bcz,z0:_bcz,lines:[]};_bcz=1;
-  P.face=-s;P.vx=0;P.vy=0;P.atk=false;projs=[];
+  P.face=-s;P.vx=0;P.vy=0;P.atk=false;projs=[];slashes=[];particles=[];_embers=[];_fxs=[];P.trail=[];
   try{sfx.special();}catch(err){}
   try{_cutinStart('aizumi',{force:1,pan:1,dur:860});}catch(err){}
 }
@@ -2663,13 +2663,15 @@ function _finHit(str){
   const F=_fin,e=F.e,x=e.x+e.w/2,y=e.y+e.h*.42;
   F.bursts.push({x,y,t:0,str,r:F.bursts.length*2.1-.4});
   e._jolt=10;shake(10+str*6);
-  try{_impactFX(x,y,{str:.8+str*.3,sparks:6+str*3,flash:str>=3?.18:0,dur:240});}catch(err){}
+  try{_impactFX(x,y,{str:.8+str*.3,sparks:_ptd.ok?0:6+str*3,flash:str>=3?.18:0,dur:240});}catch(err){}
   try{_clashSparks(x,y,-F.s,8);}catch(err){}
   spawnP(x,y,'#8b1118',10+str*4);
   try{sfx.hit();}catch(err){}
 }
 function _finTick(){
   const F=_fin;if(!F)return;const e=F.e,t=++F.t;
+  // update() stops here during the finisher, so keep its sparks moving
+  _updEmbers();particles.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.18;q.life--;});particles=particles.filter(q=>q.life>0);
   const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
   if(P.atkT>0)P.atkT--;else P.atk=false;
   if(e._jolt>0)e._jolt--;
@@ -2920,7 +2922,7 @@ function _specialMove(){
     P.vy=P.jp*.9;P.gnd=false;P.jumps=Math.max(0,P.jumps-1);
     P.comboStep=2;
     try{_countOnce('rise_'+lvl,'fight',{k:'rise'});}catch(e){}
-    return Object.assign({},COMBO_MOVES[2],{name:'Rising Slash',slash:'rise',arcY:-70,arcR:110,dmgMul:1.6,label:'RISING SLASH!',labelColor:'#88ddff'});
+    return Object.assign({},COMBO_MOVES[2],{name:'Rising Slash',slash:'rise',arcY:-70,arcR:110,dmgMul:1.6,label:'RISING SLASH!',labelColor:'#ffe2a0'});
   }
   if(performance.now()-_lungeAt<450){
     _lungeAt=0;P.vx=P.face*16;P.inv=Math.max(P.inv,12);
@@ -3499,8 +3501,8 @@ const COMBO_MOVES = [
     sparkColor:'#ffee80' },
   // Hit 3 — Overhead finisher: slower, heavier, furthest reach.
   { name:'Finisher', hbX:70, hbY:-75, hbW:120,hbH:130, dmgMul:2.0, maxAtk:20, sfxFn:'slash',
-    arcX:22, arcY:-30,arcR:95, arcA:-2.10, arcB:1.50, color:'180,220,255', glow:'#44aaff',
-    sparkColor:'#88ddff' }
+    arcX:22, arcY:-30,arcR:95, arcA:-2.10, arcB:1.50, color:'255,232,184', glow:'#ffb347',
+    sparkColor:'#ffe2a0' }
 ];
 
 // Per-hit choreography. Each row is [rest, windUp, strike, settle] for one
@@ -3736,8 +3738,8 @@ function doAtk(){
   if(_sp){
     addFloat(P.x+P.w/2,P.y-24,_sp.label,_sp.labelColor);
   } else if(P.comboStep>0){
-    const labels=['','Side Cut!','⚡ FINISHER!'];
-    addFloat(P.x+P.w/2,P.y-20,labels[P.comboStep],P.comboStep===2?'#88ddff':'#ffaa44');
+    const labels=['','Side Cut!','FINISHER!'];
+    addFloat(P.x+P.w/2,P.y-20,labels[P.comboStep],P.comboStep===2?'#ffe2a0':'#ffaa44');
   }
 
   sfx[move.sfxFn]&&sfx[move.sfxFn]();
@@ -3953,7 +3955,7 @@ function checkHit(move){
     });
 
     addFloat(e.x+e.w/2,e.y-10,'-'+finalDmg,
-      P.comboStep===2?'#88ddff':combo>8?'#ff8800':'#ffcc44');
+      P.comboStep===2?'#fff0c4':combo>8?'#ff8800':'#ffcc44');
 
     if(e.hp<=0){
       dropCoins(e);
@@ -6464,10 +6466,11 @@ function drawGame(){
 
   // Slash arcs
   slashes.forEach(s=>{
+    if(s.life<=0)return;   // update() clears these; while it is paused they would stay up at full strength
     const prog=1-s.life/s.maxLife;s.r=s.maxR*prog;
     // Apply elemental skin to slash color
     const skin=ELEMENT_SKINS&&ELEMENT_SKINS[styleKey]?ELEMENT_SKINS[styleKey]:null;
-    const col=skin&&!s.locked?(styleKey==='blue'?'222,230,244':skin.color):(s.color||'255,220,120');
+    const col=skin&&!s.locked?(styleKey==='blue'?'255,240,208':skin.color):(s.color||'255,220,120');
     const glw=skin&&!s.locked?skin.glow:(s.glow||'#ffaa00');
     if(_pss.ok){   // a cut torn across the enemy
       _stroke('light',col,s.x,s.y,s.maxR*(.5+.45*Math.sqrt(prog)),s.angle,0,Math.min(1,.3+prog*2.2),Math.min(1,(1-prog)*1.5),.6);s.life--;return;}
@@ -8380,7 +8383,7 @@ function drawAttackArc(){
       _crescent(move.arcX,move.arcY,move.arcR,aTail,aHead,W,move.color,move.glow,fade,sy,seed,'heavy',move.arcA,move.arcB);
       if(kind==='fin'){
         const t2=Math.max(0,t-.14),h2=move.arcA+span*ss(t2*1.5),tl2=move.arcA+span*ss((t2-.28)/.62);
-        _crescent(move.arcX,move.arcY,move.arcR*.72,tl2,h2,W*.6,'235,245,255',move.glow,fade*.85,1,seed+7,'light',move.arcA,move.arcB);
+        _crescent(move.arcX,move.arcY,move.arcR*.72,tl2,h2,W*.6,'255,250,235',move.glow,fade*.85,1,seed+7,'light',move.arcA,move.arcB);
       }
     }
   }
@@ -10268,7 +10271,7 @@ function _parryBits(x,y,n){spawnP(x,y,'#e6eefc',Math.ceil(n*(_ppa.ok?.4:1)));}
 // an unreadable pile on top of the fight. Now a new callout replaces the old
 // one unless the old one outranks it and has not had time to be read yet.
 // Damage numbers stay, but at most three at once, fanned out sideways.
-const _FLOAT_RANK={'PHASE II':6,'SAVED':6,'⚡ FINISHER!':5,'PUNISH!':4,'KI PARRY':4,'PARRY!':3,'Side Cut!':2,'BLOCKED':2,'KI NOT READY':2};
+const _FLOAT_RANK={'PHASE II':6,'SAVED':6,'FINISHER!':5,'PUNISH!':4,'KI PARRY':4,'PARRY!':3,'Side Cut!':2,'BLOCKED':2,'KI NOT READY':2};
 function _floatRank(t){return _FLOAT_RANK[t]||(/COIN$/.test(t)?1:2);}
 const _BL={pl:'150,185,255,.55',en:'255,90,70,.30',boss:'255,60,50,.42',lamp:'255,170,80,.55',fog:'200,210,235,.10'},_blC={};
 // ═══ STAGE LIGHT ON THE FIGHTERS ═══

@@ -261,7 +261,7 @@ KI NOT READY|気が足りない|기가 부족하다
 PHASE II|第二形態|2단계
 HE RISES!|立ち上がった！|다시 일어선다!
 Side Cut!|横斬り！|옆베기!
-⚡ FINISHER!|⚡ 決め技！|⚡ 마무리 일격!
+FINISHER!|決め技！|마무리 일격!
 TODOME!|とどめ！|마무리!
 Wrong button|違うボタン|잘못된 버튼
 FIRST KILL!|初めての一太刀！|첫 처치!
