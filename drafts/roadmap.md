@@ -115,7 +115,7 @@ All ten share one rig (BPARTS cells, thigh/shin barrels, coded grey hakama). Pla
 - 70 Ghost Emperor: floats, no legs, trailing robes.
 - 80 Inferno Tengu: wings, long nose, bird legs. DONE Dec 24: bg/boss8-rig.webp, _rigTengu.
 - 90 Titan Samurai: giant, hunched, small head, huge arms.
-- 100 Death Itself: hooded skeleton, scythe.
+- 100 Death Itself: hooded skeleton, scythe. DONE Dec 24: bg/boss10-rig.webp, _rigDeath.
 
 ## Splash and main menu art (Dec 24, Maciah asked)
 
@@ -124,3 +124,7 @@ Wide screens already use the painted key art (splash-keyart.jpg) and look strong
 ## Deaths (Dec 24)
 
 Done in code on wip/ctg-challenge: three ways to fall (blown, stagger, knees) picked from how he was hit, limp limbs, weapons and shields fly loose, air kills fall to the ground, bosses go to their knees and drop forward (_deathStart, _deathPose, _limpBody, _corpseItem). Painted blood done Dec 24 (bg/fx-blood.webp, BLOOD, _deathBlood, _bloodHit), all behind the Blood Effects switch.
+
+## Halos out, outline in (Dec 24)
+
+The blue (player) and red (enemy) glows behind fighters are gone; _rimAll draws one thin pale outline behind everyone instead (RIM_W, RIM_A). The cut mark on an enemy follows the swing and is pale steel by default; bought slash colors still show.

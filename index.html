@@ -3991,7 +3991,8 @@ function checkHit(move){
       x:e.x+e.w/2,y:e.y+e.h/3,
       r:0,maxR:P.comboStep===2?80:58,
       life:14,maxLife:14,
-      angle:Math.random()*Math.PI*2,
+      // follows the swing; at a random angle it looked like a ring spinning round him
+      angle:(a=>P.face<0?Math.PI-a:a)([.55,-.5,.15][P.comboStep%3]+(Math.random()-.5)*.3),
       color:move.color, glow:move.glow
     });
 
@@ -6513,7 +6514,7 @@ function drawGame(){
     const prog=1-s.life/s.maxLife;s.r=s.maxR*prog;
     // Apply elemental skin to slash color
     const skin=ELEMENT_SKINS&&ELEMENT_SKINS[styleKey]?ELEMENT_SKINS[styleKey]:null;
-    const col=skin&&!s.locked?skin.color:(s.color||'255,220,120');
+    const col=skin&&!s.locked?(styleKey==='blue'?'222,230,244':skin.color):(s.color||'255,220,120');
     const glw=skin&&!s.locked?skin.glow:(s.glow||'#ffaa00');
     if(_pss.ok){   // a cut torn across the enemy
       _stroke('light',col,s.x,s.y,s.maxR*(.5+.45*Math.sqrt(prog)),s.angle,0,Math.min(1,.3+prog*2.2),Math.min(1,(1-prog)*1.5),.6);s.life--;return;}
@@ -6527,14 +6528,6 @@ function drawGame(){
     gx.restore();
     s.life--;
   });
-
-  // BACKLIGHT. On a phone the fighters were small grey shapes on a dark
-  // night and disappeared into it. A soft halo behind each one separates the
-  // figure from the scenery: cool moonlight behind the player, a dim ember
-  // behind enemies, a stronger one behind a boss. One cached sprite per
-  // colour, so this is a handful of drawImage calls a frame.
-  if(P.hp>0||_deathAt)_backlight(P.x+P.w/2,P.y+P.h*.45,58,'pl');
-  enemies.forEach(e=>{if(e.hp>0)_backlight(e.x+e.w/2,e.y+e.h*.45,e.isBoss?96:46,e.isBoss?'boss':'en');});
 
   // CONTACT SHADOWS, then each fighter lit by the stage (see _lit).
   // At the soles, not the hitbox: the painted rigs plant their feet 6 units
@@ -6555,11 +6548,14 @@ function drawGame(){
 
   // PLAYER
   _finDrawWorld();
-  _litAll(()=>{
-    drawPlayer();_drawFlameBlade();
+  if(corpses.length)_litAll(()=>{
     corpses.forEach(e=>{const sl=_corpseSlide(e);gx.save();gx.translate(sl,0);e.isBoss?drawBoss(e):drawEnemy(e);gx.restore();_corpseFX(e,sl);});
+  });
+  _litAll(()=>{
+    drawPlayer();
     enemies.forEach(e=>e.isBoss?drawBoss(e):drawEnemy(e));
-    _drawHitBlood();
+  },()=>{
+    _drawFlameBlade();_drawHitBlood();
     // Hit flash: the same figure drawn again, added on top, so only its own
     // pixels light up white-hot for a few frames. Works on every browser
     // (canvas filters do not on older Safari).
@@ -6997,7 +6993,7 @@ const BOSS_ATLAS_SRC = [
   ['boss7-parts.png','sprites/boss7-parts.png'],          // Ghost Emperor
   ['bg/boss8-rig.webp','boss8-parts.png'],                // Inferno Tengu: own rig
   ['boss9-parts.png','sprites/boss9-parts.png'],          // Titan Samurai
-  ['boss10-parts.png','sprites/boss10-parts.png'],        // Death Itself
+  ['bg/boss10-rig.webp','boss10-parts.png'],              // Death Itself: own rig
 ];
 // Bosses with a body of their own. The sheet's file name picks the rig, so if
 // it fails to load the old sheet still draws on the shared body.
@@ -7021,7 +7017,16 @@ const BOSS_RIGS={
     shin    :[436,343,155,208, 0.413,0.144],
     uparm   :[595,343,106,214, 0.588,0.148],
     forearm :[  0,572,221, 94, 0.098,0.571],
-    orb     :[225,572,157,144, 0.490,0.529]}}
+    orb     :[225,572,157,144, 0.490,0.529]}},
+  'bg/boss10-rig.webp':{draw:(e,k)=>_rigDeath(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.158,1),barY:-22,orb:1,parts:{   // hooded skeleton, no legs, floats
+    club    :[  0,  0,656,185, 0.407,0.364],
+    cloak   :[  0,189,365,188, 0.952,0.178],
+    robe    :[369,189,365,237, 0.863,0.071],
+    head    :[  0,430,239,223, 0.717,0.755],
+    torso   :[243,430,208,230, 0.610,0.770],
+    uparm   :[455,430, 89,160, 0.812,0.147],
+    forearm :[  0,664,225,119, 0.075,0.211],
+    orb     :[229,664,154,158, 0.516,0.536]}}
 };
 function _bossParts(im){return im&&im._rig?im._rig.parts:BPARTS;}
 const _bossAtlas = {};          // boss index -> loaded Image
@@ -8991,6 +8996,46 @@ function _rigSerpent(e,k){
     _crescent(30,30,62,-1.9+t*.4,-1.9+Math.min(1,t*1.6)*3.0,16,'225,245,228','rgb(60,170,95)',1-Math.max(0,t-.6)/.4,1,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const g=(k.wind-.15)/.85;drawBPart('orb',30,48,e.an*.06,.35+g*.5,g*.95);}
 }
+// Death Itself: a hooded skeleton with no legs. He hangs in the air, robe and
+// cloak trailing, and never takes a step. The scythe goes high behind him
+// before every cut, so the blade itself is the tell.
+function _rigDeath(e,k){
+  const im=_bpartsImg,P2=im._rig.parts,B=(n,x,y,r,s,a)=>_blitF(im,P2[n],x,y,r,s,a);
+  const D=k.D,GY=110.5,lie=D?D.lie:0,kn=D?D.kn:0,fl=D?D.flop:0,t=e.an*.045*(k.p2?1.5:1);
+  if(D){gx.translate(0,-D.y);_deathApply(D,GY,10);}
+  const low=Math.min(1,Math.max(e._kneel?1:0,k.kneelS*.7,kn)),drift=Math.max(-1,Math.min(1,e.vx*e.face*.5))*(D?0:1);
+  const hy=58+Math.sin(t)*2.4*(1-low)*(D?0:1)+low*17+k.G*4-k.R*5-k.back*(1-k.cut)*4+k.cut*4-lie*2;
+  const lean=.10+drift*.10+(k.back*(1-k.cut)*-.24+k.cut*.30-k.wind*.12+k.thr*.18+k.push*k.hurt*.15-k.R2*.16+k.G*.12-k.knock*.24+k.Rg*.08)*(D?0:1)+low*.16+(D?D.lean:0);
+  const SXX=-9,SYY=-31,UA=21,FA=25;
+  const armR=-.30-k.wind*1.5-k.thr*k.thr*1.3-k.back*2.25+k.cut*2.95+k.kneelS*.8-k.knock*2.0+k.hurt*.4+k.R*.55+k.G*.25+(D?.45*kn-2.6*lie+fl:k.Rg*.25*(1-k.back)*(1-k.wind))+Math.sin(t+.6)*.05;
+  const elR=.62-k.wind*.35-k.back*.3-k.cut*.35+k.hurt*.3+k.R*.25-lie*.5,two=e.sw?Math.max(k.back,k.cut):0;
+  const body=f=>{gx.save();gx.translate(0,hy);gx.rotate(lean+fl*.1);f();gx.restore();};
+  // cloth: trails behind, streams flat when he lunges, settles on the floor when he drops
+  const blow=k.cut*.30+drift*.18+k.thr*.12-k.back*(1-k.cut)*.10-k.knock*.3;
+  const robe=far=>{const w=Math.sin(t*1.15-(far?1.3:.5))*.045;gx.save();gx.translate(far?-3:0,hy-3);gx.rotate(lean*.45+blow*.6+w+(far?.10:0)+lie*.10);
+    gx.scale((far?.94:1)*(1-low*(D?.05:-.10)-lie*.45),(far?1.02:1)*(1-low*.33+lie*.30));gx.transform(1,0,w*1.2,1,0,0);B('robe',0,0,0,.232,far?FAR:1);gx.restore();};
+  const cloak=far=>{const w=Math.sin(t*1.3-(far?1.8:0))*.06;let r=-.30+blow*.9+k.R*.5+w+(far?.24:0);r+=(-1.15-r)*Math.min(1,low*(1-lie)*.35);r+=(-1.38-r)*lie;
+    gx.save();gx.translate(-3,SYY-3);gx.rotate(r);gx.scale(1,(1+w)*(1-lie*.35));B('cloak',0,0,0,far?.20:.215,far?FAR:1);gx.restore();};
+  body(()=>{cloak(true);cloak(false);
+    gx.save();gx.translate(8-two*8,SYY+1);gx.rotate((-.45-k.R*1.0-k.G*.2-k.Rg*(D?0:.4)+Math.sin(t+2)*.06)*(1-two)+(armR+.1)*two+(D?-.2*kn+1.2*lie-fl:0));
+    B('uparm',0,0,-.24,.158,FAR);gx.translate(0,UA);gx.rotate((-.45)*(1-two)*(1-lie)+(elR-.05)*two);B('forearm',0,0,0,.146,FAR);gx.restore();});
+  robe(true);robe(false);
+  body(()=>{
+    B('torso',0,0,k.push*k.hurt*.05,.232,1);
+    B('head',2+k.R*2,-39,-lean*.5+k.wind*.08+k.cut*.12+k.push*k.hurt*.18-k.R2*.34+k.G*.18+Math.sin(t*.9)*.03+(D?.35*kn-.30*lie+fl*.4:0),.185,1);
+    if(!D){const a=.35+.18*Math.sin(t*2.2)+k.back*(1-k.cut)*.4+(k.p2?.2:0);   // the eyes burn hotter as he winds up
+      gx.save();gx.globalCompositeOperation='lighter';gx.globalAlpha*=Math.min(1,a);const g=gx.createRadialGradient(10,-55,0,10,-55,11);g.addColorStop(0,'rgba(190,150,255,.95)');g.addColorStop(1,'rgba(120,70,255,0)');gx.fillStyle=g;gx.fillRect(-2,-67,24,24);gx.restore();}
+    gx.save();gx.translate(SXX,SYY);gx.rotate(armR);B('uparm',0,0,-.24,.158,1);gx.translate(0,UA);gx.rotate(elR);
+    const wR=-.42+k.wind*.5+k.thr*.35-k.back*.35+k.cut*.2+k.hurt*.3+k.R*.5+k.G*.25;
+    if(!D||D.held)B('club',FA,0,wR,.158,1);B('forearm',0,0,0,.146,1);
+    if(e.sw&&k.sT>k.WU-8&&k.sT<=k.WU){gx.save();gx.translate(FA,0);gx.rotate(wR);gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(k.WU-k.sT)/8;
+      const gl=gx.createRadialGradient(56,8,0,56,8,18);gl.addColorStop(0,'rgba(245,235,255,1)');gl.addColorStop(1,'rgba(170,120,255,0)');gx.fillStyle=gl;gx.fillRect(38,-10,36,36);gx.restore();}
+    gx.restore();
+  });
+  if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
+    _crescent(30,28,66,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,18,'214,196,255','rgb(120,70,220)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+  if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',30,40,Math.sin(e.an*.06)*.2,.35+q*.5,q*.95);}
+}
 // Inferno Tengu: lean, winged, on bird legs. The wings are the tell: they lift
 // high for a wind-up and beat down with the cut or the throw.
 function _rigTengu(e,k){
@@ -9389,6 +9434,7 @@ function drawBoss(e){
 // drawBoss so the cutout path — which returns before the end of that function
 // — still gets it. Without this the painted boss had no health bar at all.
 function drawBossHpBar(e){
+  if(_rimOn){_barQ.push({e,m:gx.getTransform()});return;}   // drawn after the outline is cut
   const bw2=90,bbx=-45,bby=-32;
   gx.fillStyle='rgba(0,0,0,.75)';gx.fillRect(bbx-1,bby-1,bw2+2,8);
   // Overkill drives hp negative (the Ki special deals 500+dmgLvl*80, so a boss
@@ -10276,8 +10322,7 @@ function _drawSense(){
   }
   gx.restore();
 }
-// Player light: a warm pool on the ground under the samurai and a faint glow
-// behind the body, so the player can find themselves at a glance on the dark
+// Player light: a warm pool on the ground under the samurai, so the player can find themselves at a glance on the dark
 // stages, where dark armour sat on a dark backdrop. Soft and additive, drawn
 // under the fighters, so it reads as light, not as a marker.
 function _playerLight(){
@@ -10290,10 +10335,6 @@ function _playerLight(){
     g.addColorStop(0,`rgba(255,205,130,${.8*lift})`);g.addColorStop(.5,`rgba(255,165,80,${.32*lift})`);g.addColorStop(1,'rgba(255,140,60,0)');
     gx.fillStyle=g;gx.beginPath();gx.arc(0,0,R,0,Math.PI*2);gx.fill();gx.restore();
   }
-  const by=P.y+P.h*.45,BR=P.h*1.05;
-  const b=gx.createRadialGradient(cx,by,0,cx,by,BR);
-  b.addColorStop(0,"rgba(180,200,250,.30)");b.addColorStop(.5,"rgba(180,200,250,.12)");b.addColorStop(1,'rgba(150,170,230,0)');
-  gx.fillStyle=b;gx.beginPath();gx.arc(cx,by,BR,0,Math.PI*2);gx.fill();
   gx.restore();
 }
 function _contactShadow(x,y,w,a){
@@ -10312,17 +10353,48 @@ function _contactShadow(x,y,w,a){
 // All fighters are drawn onto one scratch layer, washed with the stage light
 // in a single pass and copied back once. Tinting each fighter through its own
 // pass cost about 22ms a frame on a phone screen; this costs a couple.
-function _litAll(draw){
-  if(!_sceneLight||_lowFx){draw();return;}
+// RIM. Dark armour on a dark night needs an edge. A thin pale outline behind
+// every fighter (it replaced the blue and red halos, which read as fog).
+// Cut from the layer the fighters were just drawn on, at half size and only
+// around them, so nobody is drawn twice.
+let _rimA=null,_rimB=null,_rimOn=false,_barQ=[];
+const RIM_W=1.1,RIM_A=.27;
+function _rimBox(m){
+  const f=enemies.filter(e=>e.hp>0);if(P.hp>0)f.push(P);if(!f.length)return null;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const e of f){const q=e.isBoss?120:60;x0=Math.min(x0,e.x-q);x1=Math.max(x1,e.x+e.w+q);y0=Math.min(y0,e.y-q);y1=Math.max(y1,e.y+e.h+14);}
+  x0=Math.max(0,Math.floor((m.a*x0+m.e)/2)*2);y0=Math.max(0,Math.floor((m.d*y0+m.f)/2)*2);
+  x1=Math.min(gc.width,Math.ceil((m.a*x1+m.e)/2)*2);y1=Math.min(gc.height,Math.ceil((m.d*y1+m.f)/2)*2);
+  return x1>x0&&y1>y0?[x0,y0,x1-x0,y1-y0]:null;
+}
+function _rimFrom(src,m){
+  const b=_rimBox(m);if(!b)return;
+  const [x,y,W,H]=b,w=W/2,h=H/2,cw=Math.ceil(gc.width/2),ch=Math.ceil(gc.height/2);
+  if(!_rimA||_rimA.width!==cw||_rimA.height!==ch){_rimA=document.createElement('canvas');_rimB=document.createElement('canvas');_rimA.width=_rimB.width=cw;_rimA.height=_rimB.height=ch;}
+  const A=_rimA.getContext('2d'),B=_rimB.getContext('2d'),o=RIM_W*m.a/2;
+  A.clearRect(0,0,w,h);A.drawImage(src,x,y,W,H,0,0,w,h);
+  B.globalCompositeOperation='source-over';B.clearRect(0,0,w,h);
+  for(let i=0;i<4;i++){const t=(i+.5)*Math.PI/2;B.drawImage(_rimA,0,0,w,h,Math.cos(t)*o,Math.sin(t)*o,w,h);}
+  B.globalCompositeOperation='source-in';B.fillStyle='#dccfe4';B.fillRect(0,0,w,h);
+  gx.save();gx.setTransform(1,0,0,1,0,0);gx.globalAlpha=RIM_A;gx.drawImage(_rimB,0,0,w,h,x,y,W,H);gx.restore();
+}
+// after: things drawn on the same layer that must not be outlined (blood,
+// flashes, warnings, the boss's health bar).
+function _litAll(draw,after){
+  const tint=_sceneLight&&!_lowFx;
+  if(!tint&&!after){draw();return;}
   if(!_litC||_litC.width!==gc.width||_litC.height!==gc.height){
     _litC=document.createElement('canvas');_litC.width=gc.width;_litC.height=gc.height;_litX=_litC.getContext('2d');}
   const L=_litX,m=gx.getTransform();
   L.setTransform(1,0,0,1,0,0);L.globalCompositeOperation='source-over';L.globalAlpha=1;L.clearRect(0,0,_litC.width,_litC.height);
   L.setTransform(m);
-  const real=gx;gx=L;
-  try{draw();}finally{gx=real;}
+  const real=gx;gx=L;_rimOn=!!after;_barQ=[];
+  try{draw();}finally{gx=real;_rimOn=false;}
+  if(after){_rimFrom(_litC,m);
+    gx=L;L.setTransform(m);L.globalAlpha=1;L.globalCompositeOperation='source-over';
+    try{after();for(const q of _barQ){L.save();L.setTransform(q.m);drawBossHpBar(q.e);L.restore();}}finally{gx=real;}}
   L.setTransform(1,0,0,1,0,0);L.globalAlpha=1;L.shadowBlur=0;
-  L.globalCompositeOperation='source-atop';L.fillStyle=_sceneLight;L.fillRect(0,0,_litC.width,_litC.height);
+  if(tint){L.globalCompositeOperation='source-atop';L.fillStyle=_sceneLight;L.fillRect(0,0,_litC.width,_litC.height);}
   L.globalCompositeOperation='source-over';
   gx.save();gx.setTransform(1,0,0,1,0,0);gx.globalAlpha=1;gx.drawImage(_litC,0,0);gx.restore();
 }
