@@ -101,4 +101,4 @@ Maciah: the falling-swords move needs better animation and graphics. Motion redo
 
 Boss moves shown more often (Dec 23): a boss opens with his signature move, repeats it at Phase II, shorter gaps. Test bot: about 1 per fight before, about 2 after; Iron Oni went from none to 1.
 
-More painted art (Dec 23): 8. warning arcs and slashes, done (bg/fx-slash.webp); 9. HUD bars and icons, done (bg/hud-*.webp); 10. touch buttons, done (bg/btns.webp), also used by the finisher prompt, tutorial, How to Play and guide pages; 11. TODOME finisher animation, prompt sent. After 11: retake presskit screenshots (they show the old buttons and HUD).
+More painted art (Dec 23): 8. warning arcs and slashes, done (bg/fx-slash.webp); 9. HUD bars and icons, done (bg/hud-*.webp); 10. touch buttons, done (bg/btns.webp), also used by the finisher prompt, tutorial, How to Play and guide pages; 11. TODOME finisher animation, prompt sent; 12. parry circle and burst (P.parry orb + _parryFX), prompt sent. After 11: retake presskit screenshots (they show the old buttons and HUD).
