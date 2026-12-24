@@ -223,3 +223,6 @@ Checked against rows 1 to 64. None contacted before. Each one welcomes AI-built 
 | Dec 24, 2026 | 5 | VFW CTG: thank-you drafted in Gmail for Scott, asking if the CTG name can be used for the weekly challenge. NOT SENT YET. Nothing goes live under that name without a yes | |
 | Dec 24, 2026 | n/a | REGIMENT, chris@regiment.gg: email sent (Maciah confirmed) | |
 | Dec 24, 2026 | 5 | VFW CTG: Maciah texted Scott instead of emailing. Gmail draft not sent. CTG name still needs a clear yes from Scott | |
+| Dec 23, 2026 | 70 | Gamezebo writer Meriel Green, meriel@pushyourapp.com: pitched directly (Simon Reed shared the writers' addresses and said to pitch them) | |
+| Dec 23, 2026 | 71, 72 | Gamezebo writers Sho Roberts (sho@pushyourapp.com) and Adele Wilson (adele@pushyourapp.com): NOT contacted. Hold until the January update is live, one at a time, only if Meriel has not replied. Paid packages stay declined | |
+| Dec 24, 2026 | 5 | CORRECTION: the CTG thank-you email WAS sent to Scott (12:28 AM PT), as well as the text. It asks for the OK on the weekly challenge. No reply yet; do not send it again | |
