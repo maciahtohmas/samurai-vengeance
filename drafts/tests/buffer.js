@@ -10,7 +10,7 @@ await p.goto(`http://localhost:${PORT}/`);await p.waitForTimeout(1500);await p.e
 const r=await p.evaluate(()=>{highestLvl=Math.max(highestLvl,3);startGame('normal',3);_hintsOn=false;_hintsSafe=false;window.loop=function(){};
  const step=n=>{for(let i=0;i<n;i++)update();};step(5);
  // 1. attack, then press again 3 frames before the swing ends
- enemies.length=0;_finishHold=1e15;
+ enemies.length=0;_finishHold=1e15;ledges=ledges.filter(l=>l.isGround);
  doAtk();const dbg={g:gState,atk:P.atk,atkT:P.atkT,paused,tStop};const s0=P.comboStep;const len=P.atkT;step(len-3);doAtk();const bufd=_atkBuf>0;step(6);
  const atk={first:s0,second:P.comboStep,swinging:P.atk,buffered:bufd};
  // 2. press attack far too early (first frame of swing): should still be one action, not two
