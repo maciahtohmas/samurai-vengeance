@@ -14,6 +14,7 @@ Files are in drafts/clips/ and drafts/story-clips/. Mark a row ✅ with the date
 | Mon Dec 28 | drafts/clips/v4-finishers.mp4 | 3 bosses, 3 finishers. There is one every 10 stages, all the way to stage 1,000. samuraivengeance.com #indiegame #samurai #bossfight #solodev #gamedev | |
 | Wed Dec 30 | drafts/clips/v3-combo.mp4 | x25 in one stage. How high can you get it? Free in your browser: samuraivengeance.com #indiegame #samurai #combo #browsergame #gamedev | |
 | Fri Jan 1 | drafts/clips/v5-slowmo.mp4 | Every kill, slowed down. New death animations I just added. Happy New Year. samuraivengeance.com #indiegame #samurai #gamedev #solodev #pixelart | |
+| Sun Jan 3 | drafts/story-clips/indigo-ronin-part5-vo.mp4 | Part 5 of The Indigo Ronin. They called it the Blood Fields. He thought it was the sunset. #samurai #animestory #indiegame #storytime | |
 
 
 ## Extra clip: boss redesign teaser (Dec 24)
