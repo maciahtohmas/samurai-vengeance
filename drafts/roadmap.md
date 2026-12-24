@@ -93,7 +93,7 @@ Maciah: the falling-swords move needs better animation and graphics. Motion redo
 
 1. Blood Rain (Blood Shogun, 30): done Dec 23 on the branch (bg/fx-bloodrain.webp)
 2. Thunder Blades (Storm Daimyo, 50): done Dec 23 on the branch (bg/fx-thunder.webp)
-3. Fire March (Inferno Tengu, 80): flame pillar
+3. Fire March (Inferno Tengu, 80): done Dec 23 on the branch (bg/fx-fire.webp)
 4. Ground Slam (Iron Oni, 10): stone and dust wave
 5. Serpent Coil (Jade Serpent, 40): jade serpent head and body
 6. Royal Ghosts (Ghost Emperor, 70): ghost samurai
