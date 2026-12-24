@@ -23,7 +23,10 @@ for k,sg in enumerate(spec['segs']):
     d=S+'/'+sg['d'];nf=len([f for f in os.listdir(d) if f.endswith('.jpg')])
     a=sg.get('a',0);b=min(sg.get('b',nf),nf)
     for j,i in enumerate(range(a,b)):
-        im=Image.open(f'{d}/f{i:04d}.jpg').convert('RGB').resize((W,H))
+        im=Image.open(f'{d}/f{i:04d}.jpg').convert('RGB')
+        if 'crop' in sg:   # [centre x, centre y, zoom], as fractions of the frame
+            cx,cy,z=sg['crop'];w,h=im.width/z,im.height/z;x=max(0,min(im.width-w,cx*im.width-w/2));y=max(0,min(im.height-h,cy*im.height-h/2));im=im.crop((int(x),int(y),int(x+w),int(y+h)))
+        im=im.resize((W,H),Image.LANCZOS)
         im=cap(im,sg.get('cap'),min(1,j/6) if sg.get('fadein',True) else 1,sg.get('y',170))
         ff.stdin.write(im.tobytes());n+=1;last=im
     ains+=['-i',d+'/audio.wav'];dur=(b-a)/FPS
