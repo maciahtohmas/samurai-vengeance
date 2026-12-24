@@ -98,3 +98,5 @@ Maciah: the falling-swords move needs better animation and graphics. Motion redo
 5. Serpent Coil (Jade Serpent, 40): done Dec 23 on the branch (bg/fx-serpent.webp)
 6. Royal Ghosts (Ghost Emperor, 70): ghost samurai
 7. Void Pull (Void Ronin, 60): void vortex
+
+Boss moves shown more often (Dec 23): a boss opens with his signature move, repeats it at Phase II, shorter gaps. Test bot: about 1 per fight before, about 2 after; Iron Oni went from none to 1.

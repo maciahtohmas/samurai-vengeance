@@ -5247,7 +5247,7 @@ function _roarK(e){   // 0..1 progress through the current roar, or -1
 // used to flip his facing instead, so he turned his back, then patrol
 // turned him round again next frame, which read as a glitch.
 function _bossParried(e,dur){
-  e.stun=e._stunN=dur;e.sw=0;e.vx=0;if(e.sig){e.sig=null;e.sigT=_sigGap(e);}
+  e.stun=e._stunN=dur;e.sw=0;e.vx=0;if(e.sig){e.sig=null;e.sigT=Math.min(120,_sigGap(e));}
   e.face=(P.x+P.w/2)>(e.x+e.w/2)?1:-1;
   e._kbV=-e.face*(dur>=50?4.5:3.2);
 }
@@ -5279,7 +5279,9 @@ function _bossSigs(e){
   const out=[bi];for(let k=1;k<=lap;k++){const m=(bi+k*2)%SIGS.length;if(!out.includes(m))out.push(m);}
   return out;
 }
-function _sigGap(e){return (e.phase===2?230:330)-Math.min(70,Math.floor(lvl/10)*2);}
+// Fights are short, so a boss opens with his move, brings it out again as Phase
+// II starts, and never waits long. A parry that cancels it only delays it.
+function _sigGap(e){return (e.phase===2?170:230)-Math.min(50,Math.floor(lvl/10)*2);}
 function _sigStart(e,cfg){
   const list=_bossSigs(e);let id=list[Math.floor(Math.random()*list.length)];
   if(list.length>1&&id===e._lastSig)id=list[(list.indexOf(id)+1)%list.length];
@@ -5583,12 +5585,12 @@ function updateBoss(e,cfg){
   if(e.atkCD>0)e.atkCD--;
   if(e.swCD>0)e.swCD--;
   // STAGGER after a parried swing: open for a punish.
-  if(e.stun>0){e.stun--;
+  if(e.stun>0){e.stun--;if(e.sigT>0)e.sigT--;
     if(e._kbV){e.x=Math.max(e.patMin??0,Math.min(e.patMax??(VW-e.w),e.x+e._kbV));e._kbV*=.82;if(Math.abs(e._kbV)<.1)e._kbV=0;}
     _updateBossShotHold(e);return;}
   if(!e.vx&&e._walk)e.vx=e._walk;
   if(e.sig){_sigStep(e,cfg);return _updateBossShotHold(e);}
-  if(e.sigT===undefined)e.sigT=lvl<=10?150:90;   // seen early: a good player ends a fight fast
+  if(e.sigT===undefined)e.sigT=lvl<=10?50:35;   // seen early: a good player ends a fight fast
   if(e.sigT>0)e.sigT--;
   else if(!e.sw&&e.shotT>16){_sigStart(e,cfg);return _updateBossShotHold(e);}
   // MELEE SWING. Each boss swings his own weapon when you are in reach: a
@@ -5614,7 +5616,7 @@ function updateBoss(e,cfg){
     return _updateBossShotHold(e);
   }
   patrolStep(e);
-  if(e.hp<e.maxHp*.5&&e.phase===1){e.phase=2;e.vx*=1.6;sfx.special();shake(22);spawnP(e.x+e.w/2,e.y+e.h/2,'#8b0000',35);_phaseTwoFX(e);e.sw=0;e._roarT=e._roarN=ROAR2_T;addFloat(e.x+e.w/2,e.y-12,'PHASE II','#ef4444');}
+  if(e.hp<e.maxHp*.5&&e.phase===1){e.phase=2;e.vx*=1.6;sfx.special();shake(22);spawnP(e.x+e.w/2,e.y+e.h/2,'#8b0000',35);_phaseTwoFX(e);e.sw=0;e.sigT=0;e._roarT=e._roarN=ROAR2_T;addFloat(e.x+e.w/2,e.y-12,'PHASE II','#ef4444');}
   e.shotT--;
   if(e.shotT<=0){
     e.shotT=e.phase===2?38:68;sfx.proj();
