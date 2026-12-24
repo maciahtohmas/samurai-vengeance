@@ -109,7 +109,7 @@ All ten share one rig (BPARTS cells, thigh/shin barrels, coded grey hakama). Pla
 - 10 Iron Oni: keep the build, repaint thighs and skirt.
 - 20 Shadow Twin: slim, fast, the player's dark mirror.
 - 30 Blood Shogun: tall general, huge shoulder guards, long war coat.
-- 40 Jade Serpent: snake from the waist down, no legs. FIRST, prompt sent Dec 24.
+- 40 Jade Serpent: snake from the waist down, no legs. DONE Dec 24: bg/boss4-rig.webp, BOSS_RIGS + _rigSerpent.
 - 50 Storm Daimyo: ring of thunder drums on his back.
 - 60 Void Ronin: thin wanderer, straw hat, torn robe.
 - 70 Ghost Emperor: floats, no legs, trailing robes.
@@ -119,4 +119,4 @@ All ten share one rig (BPARTS cells, thigh/shin barrels, coded grey hakama). Pla
 
 ## Splash and main menu art (Dec 24, Maciah asked)
 
-Wide screens already use the painted key art (splash-keyart.jpg) and look strong. Gaps: (1) the upright phone splash still shows an old gameplay clip with the old art, needs its own tall key art; (2) the main menu has almost no picture behind it and uses emoji icons, needs a painted backdrop (wide and tall) and painted icons for the difficulty cards and buttons. Order: Jade Serpent sheet, then tall splash, then menu backdrop, then menu icons.
+Wide screens already use the painted key art (splash-keyart.jpg) and look strong. Gaps: (1) the upright phone splash still shows an old gameplay clip with the old art, needs its own tall key art; (2) the main menu has almost no picture behind it and uses emoji icons, needs a painted backdrop (wide and tall) and painted icons for the difficulty cards and buttons. Tall splash DONE Dec 24 (bg/splash-tall.webp). Next: menu backdrop, then menu icons.

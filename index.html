@@ -240,22 +240,19 @@ canvas{
 
 /* ── MENU ── */
 #menu .ov-bg{background:radial-gradient(ellipse at 50% 35%,rgba(120,10,30,.7),rgba(0,0,10,.97));}
-/* Splash on phones held upright: the boss fight plays full screen behind
-   the title. Wide screens keep the painted art, which fills them. */
-#splashVid,#splashCap,#splashShade,#splashTitle,#splashArt{display:none;}
+/* Splash on phones held upright: a tall painting of the same duel
+   as the wide art, with dark room for the title and the Play button. */
+#splashCap,#splashShade,#splashTitle,#splashArt{display:none;}
 @media (orientation:portrait){
-  /* A still from the clip, so a slow connection never shows a black screen. */
-  #splashArt{display:block;position:absolute;inset:0;background:#000 url(bg/attract-tall.jpg) center/cover no-repeat;}
-  #splashVid{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease;}
-  #splashVid.on{opacity:1;}
-  #splashShade{display:block;position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.35) 36%,rgba(0,0,0,.1) 58%,rgba(0,0,0,.75) 100%);pointer-events:none;}
-  #splashTitle{display:block;position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 12vh);text-align:center;padding:0 16px;pointer-events:none;}
+  #splashArt{display:block;position:absolute;inset:0 0 var(--gdprLift,0px);background:#000 url(bg/splash-tall.webp) 78% 50%/cover no-repeat;}
+  #splashShade{display:block;position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.2) 26%,rgba(0,0,0,0) 45%,rgba(0,0,0,0) 72%,rgba(0,0,0,.7) 100%);pointer-events:none;}
+  #splashTitle{display:block;position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 4.5vh);text-align:center;padding:0 16px;pointer-events:none;}
   #splashTitle .jp{font-family:'Noto Serif JP',serif;font-size:12px;letter-spacing:.8em;color:rgba(220,180,80,.65);margin-bottom:10px;}
   #splashTitle .en{margin:0;font-family:'Cinzel Decorative',Georgia,serif;font-weight:700;font-size:clamp(40px,12vw,92px);line-height:.9;background:linear-gradient(180deg,#fff5cc 0%,#e8c840 35%,#c9952a 70%,#6b4a0a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 18px rgba(0,0,0,.9));}
   #splashTitle .rule{width:min(260px,60vw);height:1px;margin:14px auto;background:linear-gradient(90deg,transparent,rgba(220,180,80,.7),transparent);}
   #splashTitle .sub{font-family:Georgia,serif;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,235,190,.8);}
-  #splashCap{display:block;position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + max(196px,var(--gdprLift,0px) + 112px));font-family:Georgia,serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(240,200,110,.85);text-align:center;}
-  #splashPlay{bottom:calc(env(safe-area-inset-bottom,0px) + max(112px,var(--gdprLift,0px) + 28px)) !important;}
+  #splashCap{display:block;position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + max(24px,var(--gdprLift,0px) + 6px));font-family:Georgia,serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(240,200,110,.85);text-align:center;}
+  #splashPlay{bottom:calc(env(safe-area-inset-bottom,0px) + max(56px,var(--gdprLift,0px) + 34px)) !important;}
 }
 /* Wide screens: the finishing-cut key art fills the screen with the title
    over the dark sky at the top. It's a CSS background so phones held
@@ -270,6 +267,11 @@ canvas{
   #splashTitle .rule{width:min(320px,40vw);height:1px;margin:12px auto;background:linear-gradient(90deg,transparent,rgba(220,180,80,.7),transparent);}
   #splashTitle .sub{font-family:Georgia,serif;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,235,190,.85);}
   #splashPlay{bottom:calc(env(safe-area-inset-bottom,0px) + max(28px,var(--gdprLift,0px) + 12px)) !important;}
+}
+/* Shorter upright screens: the slogan would land on the oni's club. */
+@media (orientation:portrait) and (min-aspect-ratio:1/2){
+  #splashTitle{top:calc(env(safe-area-inset-top,0px) + 3vh);}
+  #splashTitle .sub,#splashTitle .rule{display:none;}
 }
 /* Attract loop: a real boss fight plays faintly behind the menu. */
 #menuVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;pointer-events:none;filter:saturate(.85) blur(.6px);}
@@ -1113,10 +1115,9 @@ canvas{
     <!-- On a phone held upright the art was a thin strip with black above and
          below. There the boss fight plays full screen behind the title. -->
     <div id="splashArt" aria-hidden="true"></div>
-    <video id="splashVid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <div id="splashShade"></div>
     <div id="splashTitle"><div class="jp">侍の復讐</div><div class="en">SAMURAI<br> VENGEANCE</div><div class="rule"></div><div class="sub">Honor. Sacrifice. Retribution.</div></div>
-    <div id="splashCap">Real gameplay &middot; Free &middot; No download</div>
+    <div id="splashCap">Free &middot; No download</div>
     <div id="splashPlay" style="position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);left:0;right:0;text-align:center;cursor:pointer;z-index:2;">
       <div style="display:inline-block;border:1px solid rgba(220,180,80,.6);padding:12px 36px;border-radius:4px;background:rgba(0,0,0,.7);font-family:Georgia,serif;font-size:clamp(12px,3.4vw,15px);color:#fbbf24;letter-spacing:.25em;text-transform:uppercase;animation:pulse 2s ease-in-out infinite;">▸ Play Now</div>
       <div style="margin-top:10px;font-family:Georgia,serif;font-size:12px;color:rgba(255,255,255,.45);letter-spacing:.15em;">Tap anywhere to start</div>
@@ -2943,7 +2944,7 @@ function _vsSetup(bi,name){
     (function paint(){
       const atl=_bossAtlas[bi]||(tries>=40?_bossAtlas[0]:null);
       if(atl){
-        const p=BPARTS.head,s=Math.min(240/p[2],240/p[3]);
+        const p=_bossParts(atl).head,s=Math.min(240/p[2],240/p[3]);
         const rg=c.createRadialGradient(150,160,10,150,160,170);rg.addColorStop(0,'rgba(160,20,20,.55)');rg.addColorStop(1,'rgba(0,0,0,0)');
         c.fillStyle=rg;c.fillRect(0,0,300,300);
         c.drawImage(atl,p[0],p[1],p[2],p[3],150-p[2]*s/2,160-p[3]*s/2,p[2]*s,p[3]*s);
@@ -6787,7 +6788,7 @@ function _loadAtlas(list,onReady,label){
       return;
     }
     const src=list[i++],im=new Image();
-    im.onload=()=>{onReady(im);console.log('[parts] '+label+' atlas loaded from '+src);};
+    im.onload=()=>{im._rig=(typeof BOSS_RIGS!=='undefined'&&BOSS_RIGS[src])||null;onReady(im);console.log('[parts] '+label+' atlas loaded from '+src);};
     im.onerror=next;
     im.src=src;
   };
@@ -6815,7 +6816,7 @@ const BOSS_ATLAS_SRC = [
   null,                                                   // 0 = Iron Oni, already loaded
   ['boss2-parts.png','sprites/boss2-parts.png'],          // Shadow Twin
   ['boss3-parts.png','sprites/boss3-parts.png'],          // Blood Shogun
-  ['boss4-parts.png','sprites/boss4-parts.png'],          // Jade Serpent
+  ['bg/boss4-rig.webp','boss4-parts.png'],                // Jade Serpent: own rig, see BOSS_RIGS
   ['boss5-parts.png','sprites/boss5-parts.png'],          // Storm Daimyo
   ['boss6-parts.png','sprites/boss6-parts.png'],          // Void Ronin
   ['boss7-parts.png','sprites/boss7-parts.png'],          // Ghost Emperor
@@ -6823,6 +6824,21 @@ const BOSS_ATLAS_SRC = [
   ['boss9-parts.png','sprites/boss9-parts.png'],          // Titan Samurai
   ['boss10-parts.png','sprites/boss10-parts.png'],        // Death Itself
 ];
+// Bosses with a body of their own. The sheet's file name picks the rig, so if
+// it fails to load the old sheet still draws on the shared body.
+const BOSS_RIGS={
+  'bg/boss4-rig.webp':{draw:(e,k)=>_rigSerpent(e,k),barY:-19,orb:.75,parts:{   // cobra from the waist down
+    club    :[  0,  0,673,162, .325,.452],
+    snake   :[  0,166,300,255, .500,.984],   // pivot on the ground under the coil
+    torso   :[304,166,247,274, .632,.801],   // pivot at the sash
+    head    :[  0,444,270,204, .402,.959],   // pivot at the base of the neck
+    orb     :[274,444,179,158, .499,.497],
+    tail    :[  0,652,280,138, .958,.539],   // pivot where it leaves the coil
+    forearm :[284,652,264, 99, .093,.485],
+    guard   :[  0,794,150,124, .648,.266],   // shoulder plate, drawn over the arm
+    uparm   :[154,794,107,164, .600,.161]}}
+};
+function _bossParts(im){return im&&im._rig?im._rig.parts:BPARTS;}
 const _bossAtlas = {};          // boss index -> loaded Image
 let _bossAtlasWanted = 0;
 
@@ -6874,7 +6890,8 @@ function drawAPart(n,x,y,rot,sc,alpha){
   _blitF(_apartsImg,p,x,y,rot,(sc||1)*APART_SCALE,alpha);
 }
 function drawBPart(n,x,y,rot,sc,alpha){
-  const p=BPARTS[n];if(!p||!_bpartsReady)return;
+  const p=_bossParts(_bpartsImg)[n];if(!p||!_bpartsReady)return;
+  if(_bpartsImg._rig&&n==='orb')sc=(sc||1)*_bpartsImg._rig.orb/BPART_SCALE*.18;
   _blitF(_bpartsImg,p,x,y,rot,(sc||1)*BPART_SCALE,alpha);
 }
 // Scenery piece anchored at BOTTOM CENTRE — props meet the floor, so that is
@@ -8721,7 +8738,7 @@ function _clothOf(im){
   if(im._cloth)return im._cloth;
   let r=40,g=36,b=46;
   try{
-    const p=BPARTS.torso,c=document.createElement('canvas');c.width=c.height=24;
+    const p=_bossParts(im).torso,c=document.createElement('canvas');c.width=c.height=24;
     const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,p[0],p[1],p[2],p[3],0,0,24,24);
     const d=x.getImageData(0,0,24,24).data;let n=0;r=g=b=0;
     for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;r+=d[i];g+=d[i+1];b+=d[i+2];n++;}
@@ -8730,6 +8747,51 @@ function _clothOf(im){
   const f=(k,m)=>Math.round(Math.min(255,k*m));
   im._cloth={dark:`rgb(${f(r,.38)},${f(g,.38)},${f(b,.38)})`,mid:`rgb(${f(r,.8)},${f(g,.8)},${f(b,.8)})`};
   return im._cloth;
+}
+// Jade Serpent: a cobra from the waist down. The coil stays planted and the
+// whole upper body sways off it, rears back for a wind-up and strikes forward,
+// so his tell is the snake's own. Same timing values as the shared body.
+function _rigSerpent(e,k){
+  const im=_bpartsImg,P2=im._rig.parts,B=(n,x,y,r,s,a)=>_blitF(im,P2[n],x,y,r,s,a);
+  const mv=Math.min(1,Math.abs(e.vx)/1.2),sp=k.p2?1.5:1,GY=110.5;
+  // The shared body sinks into the ground to kneel; a snake sinks into its coil.
+  gx.translate(0,-e.h*.14*k.kneelS-(e._kneel?e.h*.16:0));
+  const low=Math.max(k.kneelS,e._kneel?1:0);
+  const sway=Math.sin(e.an*.045*sp)*.05+Math.sin(e.an*.13)*.07*mv;
+  const lean=sway-k.back*(1-k.cut)*.26+k.cut*.34-k.wind*.16+k.thr*.22+k.push*k.hurt*.14-k.R2*.12+k.G*.08-k.knock*.34+k.Rg*.07+low*.12;
+  const sy=(1-low*.30-k.G*.10+k.R*.05-k.back*(1-k.cut)*.05)*(1+Math.sin(e.an*.05*sp)*.012);
+  const top=54*sy,tx=6+lean*top,ty=GY-top;                      // where the waist sits
+  // tail, curling behind him; it whips when he strikes
+  if(e._tl==null){e._tl=0;e._tlV=0;}
+  e._tlV+=((k.cut-k.back)*.5+k.hurt*.3+k.R*.3-e._tl)*.10;e._tlV*=.84;e._tl+=e._tlV;
+  B('tail',-20,GY-11,Math.sin(e.an*.06*sp)*.10+e._tl*.6+.06,.20,FAR);
+  // body: planted at the ground, sheared so the top carries the waist
+  gx.save();gx.translate(0,GY);gx.transform(1,0,-lean,sy,0,0);B('snake',0,0,0,.222,1);gx.restore();
+  gx.save();gx.translate(tx,ty+3);
+  gx.rotate(lean*.75+k.cut*.10);
+  const SXX=-7.5,SYY=-33;
+  const armR=-.30-k.wind*1.5-k.thr*k.thr*1.3-k.back*2.35+k.cut*3.0+k.kneelS*.8-k.knock*2.0+k.hurt*.4+k.R*.5+k.G*.25+k.Rg*.2*(1-k.back)*(1-k.wind)+Math.sin(e.an*.045)*.04;
+  const elR=.62-k.wind*.3-k.back*.25-k.cut*.35+k.hurt*.3+k.R*.25,two=e.sw?Math.max(k.back,k.cut):0;
+  const UA=17.5,FA=26;
+  // far arm: open guard, or both hands on the shaft for a swing
+  gx.save();gx.translate(9+two*-8,SYY+1);gx.rotate((-.35-k.R*1.0-k.Rg*.3)*(1-two)+(armR+.10)*two);
+  B('uparm',0,0,0,.145,FAR);gx.translate(0,UA);gx.rotate(.55*(1-two)+(elR-.05)*two);B('forearm',0,0,0,.118,FAR);gx.restore();
+  B('torso',0,0,k.push*k.hurt*.05,.198,1);
+  B('head',1.5+k.R*2,-44,-lean*.55+k.wind*.10-k.back*.12+k.cut*.22+k.push*k.hurt*.16-k.R2*.34+k.G*.18+Math.sin(e.an*.07*sp)*.05,.150,1);
+  if(k.p2){gx.save();gx.globalCompositeOperation='lighter';B('orb',9,-61,-e.an*.04,.05,.45+Math.sin(e.an*.3)*.15);gx.restore();}
+  // weapon arm, tucked under the shoulder plate
+  gx.save();gx.translate(SXX,SYY);gx.rotate(armR);
+  B('uparm',0,0,0,.145,1);gx.translate(0,UA);gx.rotate(elR);
+  const wR=-.42+k.wind*.5+k.thr*.35-k.back*.35+k.cut*.15+k.hurt*.3+k.R*.5+k.G*.25;
+  B('club',FA,1,wR,.142,1);B('forearm',0,0,0,.118,1);
+  if(e.sw&&k.sT>k.WU-8&&k.sT<=k.WU){gx.save();gx.translate(FA,1);gx.rotate(wR);gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(k.WU-k.sT)/8;
+    const gl=gx.createRadialGradient(58,-6,0,58,-6,16);gl.addColorStop(0,'rgba(255,255,255,1)');gl.addColorStop(1,'rgba(255,255,255,0)');gx.fillStyle=gl;gx.fillRect(40,-24,36,36);gx.restore();}
+  gx.restore();
+  B('guard',-9,-47,Math.max(-.5,Math.min(.25,(armR+.3)*.22)),.198,1);
+  gx.restore();
+  if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const t=(k.sT-k.WU)/12;
+    _crescent(30,30,62,-1.9+t*.4,-1.9+Math.min(1,t*1.6)*3.0,16,'225,245,228','rgb(60,170,95)',1-Math.max(0,t-.6)/.4,1,e.an,'boss',-1.9,1.1);}
+  if(k.wind>.15){const g=(k.wind-.15)/.85;drawBPart('orb',30,48,e.an*.06,.35+g*.5,g*.95);}
 }
 function drawBoss(e){
   gx.save();gx.translate(e.x+e.w/2,e.y);gx.scale(e.face,1);
@@ -8767,7 +8829,7 @@ function drawBoss(e){
     const stun=(e.stun||0)/(e._stunN||50);
     const st=Math.sin(e.an*.10);
     const gait=Math.abs(e.vx)>.1?st:0;
-    if(gait&&gState==='playing'){const _k=Math.round(e.an*.1/Math.PI);if(_k!==e._stK){e._stK=_k;try{sfx.step();}catch(err){}}}
+    if(gait&&gState==='playing'&&!_bpartsImg._rig){const _k=Math.round(e.an*.1/Math.PI);if(_k!==e._stK){e._stK=_k;try{sfx.step();}catch(err){}}}
     // Roar: gather (head down, sink) then head thrown back, chest open, club
     // planted, far arm flung wide; then settle back to guard.
     const rk=_roarK(e),G=rk<0?0:_sm(rk/.25)*(1-_sm((rk-.26)/.08)),R=rk<0?0:_sm((rk-.28)/.08)*(1-_sm((rk-.84)/.16));
@@ -8805,6 +8867,12 @@ function drawBoss(e){
     // Enraged: the whole figure runs hotter and breathes harder.
     if(p2){gx.translate(Math.sin(e.an*.5)*.8,0);}
     if(Rg){gx.translate(Rg*2,Rg*3);gx.translate(0,110);gx.rotate(.06*Rg);gx.translate(0,-110);}
+
+    if(_bpartsImg._rig){
+      _bpartsImg._rig.draw(e,{p2,wind,back,cut,thr,hurt,push:_push,R,R2,G,Rg,knock,kneelS,sT,WU});
+      gx.save();gx.translate(0,26+_bpartsImg._rig.barY);gx.scale(e.face,1);drawBossHpBar(e);gx.restore();
+      gx.restore();return;
+    }
 
     // Cloth under the armour. The rig is separate plates with nothing between
     // them, so as he walks the hips and knees open up and the background shows
@@ -12144,7 +12212,7 @@ function _codexPic(bi,cb){
   const paint=atl=>{try{const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d');
     x.fillStyle='#120608';x.fillRect(0,0,300,300);
     const rg=x.createRadialGradient(150,160,10,150,160,170);rg.addColorStop(0,'rgba(160,20,20,.55)');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,300,300);
-    const p=BPARTS.head,s=Math.min(240/p[2],240/p[3]);x.drawImage(atl,p[0],p[1],p[2],p[3],150-p[2]*s/2,160-p[3]*s/2,p[2]*s,p[3]*s);
+    const p=_bossParts(atl).head,s=Math.min(240/p[2],240/p[3]);x.drawImage(atl,p[0],p[1],p[2],p[3],150-p[2]*s/2,160-p[3]*s/2,p[2]*s,p[3]*s);
     _codexPics[bi]=c.toDataURL('image/png');cb(_codexPics[bi]);}catch(e){cb(null);}};
   if(_bossAtlas[bi])return paint(_bossAtlas[bi]);
   try{const list=BOSS_ATLAS_SRC[bi];if(!list)return cb(null);_loadAtlas(list,im=>{_bossAtlas[bi]=im;paint(im);});}catch(e){cb(null);}
@@ -13205,29 +13273,6 @@ requestAnimationFrame(()=>{
 
 
 
-// Gameplay clip on the splash, phones held upright only. Stops once the
-// player is past the splash.
-(function(){
-  const v=document.getElementById('splashVid'),a=document.getElementById('authScreen');if(!v||!a)return;
-  let ok=true;
-  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok=false;}catch(e){}
-  try{if(navigator.connection&&navigator.connection.saveData)ok=false;}catch(e){}
-  if(!ok)return;
-  let loaded=false;const mq=matchMedia('(orientation: portrait)');
-  function sync(){
-    const show=a.classList.contains('active')&&mq.matches&&!document.hidden;
-    if(show){
-      if(!loaded){loaded=true;
-        v.innerHTML='<source src="/bg/attract-tall.webm" type="video/webm"><source src="/bg/attract-tall.mp4" type="video/mp4">';
-        v.addEventListener('playing',()=>v.classList.add('on'),{once:true});v.load();}
-      const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});
-    }else if(!v.paused)v.pause();
-  }
-  new MutationObserver(sync).observe(a,{attributes:true,attributeFilter:['class']});
-  document.addEventListener('visibilitychange',sync);
-  try{mq.addEventListener('change',sync);}catch(e){}
-  sync();
-})();
 // Attract loop behind the main menu. Loads only once the menu is on screen,
 // plays only while it is, and stays off for reduced motion or data saver.
 (function(){
