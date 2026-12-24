@@ -59,6 +59,13 @@
 @media (hover:hover) and (pointer:fine){
 .brand:hover{color:var(--gold-lt)}
 }
+/* The painted touch buttons, same picture the game uses. */
+.kb{position:relative;display:inline-block;flex:none;width:2.9em;height:2.9em;margin:-.5em 0;vertical-align:middle;background:url(/bg/btns.webp) 0 0/600% 200% no-repeat;}
+.kb::after{content:'';position:absolute;inset:22%;background:url(/bg/btns.webp) 0 100%/600% 200% no-repeat;}
+.kb-atk{background-position-x:40%;}.kb-ki{background-position-x:60%;}
+.kb-left::after,.kb-right::after{background-position:80% 0;}.kb-right::after{transform:scaleX(-1);}
+.kb-jump::after{background-position:100% 0;}.kb-down::after{background-position:100% 100%;}
+.kb-atk::after{background-position:20% 100%;}.kb-dash::after{background-position:40% 100%;}.kb-ki::after{background-position:60% 100%;}
 </style>
 <!--sitenav-css-->
 <style>
@@ -116,7 +123,7 @@
 <table>
 <tr><th>Input</th><th>Parry</th></tr>
 <tr><td>Keyboard</td><td>Q or E</td></tr>
-<tr><td>Touch</td><td>The shield button (&#128737;) on the right-hand pad</td></tr>
+<tr><td>Touch</td><td><i class="kb kb-parry"></i> The shield button on the right-hand pad</td></tr>
 </table>
 <p>Older builds put the parry on S. S is now the standard WASD down key, so holding S (or the down arrow) drops you through a platform instead. If your fingers still reach for S, that is why nothing happens.</p>
 <p>One press gives you one parry. The window opens the moment the key goes down and runs for a fixed time. Holding the key does not keep it open, and you have to let go and press again before the next parry can start. The help screen says "hold", and holding is fine, but think of it as a timed press.</p>

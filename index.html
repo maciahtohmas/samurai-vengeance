@@ -190,6 +190,8 @@ canvas{
 #comboBar{background:linear-gradient(90deg,#7a4300,#d97706,#fbbf24);}
 #chainDots{display:flex;gap:3px;margin:2px 0 0 23px;}
 #bossHpRow{margin-top:2px;}
+/* The finishing move's title owns the top of the screen. */
+.tdm #bossHpRow,.tdm #combo{visibility:hidden;}
 .coin-hud{font-size:clamp(12px,2.2vw,13px);color:#fbbf24;margin-top:5px;}
 
 /* ── COMBO ── */
@@ -508,6 +510,35 @@ canvas{
    the Ki blue, so the two readiness states never get confused. */
 .tb.parry-rdy{background:rgba(251,191,36,.22);border-color:rgba(251,191,36,.75);box-shadow:0 0 16px rgba(251,191,36,.45);}
 .tb.parry-cd{opacity:.38;}
+/* Painted buttons (bg/btns.webp, 6x2: iron plate, gold plate, attack plate, Ki
+   plate, left, up / shield, slash, dash, Ki, flame, down). The finisher prompt
+   draws from the same sheet, so what it shows is the button to press. .pb goes
+   on once the picture has loaded; until then the drawn glyphs above stand in. */
+.pb .tb,.pb .tb:active,.pb .tb.ki-rdy{background:none;border-color:transparent;}
+.pb .tb::before{content:'';position:absolute;inset:-17.6%;background:url(bg/btns.webp) 0 0/600% 200% no-repeat;pointer-events:none;}
+.pb .tb .gi{position:relative;width:75%;height:75%;background:url(bg/btns.webp) 0 100%/600% 200% no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8));}
+.pb .tb .gi use{display:none;}
+.pb #bLeft .gi,.pb #bRight .gi{background-position:80% 0;}
+.pb #bLeft .gi{transform:none !important;}.pb #bRight .gi{transform:scaleX(-1) !important;}
+.pb #bDown .gi{background-position:100% 100%;transform:none !important;}
+.pb #bDown{opacity:.85;}
+.pb #bJump .gi{background-position:100% 0;}
+.pb #bAtk .gi{background-position:20% 100%;width:80%;height:80%;}
+.pb #bDash .gi{background-position:40% 100%;}
+.pb #bSpc .gi{background-position:60% 100%;}.pb #bSpc.fl-rdy .gi{background-position:80% 100%;}
+.pb .tb:active::before,.pb .tb.parry-rdy::before{background-position-x:20%;}
+.pb #bAtk::before,.pb #bAtk:active::before{background-position-x:40%;}
+.pb #bSpc::before,.pb #bSpc:active::before{background-position-x:60%;}
+.pb #bSpc.fl-rdy::before{filter:hue-rotate(172deg) saturate(1.7);}
+.pb .tb:active .gi,.pb #bAtk:active::before{filter:brightness(1.35);}
+/* The same buttons, small, for instructions: <i class="kb kb-parry"></i> */
+.kb{position:relative;display:inline-block;flex:none;width:2.9em;height:2.9em;margin:-.5em 0;vertical-align:middle;background:url(bg/btns.webp) 0 0/600% 200% no-repeat;}
+.kb::after{content:'';position:absolute;inset:22%;background:url(bg/btns.webp) 0 100%/600% 200% no-repeat;}
+.kb-atk{background-position-x:40%;}.kb-ki{background-position-x:60%;}
+.kb-left::after,.kb-right::after{background-position:80% 0;}.kb-right::after{transform:scaleX(-1);}
+.kb-jump::after{background-position:100% 0;}.kb-down::after{background-position:100% 100%;}
+.kb-atk::after{background-position:20% 100%;}.kb-dash::after{background-position:40% 100%;}.kb-ki::after{background-position:60% 100%;}
+.ci{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;background:url(bg/hud-icons.webp) 42.857% 0/800% 100% no-repeat;}
 
 /* ── NOTIF ── */
 #notif{position:fixed;top:clamp(60px,10vh,80px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);width:max-content;background:rgba(0,0,0,.92);border:1px solid rgba(220,180,80,.3);color:#fbbf24;font-size:clamp(12px,2.2vw,12px);letter-spacing:.2em;padding:7px 18px;border-radius:2px;display:none;z-index:600;white-space:normal;text-align:center;line-height:1.5;}
@@ -580,6 +611,7 @@ canvas{
 .tut-slide{display:none;text-align:center;animation:fadeIn .3s ease;}
 .tut-slide.on{display:block;}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.tut-icon .kb{font-size:.6em;}
 .tut-icon{font-size:clamp(36px,10vw,56px);margin-bottom:10px;}
 .tut-title{font-family:'Cinzel Decorative',serif;font-size:clamp(13px,3.2vw,18px);color:#fbbf24;margin-bottom:7px;letter-spacing:.06em;}
 .tut-desc{font-size:clamp(12px,2vw,12px);color:rgba(255,255,255,.55);line-height:1.65;letter-spacing:.04em;margin-bottom:12px;}
@@ -1314,11 +1346,13 @@ canvas{
     <div style="margin-bottom:16px;">
       <div style="font-size:12px;color:rgba(220,180,80,.8);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:4px;">📱 Mobile Buttons</div>
       <table style="width:100%;border-collapse:collapse;font-size:12px;">
-        <tr><td style="padding:5px 4px;color:rgba(255,255,255,.4);width:40%;">▲ Jump</td><td style="padding:5px 4px;color:#fff;">Tap twice for double jump</td></tr>
-        <tr style="background:rgba(255,255,255,.03);"><td style="padding:5px 4px;color:rgba(255,255,255,.4);">⚔ Attack</td><td style="padding:5px 4px;color:#fff;">Tap to slash</td></tr>
-        <tr><td style="padding:5px 4px;color:rgba(255,255,255,.4);">💨 Dash</td><td style="padding:5px 4px;color:#fff;">Quick invincible dash</td></tr>
-        <tr style="background:rgba(255,255,255,.03);"><td style="padding:5px 4px;color:rgba(255,255,255,.4);">🛡 Parry</td><td style="padding:5px 4px;color:#fff;">Tap to deflect attacks</td></tr>
-        <tr><td style="padding:5px 4px;color:rgba(255,255,255,.4);">💥 Ki</td><td style="padding:5px 4px;color:#fff;">Shows when Ki bar is full</td></tr>
+        <tr><td style="padding:7px 4px;color:rgba(255,255,255,.7);width:46%;white-space:nowrap;"><i class="kb kb-left"></i><i class="kb kb-right"></i> <span>Move</span></td><td style="padding:7px 4px;color:#fff;">Hold to run</td></tr>
+        <tr style="background:rgba(255,255,255,.03);"><td style="padding:7px 4px;color:rgba(255,255,255,.7);width:46%;white-space:nowrap;"><i class="kb kb-jump"></i> <span>Jump</span></td><td style="padding:7px 4px;color:#fff;">Tap twice for double jump</td></tr>
+        <tr><td style="padding:7px 4px;color:rgba(255,255,255,.7);width:46%;white-space:nowrap;"><i class="kb kb-atk"></i> <span>Attack</span></td><td style="padding:7px 4px;color:#fff;">Tap to slash</td></tr>
+        <tr style="background:rgba(255,255,255,.03);"><td style="padding:7px 4px;color:rgba(255,255,255,.7);width:46%;white-space:nowrap;"><i class="kb kb-dash"></i> <span>Dash</span></td><td style="padding:7px 4px;color:#fff;">Quick invincible dash</td></tr>
+        <tr><td style="padding:7px 4px;color:rgba(255,255,255,.7);width:46%;white-space:nowrap;"><i class="kb kb-parry"></i> <span>Parry</span></td><td style="padding:7px 4px;color:#fff;">Tap to deflect attacks</td></tr>
+        <tr style="background:rgba(255,255,255,.03);"><td style="padding:7px 4px;color:rgba(255,255,255,.7);width:46%;white-space:nowrap;"><i class="kb kb-ki"></i> <span>Ki</span></td><td style="padding:7px 4px;color:#fff;">Shows when Ki bar is full</td></tr>
+        <tr><td style="padding:7px 4px;color:rgba(255,255,255,.7);width:46%;white-space:nowrap;"><i class="kb kb-down"></i> <span>Drop through</span></td><td style="padding:7px 4px;color:#fff;">Hold to drop through a platform</td></tr>
       </table>
     </div>
 
@@ -1482,20 +1516,20 @@ canvas{
   <div class="panel">
     <button class="pclose" onclick="closeP('shopP')">×</button>
     <h2>Dojo</h2>
-    <div class="urow"><div class="uinfo"><h3>Vitality</h3><p>Max HP +20</p><div class="ulvl">LVL <span id="hpLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('hp')">🪙 <span id="phHp">100</span></button></div>
-    <div class="urow"><div class="uinfo"><h3>Strength</h3><p>Slash Damage +12</p><div class="ulvl">LVL <span id="dmgLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('dmg')">🪙 <span id="phDmg">150</span></button></div>
-    <div class="urow"><div class="uinfo"><h3>Spirit</h3><p>Ki Gain Rate</p><div class="ulvl">LVL <span id="sprLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('spr')">🪙 <span id="phSpr">200</span></button></div>
-    <div class="urow"><div class="uinfo"><h3>Swiftness</h3><p>Dash Distance</p><div class="ulvl">LVL <span id="dshLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('dsh')">🪙 <span id="phDsh">120</span></button></div>
-    <div class="urow"><div class="uinfo"><h3>Iron Guard</h3><p>Parry Window</p><div class="ulvl">LVL <span id="pryLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('pry')">🪙 <span id="phPry">180</span></button></div>
+    <div class="urow"><div class="uinfo"><h3>Vitality</h3><p>Max HP +20</p><div class="ulvl">LVL <span id="hpLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('hp')"><i class="ci"></i> <span id="phHp">100</span></button></div>
+    <div class="urow"><div class="uinfo"><h3>Strength</h3><p>Slash Damage +12</p><div class="ulvl">LVL <span id="dmgLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('dmg')"><i class="ci"></i> <span id="phDmg">150</span></button></div>
+    <div class="urow"><div class="uinfo"><h3>Spirit</h3><p>Ki Gain Rate</p><div class="ulvl">LVL <span id="sprLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('spr')"><i class="ci"></i> <span id="phSpr">200</span></button></div>
+    <div class="urow"><div class="uinfo"><h3>Swiftness</h3><p>Dash Distance</p><div class="ulvl">LVL <span id="dshLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('dsh')"><i class="ci"></i> <span id="phDsh">120</span></button></div>
+    <div class="urow"><div class="uinfo"><h3>Iron Guard</h3><p>Parry Window</p><div class="ulvl">LVL <span id="pryLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('pry')"><i class="ci"></i> <span id="phPry">180</span></button></div>
     <div style="margin:10px 0 4px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px;">
       <div style="font-size:12px;color:rgba(220,180,80,.7);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px;">🔥 Techniques</div>
-      <div class="urow"><div class="uinfo"><h3>Flame Blade</h3><p id="flameDesc">With half a Ki meter, press Special to set your blade alight for 9 s. Cuts hit harder and burn.</p></div><button class="ubuy" id="flameBuy" onclick="buyFlame()">🪙 600</button></div>
+      <div class="urow"><div class="uinfo"><h3>Flame Blade</h3><p id="flameDesc">With half a Ki meter, press Special to set your blade alight for 9 s. Cuts hit harder and burn.</p></div><button class="ubuy" id="flameBuy" onclick="buyFlame()"><i class="ci"></i> 600</button></div>
     </div>
     <div style="margin:10px 0 4px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px;">
       <div style="font-size:12px;color:rgba(220,180,80,.7);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px;">⚗ Consumables</div>
-      <div class="urow"><div class="uinfo"><h3>🧪 Health Potion</h3><p>Restore 50% HP right now</p></div><button class="ubuy" onclick="buyPotion()">🪙 80</button></div>
+      <div class="urow"><div class="uinfo"><h3>🧪 Health Potion</h3><p>Restore 50% HP right now</p></div><button class="ubuy" onclick="buyPotion()"><i class="ci"></i> 80</button></div>
     </div>
-    <div class="shop-g">🪙 <span id="shopG">0</span></div>
+    <div class="shop-g"><i class="ci"></i> <span id="shopG">0</span></div>
   </div>
 </div>
 
@@ -2541,7 +2575,10 @@ const TD_PATHS={
   parry:[new Path2D('M12 2.2 V21.8 C7.4 20 4 16.4 4 11.4 V5.2 Z'),new Path2D('M12 2.2 L20 5.2 V11.4 C20 16.4 16.6 20 12 21.8 C7.4 20 4 16.4 4 11.4 V5.2 Z')],
   jump:[new Path2D('M12 1.6 C14.8 6.3 18.3 12.4 20.8 18.4 C17.7 16.4 14.8 15.4 12 15.4 C9.2 15.4 6.3 16.4 3.2 18.4 C5.7 12.4 9.2 6.3 12 1.6 Z')]
 };
+const TD_CELL={atk:7,parry:6,jump:5};
+function _btnArt(g,i,x,y,s){g.drawImage(_pbt.img,(i%6)*200,(i/6|0)*200,200,200,x-s/2,y-s/2,s,s);}
 function _tdIcon(g,k,x,y,r,col){
+  if(_pbt.ok){_btnArt(g,TD_CELL[k],x,y,r*(k==='atk'?1.62:1.5));return;}
   const P2=TD_PATHS[k];
   if(!P2){g.fillStyle=col;g.font='700 '+Math.round(r*.95)+'px system-ui,sans-serif';g.fillText(TD_ICONS[k],x,y+1);return;}
   const s=r*(k==='atk'?1.5:1.1)/24;g.save();g.translate(x-12*s,y-12*s);g.scale(s,s);g.fillStyle=col;
@@ -2756,6 +2793,7 @@ function _drawCutin(g,W,H){
 }
 function _drawFight(){
   const g=fx,W=VW,H=VH;
+  document.documentElement.classList.toggle('tdm',!!(_todome||_fin||_inkFX));
   _finDrawOverlay(g,W,H);
   if(_todome){
     const T=_todome,e=T.e,k=Math.min(1,T.a/14);
@@ -2775,10 +2813,14 @@ function _drawFight(){
     const n=T.seq.length,r=Math.min(30,H*.06),gap=r*2.9,x0=W/2-gap*(n-1)/2,y=H*.42;
     for(let i=0;i<n;i++){
       const x=x0+i*gap,done=i<T.idx,cur=i===T.idx;
-      g.beginPath();g.arc(x,y,r,0,Math.PI*2);
-      g.fillStyle=done?'rgba(232,184,74,.95)':'rgba(10,8,12,.85)';g.fill();
       const live=T.ready<=0,miss=cur&&T.bad>0;
-      g.lineWidth=cur&&live?4:2;g.strokeStyle=miss?'#ef4444':cur&&live?`rgba(255,215,120,${.6+.4*Math.sin(T.a*.35)})`:'rgba(232,184,74,.55)';g.stroke();
+      if(_pbt.ok){   // the same painted plate as the button; gold and lit once pressed
+        _btnArt(g,done?1:T.seq[i]==='atk'?2:0,x,y,r*2.7);
+        if(done){g.beginPath();g.arc(x,y,r*.77,0,Math.PI*2);g.fillStyle='rgba(232,184,74,.6)';g.fill();}
+        g.beginPath();g.arc(x,y,r*1.14,0,Math.PI*2);
+      }else{g.beginPath();g.arc(x,y,r,0,Math.PI*2);
+        g.fillStyle=done?'rgba(232,184,74,.95)':'rgba(10,8,12,.85)';g.fill();}
+      g.lineWidth=cur&&live?4:2;g.strokeStyle=miss?'#ef4444':cur&&live?`rgba(255,215,120,${.6+.4*Math.sin(T.a*.35)})`:'rgba(232,184,74,.55)';if(!_pbt.ok||miss||cur&&live)g.stroke();
       _tdIcon(g,T.seq[i],x,y,r,done?'#1a0f02':'#f6e7c3');
       if(_tutInput!=='touch'){g.font='700 '+Math.round(r*.5)+'px ui-monospace,monospace';g.fillStyle='rgba(255,236,200,.75)';g.fillText(TD_KEYS[T.seq[i]],x,y+r+14);}
     }
@@ -6880,6 +6922,7 @@ const _psl={img:null,ok:false};   // Ground Slam: two rolling stone waves, impac
 const _psr={img:null,ok:false};   // Serpent Coil: two heads, shatter burst, tail, body
 const _pgh={img:null,ok:false};   // Royal Ghosts: two drifting, one lunging, one torn apart
 const _pvo={img:null,ok:false};   // Void Pull: vortex, closing ring, wind streak, burst
+const _pbt={img:null,ok:false,onReady:()=>document.documentElement.classList.add('pb')};   // touch buttons + finisher icons
 const _pss={img:null,ok:false};   // six painted brush arcs: warn, now, light, heavy, ninja, boss
 const _pbr={img:null,ok:false};   // Blood Rain: sword, burst, cracked ground on one sheet
 // Painted tengu: two frames of the same crow-demon, wings up and wings down,
@@ -6895,7 +6938,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');
+  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');
   for(const n of ['hp','ki','combo','boss','icons'])one({},'bg/hud-'+n+'.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
@@ -10151,11 +10194,11 @@ function _tickStats(){
 // TUTORIAL
 // ════════════════════════════════════
 const SLIDES=[
-  {icon:'🏃',title:'Movement',desc:'Run left and right. Double-jump to reach platforms. Hold S or Down to drop through platforms.',keys:['A D / ← →  Move','W / ↑  Jump','S / ↓  Drop Through']},
-  {icon:'⚔️',title:'Attack & Combo',desc:'Slash nearby enemies. Chain hits to build your Combo multiplier — higher combos deal more damage and fill Ki faster.',keys:['Z / Space  Attack']},
-  {icon:'⚡',title:'Dash',desc:'Dash forward — you\'re fully invincible during a dash. Use it to close distance or dodge through projectiles.',keys:['Shift / L  Dash']},
-  {icon:'🛡️',title:'Parry',desc:'Activate Parry just before an enemy attack or projectile hits. A parry cancels the hit or destroys the arrow, adds to your combo, and makes your next swing a double-damage finisher.',keys:['Q / E  Parry']},
-  {icon:'💥',title:'Ki Special',desc:'Fill the Ki bar by landing attacks. When full, unleash a time-freeze special that devastates all enemies on screen.',keys:['X / 💥 Button  Special']},
+  {icon:'<i class="kb kb-left"></i><i class="kb kb-right"></i>',title:'Movement',desc:'Run left and right. Double-jump to reach platforms. Hold S or Down to drop through platforms.',keys:['A D / ← →  Move','W / ↑  Jump','S / ↓  Drop Through']},
+  {icon:'<i class="kb kb-atk"></i>',title:'Attack & Combo',desc:'Slash nearby enemies. Chain hits to build your Combo multiplier — higher combos deal more damage and fill Ki faster.',keys:['Z / Space  Attack']},
+  {icon:'<i class="kb kb-dash"></i>',title:'Dash',desc:'Dash forward — you\'re fully invincible during a dash. Use it to close distance or dodge through projectiles.',keys:['Shift / L  Dash']},
+  {icon:'<i class="kb kb-parry"></i>',title:'Parry',desc:'Activate Parry just before an enemy attack or projectile hits. A parry cancels the hit or destroys the arrow, adds to your combo, and makes your next swing a double-damage finisher.',keys:['Q / E  Parry']},
+  {icon:'<i class="kb kb-ki"></i>',title:'Ki Special',desc:'Fill the Ki bar by landing attacks. When full, unleash a time-freeze special that devastates all enemies on screen.',keys:['X  Special']},
   {icon:'🏹',title:'Enemy Types',desc:'⚔ Grunts patrol and melee. 🏹 Archers fire arrows you can parry or dash through. 🛡 Shield Warriors block from the front: get behind them or parry. 🦅 Tengu dive from above.',keys:[]},
   {icon:'👹',title:'Bosses',desc:'Every 10th stage is a Boss. They enter Phase II at 50% HP, firing triple shots and moving faster. Your Ki carries over between stages, so you can arrive with a full bar.',keys:[]},
 ];
@@ -10222,7 +10265,7 @@ function renderDaily(){
       <div class="ch-icon">${c.icon}</div>
       <div class="ch-body"><div class="ch-name">${c.name}</div><div class="ch-desc">${c.desc}</div></div>
       <div class="ch-right">
-        <div class="ch-reward">🪙 ${c.reward}</div>
+        <div class="ch-reward"><i class="ci"></i> ${c.reward}</div>
         ${c.done
           ?'<div class="ch-tick">✅</div>'
           :`<div class="ch-prog-bar"><div class="ch-prog-fill" style="width:${pct}%"></div></div>
@@ -10235,7 +10278,7 @@ function renderDaily(){
     el.innerHTML+=`<div class="ch-card ch-bonus" onclick="claimBonus()">
       <div class="ch-icon">🎁</div>
       <div class="ch-body"><div class="ch-name">All Complete!</div><div class="ch-desc">Tap to claim bonus reward</div></div>
-      <div class="ch-right"><div class="ch-reward">🪙 50</div></div>
+      <div class="ch-right"><div class="ch-reward"><i class="ci"></i> 50</div></div>
     </div>`;
   }
 }
@@ -10300,7 +10343,7 @@ const UPG_COST = {hp:[100,150,220,300,400], dmg:[100,160,240,340,460],
 function _upgCost(key){ const lvl={hp:hpLvl,dmg:dmgLvl,spr:sprLvl,dsh:dshLvl,pry:pryLvl}[key]||1;
   return UPG_COST[key][Math.min(lvl-1, UPG_MAX-1)]; }
 function _upgLabel(key){ const lvl={hp:hpLvl,dmg:dmgLvl,spr:sprLvl,dsh:dshLvl,pry:pryLvl}[key]||1;
-  return lvl>=UPG_MAX?'MAX':'🪙 '+_upgCost(key); }
+  return lvl>=UPG_MAX?'MAX':'<i class="ci"></i> '+_upgCost(key); }
 
 // ══════════════════════════════════════════════════
 // FIX 3: HP Potion consumable
@@ -10542,7 +10585,7 @@ window.addEventListener('offline', _updateOnlineStatus);
 // FIX 10: Upgrade cap UI updates
 // ══════════════════════════════════════════════════
 function _refreshShopUI(){
-  {const fb=document.getElementById('flameBuy');if(fb){fb.textContent=flameOwned?'Learned':'🪙 '+FLAME_COST;fb.disabled=flameOwned;}}
+  {const fb=document.getElementById('flameBuy');if(fb){fb.innerHTML=flameOwned?'Learned':'<i class="ci"></i> '+FLAME_COST;fb.disabled=flameOwned;}}
   const map = {hp:'phHp',dmg:'phDmg',spr:'phSpr',dsh:'phDsh',pry:'phPry'};
   const lvls = {hp:hpLvl,dmg:dmgLvl,spr:sprLvl,dsh:dshLvl,pry:pryLvl};
   const lbls = {hp:'hpLbl',dmg:'dmgLbl',spr:'sprLbl',dsh:'dshLbl',pry:'pryLbl'};
@@ -11223,7 +11266,7 @@ function _tutHoldsClear(){try{return !!(_tutActive&&_coachIdx<TUT_STEPS.length&&
 const TUT_STEPS=[
   {id:'move', btn:['bLeft','bRight'], calm:true,
    text:_T('Move with <kbd>&larr;</kbd> <kbd>&rarr;</kbd> or <kbd>A</kbd> <kbd>D</kbd>',
-           'Hold the arrows on the left to move'),
+           '<i class="kb kb-left"></i><i class="kb kb-right"></i> Hold the arrows on the left to move'),
    begin:()=>({x:P.x}), done:b=>Math.abs(P.x-b.x)>80,
    hint:t=>t>60*8?_T('Hold one of those keys down to keep running.','The two arrow buttons are at the bottom left. Hold one down.')():''},
   // A fight within the first few seconds. Players were leaving at the jump
@@ -11231,30 +11274,30 @@ const TUT_STEPS=[
   // so a training ninja now walks straight at them on the ground.
   {id:'attack', btn:['bAtk'],
    text:_T('Here comes one. Attack with <kbd>Space</kbd> or <kbd>Z</kbd>.',
-           'Here comes one. Tap the sword to attack.'),
+           '<i class="kb kb-atk"></i> Here comes one. Tap the big gold button to attack.'),
    begin:()=>{_tutSpawnTrainee();return {k:ST.kills};}, done:b=>ST.kills>b.k,
-   hint:t=>t>60*6?_T('Face him and press <kbd>Space</kbd> or <kbd>Z</kbd> again and again.','Keep tapping the sword when he is close.')():''},
+   hint:t=>t>60*6?_T('Face him and press <kbd>Space</kbd> or <kbd>Z</kbd> again and again.','Keep tapping the big gold button when he is close.')():''},
   {id:'jump', btn:['bJump'], calm:true,
    text:_T('Jump with <kbd>&uarr;</kbd> or <kbd>W</kbd>. Press it again in the air to jump higher.',
-           'Tap jump. Tap it again in the air to jump higher.'),
+           '<i class="kb kb-jump"></i> Tap jump. Tap it again in the air to jump higher.'),
    begin:()=>({}),
    // One jump passes. The double jump is taught in the hint and again in the
    // clear step, where the platforms make it worth knowing.
    done:()=>!P.gnd&&P.vy<0,
-   hint:t=>t>60*6?'The arrow button on the left side, the one pointing up.':''},
+   hint:t=>t>60*6?_T('Press <kbd>&uarr;</kbd> or <kbd>W</kbd> once.','It is the button on the right with the arrow pointing up.')():''},
 
   // A parry only grants a Punish when it actually connects, so that is the
   // test. ST.parries counts button presses and would pass on a whiff.
   {id:'parry', btn:['bParry'], arrows:true,
    text:_T('An arrow is coming. Press <kbd>Q</kbd> or <kbd>E</kbd> just before it reaches you to parry it.',
-           'An arrow is coming. Tap the shield just before it reaches you. It lights up when the timing is right.'),
+           '<i class="kb kb-parry"></i> An arrow is coming. Tap the shield just before it reaches you. It turns gold when the timing is right.'),
    begin:()=>({}), done:()=>P.punishT>0,
    hint:()=>_tutHint},
   {id:'dash', btn:['bDash'],
    text:_T('Dash with <kbd>Shift</kbd> or <kbd>L</kbd>. You can’t be hurt while dashing.',
-           'Tap the lightning button to dash. You can’t be hurt while dashing.'),
+           '<i class="kb kb-dash"></i> Tap the double arrow to dash. You can’t be hurt while dashing.'),
    begin:()=>({}), done:()=>P.dash,
-   hint:t=>t>60*8?_T('Either Shift key works. <kbd>X</kbd> is something else: your Ki special.','The lightning button is at the bottom right, next to the sword.')():''},
+   hint:t=>t>60*8?_T('Either Shift key works. <kbd>X</kbd> is something else: your Ki special.','The double arrow is at the bottom right, next to the big gold button.')():''},
   {id:'clear', btn:[],
    text:()=>{
      const n=enemies.filter(e=>e.hp>0).length;
