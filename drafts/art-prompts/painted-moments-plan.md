@@ -2,14 +2,22 @@
 
 TODOME is painted; these moments still use plain computer lettering. One ChatGPT image at a time, in this order.
 
-| # | Image | What it replaces | File it becomes |
+Maciah, Dec 24: all generic coded lettering and animations should be replaced eventually. FINISHER and the sparks come first.
+
+| # | Image | What it replaces | Prompt |
 |---|---|---|---|
-| 1 | Second Wind picture: Aizumi forcing himself up off one knee | the plain gold SECOND WIND text | bg/cutin-secondwind.webp |
-| 2 | Big words: SECOND WIND, PHASE II, HE RISES!, FIRST KILL!, FALLEN, VANQUISHED | big banner lettering | bg/words-big.webp |
-| 3 | Hit words: PARRY!, PERFECT!, PUNISH!, FINISHER!, STAGGERED!, SHIELD BROKEN! | small words over each hit | bg/words-hit.webp |
-| 4 | Combo numbers 0 to 9 and x | the combo counter | bg/combo-digits.webp |
-| 5 | VS emblem and two portrait frames | plain VS and thin boxes before a boss | bg/vs-frame.webp |
-| 6 | New boss portraits for the VS screen, matching the new bodies | old helmet icons | bg/vs-*.webp |
+| 1 | Second Wind picture: Aizumi forcing himself up off one knee | plain gold SECOND WIND banner | ready |
+| 2 | Hit words: FINISHER!, PARRY!, PERFECT!, PUNISH!, STAGGERED!, SHIELD BROKEN! | small typed words over each hit | ready |
+| 3 | Sparks: small hit, big hit, spray, landing dust, dash streak, gold coin | code-drawn star flash, line sparks, dots and coin | ready |
+| 4 | Big words: SECOND WIND, PHASE II, HE RISES!, FIRST KILL!, FALLEN, VANQUISHED | banner lettering | ready |
+| 5 | Numbers 0 to 9, minus and x | combo counter and damage numbers | after 2 |
+| 6 | Special move names: SIDE CUT!, RISING SLASH!, LUNGE!, KI PARRY, SAVED, BLOCKED | the other typed hit words | after 2 |
+| 7 | Ki strike: burst, shockwave, lightning cut and the big kanji | code-drawn full screen Ki move | after 3 |
+| 8 | Flame Blade: flames along the sword and embers | code-drawn fire | after 3 |
+| 9 | Lunge streak, Phase II burst, danger flash on a weapon tip | code-drawn versions | after 3 |
+| 10 | The nine boss signature names (GROUND SLAM and so on) | typed warnings | after 4 |
+| 11 | VS emblem and two portrait frames | plain VS and thin boxes | after 4 |
+| 12 | New boss portraits matching the new bodies | old helmet icons | after the bosses |
 
 Japanese and Korean players keep the typed lettering, as TODOME already does. The typed words stay as the fallback if a picture fails to load.
 
@@ -26,7 +34,7 @@ Behind him the sky breaks from black storm cloud into deep gold dawn light. Gold
 No words, letters, numbers, borders or logos.
 ```
 
-## 2. Big words
+## 4. Big words
 Attach lettering-reference.jpg:
 
 ```
@@ -41,7 +49,7 @@ Row 3: FALLEN in deep red, and VANQUISHED in bright gold
 Every letter has a thin black ink outline so it reads on any background. Solid paint with crisp edges. No glow, haze or shadow on the green. No green in the letters. No other words, pictures or labels.
 ```
 
-## 3. Hit words
+## 2. Hit words
 Attach lettering-reference.jpg:
 
 ```
@@ -49,11 +57,32 @@ The attached picture shows the brush lettering for the word TODOME! in my samura
 
 One image, 1536x1024, on a perfectly flat, solid bright green background (#00FF00). Six separate words in two columns and three rows with wide empty space between them. Nothing touches another piece or the edge. Spell them exactly:
 
-Row 1: PARRY! in pale steel blue, and PERFECT! in white
-Row 2: PUNISH! in bright gold, and FINISHER! in deep orange
-Row 3: STAGGERED! in pale steel blue, and SHIELD BROKEN! in bright gold
+Row 1: FINISHER! in bright gold with a hot orange edge, and PARRY! in pale steel gray
+Row 2: PERFECT! in white, and PUNISH! in deep orange
+Row 3: STAGGERED! in pale steel gray, and SHIELD BROKEN! in bright gold
 
 Every letter has a black ink outline. Solid paint with crisp edges. No glow, haze or shadow on the green. No green in the letters. No other words, pictures or labels.
 ```
 
-Prompts for 4 to 6 come after 1 to 3 are in the game, so they match how those turn out.
+## 3. Sparks
+Attach sparks-reference.jpg:
+
+```
+The attached picture shows painted effects from my samurai game. Make a sheet of six more effects in the same hand-painted ink comic style: sharp brush strokes, torn edges, crisp ink outlines. They replace plain computer-drawn sparks.
+
+One image, 1536x1024, on a perfectly flat, solid bright green background (#00FF00). Six separate effects in three columns and two rows, each centered in its own equal square with wide empty space around it. Nothing touches another effect or the edge.
+
+TOP ROW:
+1. SMALL HIT: a small, sharp burst where a blade bites into armor. A white-hot center with a few short gold brush spikes, uneven lengths.
+2. BIG HIT: a large, violent burst for a heavy finishing cut. A white-hot center, long uneven gold and deep orange brush spikes, and a few broken black ink splinters flying out.
+3. SPARK SPRAY: a fan of hot metal sparks thrown to the RIGHT from a point on the left side of its square. Thin, curved, tapered strokes going from white to gold to orange, all different lengths.
+
+BOTTOM ROW:
+4. LANDING DUST: two low puffs of warm gray dust rolling outward to the left and right from the center, wide and flat.
+5. DASH STREAK: a long, thin horizontal brush streak in warm ivory and gray, solid on the RIGHT and breaking into dry bristle lines on the LEFT.
+6. COIN: one old round Japanese gold coin with a square hole in the middle, seen from the front, worn metal with a bright edge. No writing on it.
+
+Gold, white, orange, ivory, gray and black only. No blue. Solid paint with crisp edges. No glow, haze or smoke fading onto the green. No words, letters, numbers or labels. No characters or weapons.
+```
+
+Prompts for 5 onward come after these are in the game, so they match how those turn out.
