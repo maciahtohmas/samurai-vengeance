@@ -100,3 +100,5 @@ Maciah: the falling-swords move needs better animation and graphics. Motion redo
 7. Void Pull (Void Ronin, 60): void vortex
 
 Boss moves shown more often (Dec 23): a boss opens with his signature move, repeats it at Phase II, shorter gaps. Test bot: about 1 per fight before, about 2 after; Iron Oni went from none to 1.
+
+More painted art asked for (Dec 23), after Void Pull: 8. warning arcs and sword slashes (samurai, ninja, bosses); 9. HUD bars and icons; 10. touch buttons.
