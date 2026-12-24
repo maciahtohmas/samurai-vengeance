@@ -113,7 +113,7 @@ All ten share one rig (BPARTS cells, thigh/shin barrels, coded grey hakama). Pla
 - 50 Storm Daimyo: ring of thunder drums on his back.
 - 60 Void Ronin: thin wanderer, straw hat, torn robe.
 - 70 Ghost Emperor: floats, no legs, trailing robes.
-- 80 Inferno Tengu: wings, long nose, bird legs.
+- 80 Inferno Tengu: wings, long nose, bird legs. DONE Dec 24: bg/boss8-rig.webp, _rigTengu.
 - 90 Titan Samurai: giant, hunched, small head, huge arms.
 - 100 Death Itself: hooded skeleton, scythe.
 
@@ -123,4 +123,4 @@ Wide screens already use the painted key art (splash-keyart.jpg) and look strong
 
 ## Deaths (Dec 24)
 
-Done in code on wip/ctg-challenge: three ways to fall (blown, stagger, knees) picked from how he was hit, limp limbs, weapons and shields fly loose, air kills fall to the ground, bosses go to their knees and drop forward (_deathStart, _deathPose, _limpBody, _corpseItem). Blood is still drawn shapes (_deathBlood, bloodSplats) and obeys the Blood Effects switch. Next: painted blood sheet from ChatGPT (bg/fx-blood.webp).
+Done in code on wip/ctg-challenge: three ways to fall (blown, stagger, knees) picked from how he was hit, limp limbs, weapons and shields fly loose, air kills fall to the ground, bosses go to their knees and drop forward (_deathStart, _deathPose, _limpBody, _corpseItem). Painted blood done Dec 24 (bg/fx-blood.webp, BLOOD, _deathBlood, _bloodHit), all behind the Blood Effects switch.

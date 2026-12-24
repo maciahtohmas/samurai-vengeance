@@ -13,7 +13,7 @@ const r=await p.evaluate(()=>{P.inv=1e9;const e=enemies[0];P.x=e.x-40;e.hp=0;e.h
   window._camFix=e;return {corpse:corpses.includes(e)};});
 const shots=[];for(const ms of [60,300,700,1100,2000,2700]){await p.waitForTimeout(ms-(shots.length?[60,300,700,1100,2000,2700][shots.length-1]:0));
   const f=out+'/death-'+tag+'-'+ms+'.png';await p.screenshot({path:f});shots.push(ms);}
-await p.waitForTimeout(700);r.gone=await p.evaluate(()=>!corpses.includes(window._camFix));
+await p.waitForTimeout(700);r.gone=await p.evaluate(()=>!corpses.includes(window._camFix)||(gState!=="playing"&&_corpseAlpha(window._camFix)<.02));   // a cleared stage freezes the list, on a body that is already invisible
 r.alpha=await p.evaluate(()=>{const e={dieAt:performance.now()-CORPSE_LIFE+5};return _corpseAlpha(e);});
 res.push({tag,r});await p.close();}
 console.log(JSON.stringify(res),'errs',JSON.stringify(errs));
