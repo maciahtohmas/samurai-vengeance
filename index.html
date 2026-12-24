@@ -3122,6 +3122,8 @@ function _deathStart(e){
   e._dk=e.isBoss?'knees':e._dDrop>0||e.type==='tengu'||strong?'blown':r<.38?'knees':r<.76?'stagger':'blown';
   e._dLand=Math.max(DEATHS[e._dk].land,Math.sqrt(e._dDrop/.0007));
   e._dSeed=Math.floor(Math.random()*1e6)+1;
+  // The stage clears once nobody is left; let the last one hit the ground first.
+  _finishHold=Math.max(_finishHold,e.dieAt+e._dLand+250);
   // Stop whatever he was doing, so a corpse never walks, swings or guards.
   e.vx=0;e.vy=0;e.hop=null;e.landT=0;e.hurtT=0;e.atkCD=0;e._gb=0;e._rdy=0;e.sw=0;e.swT=0;e.stun=0;e.windT=0;e.diving=0;e._recAn=null;
   if(e.isBoss){e.shotT=60;e._lastShotT=60;e._roarT=0;}
@@ -3177,17 +3179,50 @@ function _corpseItem(e,D,draw,o){
 // Effects around a falling body, all on the clock so they read the same at
 // any frame rate: a spray of ink from the cut, a dust ring when the body
 // lands, then the body breaks up into rising ash and petals.
+// Painted blood (bg/fx-blood.webp): cell and the point it is thrown from.
+const BLOOD={fan:[0,0,275,254,.045,.585],whip:[279,0,255,254,.05,.62],burst:[538,0,250,254,.47,.53],spurt:[0,258,136,254,.07,.97],
+  pool:[140,258,272,112,.47,.52],splat:[416,258,188,112,.45,.52],streak:[0,516,293,112,.04,.50]};
+function _blArt(k,x,y,rot,s,alpha,flip,sq){
+  if(!_pbl.ok||alpha<=0)return;
+  gx.save();gx.translate(x,y);if(flip)gx.scale(-1,1);if(rot)gx.rotate(rot);if(sq)gx.scale(1,sq);_blit(_pbl.img,BLOOD[k],0,0,0,s,alpha);gx.restore();
+}
+// The splash at the point of a sword hit: bursts out fast, then thins away.
+let _hitBlood=[];
+function _bloodHit(e,step){
+  if(!CFG.blood||!_pbl.ok||_hitBlood.length>12)return;
+  const d=e.hurtDir||1,big=(step===2?1.25:.9)*(e.isBoss?1.35:1);
+  _hitBlood.push({e,dx:d*e.w*.12,dy:e.h*(.34+Math.random()*.12),d,k:step===2?'fan':Math.random()<.5?'whip':'spurt',r:(Math.random()-.5)*.5-(step===2?.12:0),s:.145*big,at:performance.now()});
+}
+function _drawHitBlood(){
+  if(!_hitBlood.length)return;const now=performance.now();
+  _hitBlood=_hitBlood.filter(b=>now-b.at<300);
+  for(const b of _hitBlood){const u=Math.max(0,(now-b.at)/300),o=1-Math.pow(1-u,3);
+    _blArt(b.k,b.e.x+b.e.w/2+b.dx+b.d*o*9,b.e.y+b.dy+u*u*7,b.r,b.s*(.45+.65*o),u<.45?1:1-(u-.45)/.55,b.d<0);}
+}
 // Crimson ink from the fatal cut: one fan thrown the way the blade went, a few
 // weaker pulses while he is still up, and a pool that spreads under him.
 function _deathBlood(e,t,o){
-  const {cx,cy,fy,mx,dir,big,L,lowFx,rnd,D}=o,A=_corpseAlpha(e);
+  const {cx,cy,fy,mx,dir,big,L,lowFx,rnd,D}=o,A=_corpseAlpha(e),len0=e.isBoss?52:27;
   const pu=Math.max(0,Math.min(1,(t-L-60)/1500));
-  if(pu>0){
+  if(_pbl.ok){
+    // on the ground: what was thrown, the drag mark, then the pool under him
+    const gs=Math.max(0,Math.min(1,(t-330)/160)),z=e.isBoss?1.7:1;
+    if(gs>0){_blArt('splat',cx+dir*(e.isBoss?70:44),fy+1,0,.12*z*(.5+.5*gs),A*.85*gs,(e._dSeed&1)>0,.55);}
+    if(D.k!=='knees'&&t>L)_blArt('streak',mx-dir*len0*.4,fy+1.5,0,.17*z,A*.7*Math.min(1,(t-L)/200),dir<0,.45);
+    if(pu>0){const q=1-(1-pu)*(1-pu);_blArt('pool',mx-D.sgn*e.face*(e.isBoss?10:5),fy+1.5,0,(e.isBoss?.38:.20)*(.25+.75*q),A*.92,(e._dSeed&2)>0,.62);}
+  }else if(pu>0){
     const w=(e.isBoss?44:21)*(1-(1-pu)*(1-pu)),px=mx-D.sgn*e.face*(e.isBoss?10:5);
     gx.globalAlpha=A*.82;gx.fillStyle='#4a070c';
     gx.beginPath();gx.ellipse(px,fy+1,w,w*.15+.6,0,0,Math.PI*2);gx.fill();
     for(let i=0;i<4;i++){const a=(rnd()-.5)*2;gx.beginPath();gx.ellipse(px+a*w*.95,fy+1+rnd()*1.5,w*(.18+rnd()*.2),w*.06+.5,0,0,Math.PI*2);gx.fill();}
     gx.globalAlpha=A*.35;gx.fillStyle='#c22a33';gx.beginPath();gx.ellipse(px-w*.2,fy+.3,w*.45,w*.03+.3,0,0,Math.PI*2);gx.fill();
+  }
+  if(_pbl.ok){
+    // thrown off the blade
+    const u=t/420;if(u<1){const q=1-Math.pow(1-u,3),z=(e.isBoss?.36:.185)*(.4+.7*q);
+      _blArt('fan',cx+dir*(2+q*8),cy+u*u*10,-.16,z,u<.4?1:1-(u-.4)/.6,dir<0);
+      if(e.isBoss||(e._hBig||0)>0||D.k==='blown')_blArt('burst',cx,cy,e._dSeed%6,z*.8,(1-u)*.9,false);}
+    if(D.k!=='blown')for(const t0 of [280,560]){const v=(t-t0)/300;if(v>0&&v<1)_blArt('spurt',cx+dir*3,cy+4,(t0>300?.35:-.05),(e.isBoss?.2:.11)*(.5+.6*Math.sqrt(v)),1-v*v,dir<0);}
   }
   const g=.00062,spray=(t0,n,pow)=>{
     const q=t-t0;
@@ -3200,7 +3235,7 @@ function _deathBlood(e,t,o){
       else{gx.globalAlpha=A*.7*(1-Math.max(0,(q-900)/600));gx.fillStyle='#5e0b10';gx.beginPath();gx.ellipse(cx+vx*tl,fy+.5,r*1.7,r*.42,0,0,Math.PI*2);gx.fill();}
     }
   };
-  spray(0,lowFx?10:26,1);
+  spray(0,_pbl.ok?(lowFx?6:14):(lowFx?10:26),1);
   if(D.k!=='blown'){spray(260,lowFx?3:6,.5);spray(520,lowFx?2:5,.35);}
 }
 function _corpseFX(e,sl){
@@ -3886,8 +3921,9 @@ function checkHit(move){
     // spray: a dozen droplets at varied angles and speeds, tumbling, landing
     // on the boards and pooling there. Capped so a long combo chain can't
     // accumulate hundreds of live particles.
+    _bloodHit(e,P.comboStep);
     if(CFG.blood&&bloodSplats.length<260){
-      const n=P.comboStep===2?18:11;
+      const n=(P.comboStep===2?18:11)>>(_pbl.ok?1:0);
       const gy=e.y+e.h;                       // the surface this enemy stands on
       for(let i=0;i<n;i++){
         // Fanned out along the swing and biased upward, away from the blade.
@@ -4296,7 +4332,7 @@ function initLevel(){
   _updateBossBar(null);
   try{ const _k=_dcKey(lvl); ST.attemptsByStage[_k]=(ST.attemptsByStage[_k]||0)+1; }catch(e){}
   enemies=[];ledges=[];particles=[];coinEs=[];projs=[];floats=[];_embers=[];
-  slashes=[];blasts=[];bloodSplats=[];splashes=[];corpses=[];_haz=[];
+  slashes=[];blasts=[];bloodSplats=[];_hitBlood=[];splashes=[];corpses=[];_haz=[];
   combo=0;comboT=0;maxCombo=Math.max(maxCombo,0);_cutin=null;_kiFX=null;_flameF=0;lvlCoins=0;lvlStartT=gt;_fightDmg=0;_stageCombo=0;_arrowFX=[];_lastTodome=null;_todome=null;_atkBuf=0;_jmpBuf=0;P.trail=[];P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
   _prevLvlCoins=0;
   // Clear any in-flight death collapse — a revive or a restart must not
@@ -6476,6 +6512,7 @@ function drawGame(){
     drawPlayer();_drawFlameBlade();
     corpses.forEach(e=>{const sl=_corpseSlide(e);gx.save();gx.translate(sl,0);e.isBoss?drawBoss(e):drawEnemy(e);gx.restore();_corpseFX(e,sl);});
     enemies.forEach(e=>e.isBoss?drawBoss(e):drawEnemy(e));
+    _drawHitBlood();
     // Hit flash: the same figure drawn again, added on top, so only its own
     // pixels light up white-hot for a few frames. Works on every browser
     // (canvas filters do not on older Safari).
@@ -6911,7 +6948,7 @@ const BOSS_ATLAS_SRC = [
   ['boss5-parts.png','sprites/boss5-parts.png'],          // Storm Daimyo
   ['boss6-parts.png','sprites/boss6-parts.png'],          // Void Ronin
   ['boss7-parts.png','sprites/boss7-parts.png'],          // Ghost Emperor
-  ['boss8-parts.png','sprites/boss8-parts.png'],          // Inferno Tengu
+  ['bg/boss8-rig.webp','boss8-parts.png'],                // Inferno Tengu: own rig
   ['boss9-parts.png','sprites/boss9-parts.png'],          // Titan Samurai
   ['boss10-parts.png','sprites/boss10-parts.png'],        // Death Itself
 ];
@@ -6927,7 +6964,17 @@ const BOSS_RIGS={
     tail    :[  0,652,280,138, .958,.539],   // pivot where it leaves the coil
     forearm :[284,652,264, 99, .093,.485],
     guard   :[  0,794,150,124, .648,.266],   // shoulder plate, drawn over the arm
-    uparm   :[154,794,107,164, .600,.161]}}
+    uparm   :[154,794,107,164, .600,.161]}},
+  'bg/boss8-rig.webp':{draw:(e,k)=>_rigTengu(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.142,1),barY:-17,orb:.95,parts:{   // winged, on bird legs
+    club    :[  0,  0,701, 98, 0.351,0.457],
+    wing    :[  0,102,440,237, 0.933,0.220],
+    torso   :[444,102,179,237, 0.591,0.590],
+    head    :[  0,343,277,175, 0.571,0.911],
+    thigh   :[281,343,151,225, 0.530,0.083],
+    shin    :[436,343,155,208, 0.413,0.144],
+    uparm   :[595,343,106,214, 0.588,0.148],
+    forearm :[  0,572,221, 94, 0.098,0.571],
+    orb     :[225,572,157,144, 0.490,0.529]}}
 };
 function _bossParts(im){return im&&im._rig?im._rig.parts:BPARTS;}
 const _bossAtlas = {};          // boss index -> loaded Image
@@ -7082,6 +7129,7 @@ const _pgh={img:null,ok:false};   // Royal Ghosts: two drifting, one lunging, on
 const _pvo={img:null,ok:false};   // Void Pull: vortex, closing ring, wind streak, burst
 const _pbt={img:null,ok:false,onReady:()=>document.documentElement.classList.add('pb')};   // touch buttons + finisher icons
 const _ptd={img:null,ok:false};   // TODOME: slash, title, burst, cut, sun, 斬
+const _pbl={img:null,ok:false};   // blood: painted splashes, see BLOOD
 const _ppa={img:null,ok:false};   // parry: guard ring, ring breaking, clash, gold ring, perfect, sparks
 const _pss={img:null,ok:false};   // six painted brush arcs: warn, now, light, heavy, ninja, boss
 const _pbr={img:null,ok:false};   // Blood Rain: sword, burst, cracked ground on one sheet
@@ -7098,7 +7146,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');
+  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
   for(const n of ['hp','ki','combo','boss','icons'])one({},'bg/hud-'+n+'.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
@@ -8895,6 +8943,55 @@ function _rigSerpent(e,k){
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const t=(k.sT-k.WU)/12;
     _crescent(30,30,62,-1.9+t*.4,-1.9+Math.min(1,t*1.6)*3.0,16,'225,245,228','rgb(60,170,95)',1-Math.max(0,t-.6)/.4,1,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const g=(k.wind-.15)/.85;drawBPart('orb',30,48,e.an*.06,.35+g*.5,g*.95);}
+}
+// Inferno Tengu: lean, winged, on bird legs. The wings are the tell: they lift
+// high for a wind-up and beat down with the cut or the throw.
+function _rigTengu(e,k){
+  const im=_bpartsImg,P2=im._rig.parts,B=(n,x,y,r,s,a)=>_blitF(im,P2[n],x,y,r,s,a);
+  const D=k.D,GY=110.5,L1=25,L2=28.5,sp=k.p2?1.5:1,mv=Math.abs(e.vx)>.1&&!D;
+  const lie=D?D.lie:0,kn=D?D.kn:0,fl=D?D.flop:0;
+  if(D){gx.translate(0,-D.y);_deathApply(D,GY,11);}
+  const low=Math.min(1,Math.max(e._kneel?1:0,k.kneelS*.65,kn)),kd=low*27;
+  const g=mv?Math.sin(e.an*.10):0;
+  // legs first as angles, so the hips can sit exactly as high as the feet allow
+  const lg=d=>{
+    if(low>.03){const q=_kneelLeg(52.5-kd,L1,L2,d>0?.85:.35);return [q[0],q[0]+q[1]];}
+    const th=(d>0?-.30:.02)+g*d*.34-k.back*(1-k.cut)*.05-k.Rg*(D?0:1)*.10*d+lie*(d>0?.12:-.10)-lie*(d>0?-.30:0),sh=(d>0?.10:.20)+Math.max(0,-g*d)*.75+lie*.15;
+    return [th,sh];};
+  const a1=lg(1),a2=lg(-1),ln=a=>L1*Math.cos(a[0])+L2*Math.cos(a[1]);
+  const flapW=Math.sin(e.an*.07*sp),hy=GY-(low>.03?52.5-kd:Math.max(ln(a1),ln(a2)));
+  const lean=.05+(k.back*(1-k.cut)*-.22+k.cut*.26-k.wind*.14+k.thr*.18+k.push*k.hurt*.14-k.R2*.14+k.G*.10-k.knock*.24+k.Rg*.08)*(D?0:1)+low*.12+(D?D.lean:0);
+  const leg=(d,a)=>{gx.save();gx.translate(d>0?1.5:-2.5,hy);gx.rotate(a[0]);const al=d>0?1:FAR;
+    // shin under the thigh, so the feathers cover the knee
+    gx.save();gx.translate(0,L1);gx.rotate(a[1]-a[0]);B('shin',0,0,0,.158,al);gx.restore();B('thigh',0,0,0,.150,al);gx.restore();};
+  const SXX=-8,SYY=-19,UA=20,FA=24;
+  const armR=-.35-k.wind*1.5-k.thr*k.thr*1.3-k.back*2.2+k.cut*2.95+k.kneelS*.8-k.knock*2.0+k.hurt*.4+k.R*.55+k.G*.25+(D?.45*kn-2.6*lie+fl:k.Rg*.25*(1-k.back)*(1-k.wind))+(mv?g*.08:Math.sin(e.an*.045)*.04);
+  const elR=.72-k.wind*.35-k.back*.3-k.cut*.35+k.hurt*.3+k.R*.25-lie*.5,two=e.sw?Math.max(k.back,k.cut):0;
+  // wings: 0 is straight out behind him, + is up
+  const up=k.back*(1-k.cut)*.75+k.wind*.7+k.R*.8-k.cut*.75-k.thr*.55-k.G*.4+k.knock*.6+k.hurt*.2;
+  const wing=(near)=>{
+    let r=.30+up+flapW*(near?.07:.09)+(near?0:.30)+(mv?g*.06:0);
+    r+=((near?-.75:-.55)-r)*(D?Math.min(1,D.t/300)*(1-lie):low*.6);
+    r+=((near?-1.42:1.25)-r)*lie+fl*.5;
+    gx.save();gx.translate(near?-5:-1,-24);gx.rotate(r);gx.scale(1,(near?.92:.86)-.10*flapW*(1-lie)-lie*.42);B('wing',0,0,0,near?.205:.195,near?1:FAR);gx.restore();};
+  const body=f=>{gx.save();gx.translate(0,hy+1);gx.rotate(lean+fl*.1);f();gx.restore();};
+  body(()=>{wing(false);wing(true);
+    gx.save();gx.translate(7-two*7,SYY+1);gx.rotate((-.30-k.R*1.0-k.G*.2-k.Rg*(D?0:.4))*(1-two)+(armR+.1)*two+(D?-.2*kn+1.2*lie-fl:0));
+    B('uparm',0,0,.10,.112,FAR);gx.translate(0,UA);gx.rotate((-.55)*(1-two)*(1-lie)+(elR-.05)*two);B('forearm',0,0,0,.142,FAR);gx.restore();});
+  leg(-1,a2);leg(1,a1);
+  body(()=>{
+    B('torso',0,0,k.push*k.hurt*.05,.222,1);
+    B('head',.5+k.R*2,-27,-lean*.5+k.wind*.08+k.cut*.12+k.push*k.hurt*.16-k.R2*.34+k.G*.18+Math.sin(e.an*.05)*.025+(D?.35*kn-.30*lie+fl*.4:0),.170,1);
+    gx.save();gx.translate(SXX,SYY);gx.rotate(armR);B('uparm',0,0,.10,.112,1);gx.translate(0,UA);gx.rotate(elR);
+    const wR=-.45+k.wind*.5+k.thr*.35-k.back*.35+k.cut*.2+k.hurt*.3+k.R*.5+k.G*.25;
+    if(!D||D.held)B('club',FA,-1,wR,.142,1);B('forearm',0,0,0,.142,1);
+    if(e.sw&&k.sT>k.WU-8&&k.sT<=k.WU){gx.save();gx.translate(FA,-1);gx.rotate(wR);gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(k.WU-k.sT)/8;
+      const gl=gx.createRadialGradient(58,0,0,58,0,16);gl.addColorStop(0,'rgba(255,240,210,1)');gl.addColorStop(1,'rgba(255,200,120,0)');gx.fillStyle=gl;gx.fillRect(40,-18,36,36);gx.restore();}
+    gx.restore();
+  });
+  if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const t=(k.sT-k.WU)/12;
+    _crescent(30,30,62,-1.9+t*.4,-1.9+Math.min(1,t*1.6)*3.0,16,'255,226,180','rgb(235,110,30)',1-Math.max(0,t-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+  if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',30,44,e.an*.06,.35+q*.5,q*.95);}
 }
 function drawBoss(e){
   gx.save();gx.translate(e.x+e.w/2,e.y);gx.scale(e.face,1);
@@ -11111,7 +11208,7 @@ function startDailyBoss(){
   _inDailyBossRun=true;
   // Special boss level
   enemies=[];ledges=[];particles=[];coinEs=[];projs=[];floats=[];_embers=[];
-  slashes=[];blasts=[];bloodSplats=[];splashes=[];corpses=[];_haz=[];
+  slashes=[];blasts=[];bloodSplats=[];_hitBlood=[];splashes=[];corpses=[];_haz=[];
   combo=0;comboT=0;lvlCoins=0;lvlStartT=gt;P.trail=[];
   P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
   // initLevel() resets these; this function is a parallel path that did not,
