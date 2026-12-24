@@ -3905,7 +3905,7 @@ function checkHit(move){
     // Visual feedback — no velocity change on hit (speed is level-based only)
     const [r,g,b]=move.color.split(',');
     // A few small motes in the move's colour; the sparks below carry the hit now.
-    for(let i=0,n=P.comboStep===2?8:4;i<n;i++)particles.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:(Math.random()-.5)*9,vy:(Math.random()-.5)*9-1,life:26+Math.random()*10,color:`rgb(${r},${g},${b})`,size:Math.random()*2+1});
+    for(let i=0,n=P.comboStep===2?8:4;i<n;i++)particles.push({sh:1,x:e.x+e.w/2,y:e.y+e.h/2,vx:(Math.random()-.5)*9,vy:(Math.random()-.5)*9-1,life:26+Math.random()*10,color:`rgb(${r},${g},${b})`,size:Math.random()*2+1});
     // Impact burst at the point of contact, bigger on the third combo hit.
     // The cut itself: a white streak through the body along the swing, a
     // four-point flash at the contact point, glowing sparks thrown off the
@@ -4077,7 +4077,7 @@ function _reachParry(){
     if(dx*q.vx+dy*q.vy>=0)return;                 // receding, not a threat
     if(q.arrow)_arrowDebris(q,'deflect');
     q.done=true;sfx.parry();_pStop=PARRY_STOP;_parryFX(0.8);shake(5);
-    spawnP(q.x,q.y,'#60a5fa',14);
+    _parryBits(q.x,q.y,14);
     addFloat(px,P.y,'PARRY!','#60a5fa');
     combo+=3;comboT=130;updateHUD();grantPunish(px,P.y);
   });
@@ -4091,7 +4091,7 @@ function _reachParry(){
     e.atkCD=115;
     if(e.type==='shield'){e.guardT=SHIELD_BREAK;e.turnT=0;}
     sfx.parry();_pStop=PARRY_STOP;_parryFX(0.8);shake(5);
-    spawnP(e.x+e.w/2,e.y+e.h/2,'#60a5fa',18);
+    _parryBits(e.x+e.w/2,e.y+e.h/2,18);
     addFloat(e.x+e.w/2,e.y,'PARRY!','#60a5fa');
     combo+=3;comboT=130;updateHUD();grantPunish(px,P.y);
     break;                                        // one per frame, not a crowd wipe
@@ -4992,7 +4992,7 @@ function update(){
     if(!p.done&&ri(P,{x:p.x-8,y:p.y-8,w:16,h:16})){
       if(P.parry){
         if(p.arrow)_arrowDebris(p,'deflect');
-        p.done=true;sfx.parry();_pStop=PARRY_STOP;_parryFX(0.8);shake(5);spawnP(p.x,p.y,'#60a5fa',14);
+        p.done=true;sfx.parry();_pStop=PARRY_STOP;_parryFX(0.8);shake(5);_parryBits(p.x,p.y,14);
         addFloat(P.x+P.w/2,P.y,'PARRY!','#60a5fa');combo+=3;comboT=130;updateHUD();
         grantPunish(P.x+P.w/2,P.y);
       } else if(p.tut&&!P.dash){
@@ -5203,7 +5203,7 @@ function updateTengu(e,cfg){
 
   if(e.diving>0&&riHit(P,e,.22,.22)&&e.atkCD<=0){
     if(P.parry){
-      sfx.parry();_pStop=PARRY_STOP;_parryFX(1.0);shake(7);spawnP(ecx,e.y+e.h/2,'#60a5fa',20);
+      sfx.parry();_pStop=PARRY_STOP;_parryFX(1.0);shake(7);_parryBits(ecx,e.y+e.h/2,20);
       addFloat(ecx,e.y,'PARRY!','#60a5fa');combo+=4;comboT=150;
       e.diving=0;e.diveT=130;e.atkCD=60;updateHUD();
       grantPunish(P.x+P.w/2,P.y);
@@ -5372,7 +5372,7 @@ function updateEnemy(e,cfg){
   // The first training ninja holds back so the first fight can be won.
   if(e.calmT>0)e.calmT--;
   if(_sameFooting&&riHit(P,e)&&e.atkCD<=0&&!(e.calmT>0)){
-    if(P.parry){if(e.type==='shield'){e.guardT=SHIELD_BREAK;e.turnT=0;}sfx.parry();_pStop=PARRY_STOP;_parryFX(1.0);e._gb=GB_T;e._gbVx=(e.x+e.w/2<P.x+P.w/2?-1:1)*3.2;e.atkCD=115;shake(5);spawnP(e.x+e.w/2,e.y+e.h/2,'#60a5fa',18);addFloat(e.x+e.w/2,e.y,'PARRY!','#60a5fa');combo+=3;comboT=130;updateHUD();grantPunish(P.x+P.w/2,P.y);}
+    if(P.parry){if(e.type==='shield'){e.guardT=SHIELD_BREAK;e.turnT=0;}sfx.parry();_pStop=PARRY_STOP;_parryFX(1.0);e._gb=GB_T;e._gbVx=(e.x+e.w/2<P.x+P.w/2?-1:1)*3.2;e.atkCD=115;shake(5);_parryBits(e.x+e.w/2,e.y+e.h/2,18);addFloat(e.x+e.w/2,e.y,'PARRY!','#60a5fa');combo+=3;comboT=130;updateHUD();grantPunish(P.x+P.w/2,P.y);}
     else if(!P.dash&&P.inv<=0){_hurtBy=e.type==='shield'?'shield':'blade';P.hp-=modDmg(cfg.dmg);e.atkCD=82;P.vx=P.x<e.x?-10:10;P.vy=-6;shake(14);sfx.hurt();_buzz(55);updateHUD();addFloat(P.x+P.w/2,P.y,-Math.round(modDmg(cfg.dmg)),'#ff3333');}
   }
 }
@@ -5547,7 +5547,7 @@ function _hazTick(cfg){
   _haz.forEach(h=>{
     h.t++;if(h.t===h.tell){shake(h.kind==='fire'?5:8);if(h.kind==='bolt')spawnP(h.x,_groundY-6,'#93c5fd',9);if(h.kind==='fire')spawnP(h.x,_groundY-8,'#fb923c',5);if(h.kind==='blade'){spawnP(h.x,_groundY-4,'#b9a58c',9);spawnP(h.x,_groundY-8,'#ef4444',7);}if(h.kind==='bolt')_buzz(20);try{sfx.proj();}catch(err){}}
     if(live&&!h.hit&&h.t>=h.tell&&h.t<h.tell+8&&Math.abs(px-h.x)<h.w/2+8&&(h.kind!=='fire'||P.y+P.h>_groundY-90)){
-      if(P.parry){h.hit=1;sfx.parry();_pStop=PARRY_STOP;_parryFX(.9);shake(6);spawnP(px,P.y,'#60a5fa',14);
+      if(P.parry){h.hit=1;sfx.parry();_pStop=PARRY_STOP;_parryFX(.9);shake(6);_parryBits(px,P.y,14);
         addFloat(px,P.y,'PARRY!','#60a5fa');combo+=3;comboT=130;updateHUD();grantPunish(px,P.y);}
       else if(_sigHit(cfg,h.m,px<h.x?-1:1))h.hit=1;
     }
@@ -5815,7 +5815,7 @@ function updateBoss(e,cfg){
       const hx=e.face>0?e.x+e.w*.55:e.x-80,hb={x:hx,y:e.y+10,w:e.w*.45+80,h:e.h-10};
       if(ri(P,hb)){
         if(P.parry){_bossParried(e,50);e.swCD=70;sfx.parry();_pStop=PARRY_STOP;_parryFX(1.6);shake(12);
-          spawnP(e.x+e.w/2+e.face*50,e.y+e.h*.4,'#60a5fa',26);_clashSparks(e.x+e.w/2+e.face*50,e.y+e.h*.4,-e.face,14);
+          _parryBits(e.x+e.w/2+e.face*50,e.y+e.h*.4,26);_clashSparks(e.x+e.w/2+e.face*50,e.y+e.h*.4,-e.face,14);
           addFloat(e.x+e.w/2,e.y-10,'STAGGERED!','#60a5fa');combo+=5;comboT=180;updateHUD();_clashWant=true;grantPunish(P.x+P.w/2,P.y);_clashWant=false;return;}
         else if(!P.dash&&P.inv<=0){const d=modDmg(_cfgDmg(cfg)*2);P.hp-=d;P.vx=e.face*14;P.vy=-8;shake(22);sfx.hurt();_buzz([70,30,40]);updateHUD();
           addFloat(P.x+P.w/2,P.y,-Math.round(d),'#ff0000');}
@@ -5837,7 +5837,7 @@ function updateBoss(e,cfg){
   }
   const _sameFootingB=P.gnd&&Math.abs((e.y+e.h)-(P.y+P.h))<40;
   if(_sameFootingB&&riHit(P,e,.28,.40)&&!(e.atkCD>0)){
-    if(P.parry){e.atkCD=60;P.vx=P.x<e.x?-7:7;sfx.parry();_pStop=PARRY_STOP;_parryFX(1.4);_bossParried(e,30);shake(9);spawnP(e.x+e.w/2,e.y+e.h/2,'#60a5fa',24);addFloat(e.x+e.w/2,e.y,'PARRY!','#60a5fa');combo+=5;comboT=180;updateHUD();grantPunish(P.x+P.w/2,P.y);}
+    if(P.parry){e.atkCD=60;P.vx=P.x<e.x?-7:7;sfx.parry();_pStop=PARRY_STOP;_parryFX(1.4);_bossParried(e,30);shake(9);_parryBits(e.x+e.w/2,e.y+e.h/2,24);addFloat(e.x+e.w/2,e.y,'PARRY!','#60a5fa');combo+=5;comboT=180;updateHUD();grantPunish(P.x+P.w/2,P.y);}
     else if(!P.dash&&P.inv<=0){e.atkCD=50;P.hp-=modDmg(cfg.dmg*2.2);shake(20);sfx.hurt();_buzz([70,30,40]);updateHUD();P.vx=P.x<e.x?-15:15;P.vy=-9;addFloat(P.x+P.w/2,P.y,-Math.round(modDmg(cfg.dmg*2.2)),'#ff0000');}
   }
 }
@@ -6531,7 +6531,10 @@ function drawGame(){
 
   // Particles
   particles.forEach(p=>{
-    gx.globalAlpha=p.life/45;gx.fillStyle=p.color;
+    if(p.sh){const v=Math.hypot(p.vx,p.vy)||1,L=(3+v*1.5)*Math.min(1,p.life/16);
+      gx.globalAlpha=Math.min(1,p.life/18);gx.strokeStyle=p.color;gx.lineWidth=p.size;gx.lineCap='round';
+      gx.beginPath();gx.moveTo(p.x,p.y);gx.lineTo(p.x-p.vx/v*L,p.y-p.vy/v*L);gx.stroke();return;}
+    gx.globalAlpha=Math.min(1,p.life/45);gx.fillStyle=p.color;
     gx.beginPath();gx.arc(p.x,p.y,p.size,0,Math.PI*2);gx.fill();
   });gx.globalAlpha=1;
   _drawEmbers();
@@ -10202,7 +10205,13 @@ function _drawArrowFX(){
 }
 // A footstep puff: low, slow, drifting back from the direction of travel.
 function _dust(x,y,face){if(particles.length>260)return;for(let i=0;i<3;i++)particles.push({x:x+(Math.random()-.5)*6,y,vx:-face*(.4+Math.random()*.9),vy:-(.2+Math.random()*.5),life:18+Math.random()*10,color:'#8c8276',size:Math.random()*2.2+1.2});}
-function spawnP(x,y,c,n){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*13,vy:(Math.random()-.5)*13,life:38+Math.random()*14,color:c,size:Math.random()*5+1});}
+// Flying bits. Sparks are thin streaks along their path (they were plain round
+// balls, which looked like dots stuck on the painted art); earth and dust stay
+// small round grains.
+const _GRAIN={'#57534e':1,'#78716c':1,'#8a6a45':1,'#4a5568':1,'#e2e8f0':1,'#d6b36a':1};
+function spawnP(x,y,c,n){const g=_GRAIN[c];for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*13,vy:(Math.random()-.5)*13,life:g?38+Math.random()*14:20+Math.random()*16,color:c,size:g?Math.random()*2.4+.8:Math.random()*1.3+.7,sh:!g});}
+// Steel on steel: a few pale sparks. The painted parry burst does the rest.
+function _parryBits(x,y,n){spawnP(x,y,'#e6eefc',Math.ceil(n*(_ppa.ok?.4:1)));}
 // One word callout at a time. In a fast combo FINISHER, PUNISH, PARRY, Side
 // Cut and the coin multiplier all fired within a few frames and stacked into
 // an unreadable pile on top of the fight. Now a new callout replaces the old
