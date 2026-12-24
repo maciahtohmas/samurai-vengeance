@@ -59,6 +59,13 @@
 @media (hover:hover) and (pointer:fine){
 .brand:hover{color:var(--gold-lt)}
 }
+/* The painted touch buttons, same picture the game uses. */
+.kb{position:relative;display:inline-block;flex:none;width:2.9em;height:2.9em;margin:-.5em 0;vertical-align:middle;background:url(/bg/btns.webp) 0 0/600% 200% no-repeat;}
+.kb::after{content:'';position:absolute;inset:22%;background:url(/bg/btns.webp) 0 100%/600% 200% no-repeat;}
+.kb-atk{background-position-x:40%;}.kb-ki{background-position-x:60%;}
+.kb-left::after,.kb-right::after{background-position:80% 0;}.kb-right::after{transform:scaleX(-1);}
+.kb-jump::after{background-position:100% 0;}.kb-down::after{background-position:100% 100%;}
+.kb-atk::after{background-position:20% 100%;}.kb-dash::after{background-position:40% 100%;}.kb-ki::after{background-position:60% 100%;}
 </style>
 <!--sitenav-css-->
 <style>
@@ -115,13 +122,13 @@
 <h2>Controls</h2>
 <table>
 <tr><th>Action</th><th>Keyboard</th><th>Touch</th></tr>
-<tr><td>Move</td><td>A and D, or the arrow keys</td><td>Left and right arrows</td></tr>
-<tr><td>Jump</td><td>W or up arrow, press again in the air to double jump</td><td>&#9650;</td></tr>
-<tr><td>Attack</td><td>Space or Z</td><td>Sword</td></tr>
-<tr><td>Dash</td><td>Shift (either one) or L</td><td>Double chevron</td></tr>
-<tr><td>Parry</td><td>Q or E</td><td>&#128737;</td></tr>
-<tr><td>Ki special</td><td>X, when the bar is full</td><td>Appears when the bar is full</td></tr>
-<tr><td>Drop through</td><td>Hold S or down arrow</td><td>Down arrow</td></tr>
+<tr><td>Move</td><td>A and D, or the arrow keys</td><td><i class="kb kb-left"></i><i class="kb kb-right"></i> Left and right arrows</td></tr>
+<tr><td>Jump</td><td>W or up arrow, press again in the air to double jump</td><td><i class="kb kb-jump"></i> Arrow pointing up</td></tr>
+<tr><td>Attack</td><td>Space or Z</td><td><i class="kb kb-atk"></i> Big gold button</td></tr>
+<tr><td>Dash</td><td>Shift (either one) or L</td><td><i class="kb kb-dash"></i> Double arrow</td></tr>
+<tr><td>Parry</td><td>Q or E</td><td><i class="kb kb-parry"></i> Shield</td></tr>
+<tr><td>Ki special</td><td>X, when the bar is full</td><td><i class="kb kb-ki"></i> Appears when the bar is full</td></tr>
+<tr><td>Drop through</td><td>Hold S or down arrow</td><td><i class="kb kb-down"></i> Down arrow</td></tr>
 <tr><td>Pause</td><td>Escape</td><td>Pause button</td></tr>
 </table>
 <p>If you played an older build, note that parry moved from S to Q and E. S now drops you through a platform.</p>

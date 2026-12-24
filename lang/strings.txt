@@ -96,15 +96,12 @@ X (when bar is full)|X（ゲージ満タン時）|X (게이지가 가득 찼을 
 Drop through|足場から降りる|발판 아래로 내려가기
 Pause|一時停止|일시정지
 📱 Mobile Buttons|📱 スマホのボタン|📱 모바일 버튼
-▲ Jump|▲ ジャンプ|▲ 점프
+Jump|ジャンプ|점프
 Tap twice for double jump|2回タップで二段ジャンプ|두 번 탭하면 이단 점프
-⚔ Attack|⚔ 攻撃|⚔ 공격
 Tap to slash|タップで斬る|탭하면 벤다
-💨 Dash|💨 ダッシュ|💨 대시
 Quick invincible dash|無敵の素早いダッシュ|무적 상태의 빠른 대시
-🛡 Parry|🛡 パリィ|🛡 패링
 Tap to deflect attacks|タップで攻撃をはじく|탭하면 공격을 튕겨낸다
-💥 Ki|💥 気|💥 기
+Ki|気|기
 Shows when Ki bar is full|気ゲージが満タンになると表示|기 게이지가 가득 차면 표시
 ⚔ Enemies|⚔ 敵|⚔ 적
 Grunt|足軽|졸개
@@ -283,10 +280,10 @@ Jump with|ジャンプ：|점프:
 Close one! Tap the shield just before a hit lands.|危ない！攻撃が当たる直前に盾をタップ。|아슬아슬했다! 공격이 닿기 직전에 방패를 탭하자.
 ✓ Done|✓ 完了|✓ 완료
 Hold the arrows on the left to move|左の矢印を長押しして移動|왼쪽 화살표를 길게 눌러 이동
-Here comes one. Tap the sword to attack.|敵が来た。刀をタップして攻撃。|적이 온다. 칼을 탭하여 공격하자.
+Here comes one. Tap the big gold button to attack.|敵が来た。大きな金色のボタンをタップして攻撃。|적이 온다. 큰 금색 버튼을 탭하여 공격하자.
 Tap jump. Tap it again in the air to jump higher.|ジャンプをタップ。空中でもう一度タップするとさらに高く跳べる。|점프를 탭하자. 공중에서 다시 탭하면 더 높이 뛴다.
-An arrow is coming. Tap the shield just before it reaches you. It lights up when the timing is right.|矢が飛んでくる。届く直前に盾をタップ。タイミングが合うと盾が光る。|화살이 날아온다. 닿기 직전에 방패를 탭하자. 타이밍이 맞으면 방패가 빛난다.
-Tap the lightning button to dash. You can’t be hurt while dashing.|ダッシュボタンをタップ。ダッシュ中は無敵。|대시 버튼을 탭하자. 대시 중에는 피해를 입지 않는다.
+An arrow is coming. Tap the shield just before it reaches you. It turns gold when the timing is right.|矢が飛んでくる。届く直前に盾をタップ。タイミングが合うと金色になる。|화살이 날아온다. 닿기 직전에 방패를 탭하자. 타이밍이 맞으면 금색으로 변한다.
+Tap the double arrow to dash. You can’t be hurt while dashing.|ダッシュボタンをタップ。ダッシュ中は無敵。|대시 버튼을 탭하자. 대시 중에는 피해를 입지 않는다.
 Tutorial complete|チュートリアル完了|튜토리얼 완료
 SWARM|大群|떼거리
 More of them. Less of each.|数は多いが、一体ずつは弱い。|수는 많지만 하나하나는 약하다.
@@ -478,3 +475,8 @@ Archers glow just before they shoot. Tap the shield as the arrow arrives, or das
 The tengu hangs above you, then dives. Parry the dive, or dash away and cut it when it lands.|天狗は頭上に留まり、急降下してくる。受け流すか、ダッシュで避けて着地を斬ろう。|텐구는 머리 위에 머물다 급강하한다. 패링하거나, 대시로 피한 뒤 착지할 때 베자.
 Shield bearers block the front. Parry to break the guard, or jump over and strike from behind.|盾兵は正面を防ぐ。パリィで構えを崩すか、飛び越えて背後から斬ろう。|방패병은 정면을 막는다. 패링으로 방어를 깨거나 뛰어넘어 뒤에서 공격하자.
 Let them come to you. Parry as they step in, and your next swing hits twice as hard.|相手から来させよう。踏み込みをパリィすれば、次の一撃の威力は2倍。|상대가 다가오게 하자. 들어올 때 패링하면 다음 공격이 두 배로 강해진다.
+Hold to run|長押しで走る|길게 눌러 달린다
+Hold to drop through a platform|長押しで足場から降りる|길게 누르면 발판 아래로 내려간다
+Keep tapping the big gold button when he is close.|敵が近づいたら大きな金色のボタンを連打。|적이 가까이 오면 큰 금색 버튼을 계속 탭하자.
+It is the button on the right with the arrow pointing up.|右側の上向き矢印のボタン。|오른쪽의 위쪽 화살표 버튼이다.
+The double arrow is at the bottom right, next to the big gold button.|二重矢印は右下、大きな金色のボタンの隣。|이중 화살표는 오른쪽 아래, 큰 금색 버튼 옆에 있다.

@@ -55,6 +55,13 @@
 @media (hover:hover) and (pointer:fine){
 .brand:hover{color:var(--gold-lt)}
 }
+/* The painted touch buttons, same picture the game uses. */
+.kb{position:relative;display:inline-block;flex:none;width:2.9em;height:2.9em;margin:-.5em 0;vertical-align:middle;background:url(/bg/btns.webp) 0 0/600% 200% no-repeat;}
+.kb::after{content:'';position:absolute;inset:22%;background:url(/bg/btns.webp) 0 100%/600% 200% no-repeat;}
+.kb-atk{background-position-x:40%;}.kb-ki{background-position-x:60%;}
+.kb-left::after,.kb-right::after{background-position:80% 0;}.kb-right::after{transform:scaleX(-1);}
+.kb-jump::after{background-position:100% 0;}.kb-down::after{background-position:100% 100%;}
+.kb-atk::after{background-position:20% 100%;}.kb-dash::after{background-position:40% 100%;}.kb-ki::after{background-position:60% 100%;}
 </style>
 <!--sitenav-css-->
 <style>
@@ -124,11 +131,11 @@
 <h2>Touch controls</h2>
 <table>
 <tr><th>Button</th><th>Action</th></tr>
-<tr><td>&#9650;</td><td>Jump. Tap twice for a double jump.</td></tr>
-<tr><td>&#9876;</td><td>Attack. Tap in rhythm to chain the three-hit combo.</td></tr>
-<tr><td>&#9889;</td><td>Dash. Invincible for the duration.</td></tr>
-<tr><td>&#128737;</td><td>Parry. Tap it just before a hit lands.</td></tr>
-<tr><td>&#128165;</td><td>Ki special. Only appears when the Ki bar is full.</td></tr>
+<tr><td><i class="kb kb-jump" role="img" aria-label="Jump button"></i></td><td>Jump. Tap twice for a double jump.</td></tr>
+<tr><td><i class="kb kb-atk" role="img" aria-label="Attack button"></i></td><td>Attack. Tap in rhythm to chain the three-hit combo.</td></tr>
+<tr><td><i class="kb kb-dash" role="img" aria-label="Dash button"></i></td><td>Dash. Invincible for the duration.</td></tr>
+<tr><td><i class="kb kb-parry" role="img" aria-label="Parry button"></i></td><td>Parry. Tap it just before a hit lands.</td></tr>
+<tr><td><i class="kb kb-ki" role="img" aria-label="Ki special button"></i></td><td>Ki special. Only appears when the Ki bar is full.</td></tr>
 </table>
 <p>The pads re-lay out when you rotate the phone, so both portrait and landscape are playable.</p>
 
