@@ -5368,14 +5368,14 @@ function _hazTick(cfg){
   if(!_haz.length)return;
   const px=P.x+P.w/2,live=enemies.some(e=>e.isBoss&&e.hp>0);
   _haz.forEach(h=>{
-    h.t++;if(h.t===h.tell){shake(h.kind==='fire'?5:8);if(h.kind==='bolt')spawnP(h.x,_groundY-6,'#93c5fd',9);if(h.kind==='blade'){spawnP(h.x,_groundY-4,'#b9a58c',9);spawnP(h.x,_groundY-8,'#ef4444',7);}if(h.kind==='bolt')_buzz(20);try{sfx.proj();}catch(err){}}
+    h.t++;if(h.t===h.tell){shake(h.kind==='fire'?5:8);if(h.kind==='bolt')spawnP(h.x,_groundY-6,'#93c5fd',9);if(h.kind==='fire')spawnP(h.x,_groundY-8,'#fb923c',5);if(h.kind==='blade'){spawnP(h.x,_groundY-4,'#b9a58c',9);spawnP(h.x,_groundY-8,'#ef4444',7);}if(h.kind==='bolt')_buzz(20);try{sfx.proj();}catch(err){}}
     if(live&&!h.hit&&h.t>=h.tell&&h.t<h.tell+8&&Math.abs(px-h.x)<h.w/2+8&&(h.kind!=='fire'||P.y+P.h>_groundY-90)){
       if(P.parry){h.hit=1;sfx.parry();_pStop=PARRY_STOP;_parryFX(.9);shake(6);spawnP(px,P.y,'#60a5fa',14);
         addFloat(px,P.y,'PARRY!','#60a5fa');combo+=3;comboT=130;updateHUD();grantPunish(px,P.y);}
       else if(_sigHit(cfg,h.m,px<h.x?-1:1))h.hit=1;
     }
   });
-  _haz=_haz.filter(h=>h.t<h.tell+({blade:46,bolt:34}[h.kind]||16));   // swords stand and struck ground glows a moment
+  _haz=_haz.filter(h=>h.t<h.tell+({blade:46,bolt:34,fire:34}[h.kind]||16));   // swords stand and struck ground glows a moment
 }
 const HAZ_C={bolt:['147,197,253','255,255,255'],fire:['251,146,60','255,240,190']};
 // Blood Rain: one falling katana, point down, tip at 0,0. Hangs over the mark
@@ -5444,9 +5444,32 @@ function _drawBolt(h){
   }
   if(a<20){const q=a/20,z=.55+.55*(1-(1-q)*(1-q)),w=165*z;gx.globalAlpha=q<.4?1:1-(q-.4)/.6;gx.drawImage(im,370,0,387,330,h.x-w*.54,gy+7-w*.8,w,w*.853);}
 }
+// Fire March: the ground cracks and spits a small flame, a pillar roars up for
+// exactly as long as it can burn you, then it breaks apart into embers.
+function _drawFire(h){
+  const gy=_groundY,k=Math.min(1,h.t/h.tell),a=h.t-h.tell,im=_pfi.img;
+  const ember=(al,w)=>{gx.globalAlpha=al;gx.drawImage(im,525,0,250,62,h.x-w/2,gy-w*.1,w,w*.25);};
+  const flame=(sx,sy,sw,sh,H,wide)=>{const w=H*sw/sh*wide;gx.drawImage(im,sx,sy,sw,sh,h.x-w/2,gy+5-H,w,H);};
+  const glow=(al,r)=>{const g=gx.createRadialGradient(h.x,gy-24,4,h.x,gy-24,r);g.addColorStop(0,`rgba(255,196,110,${al})`);g.addColorStop(.4,`rgba(249,115,22,${al*.45})`);g.addColorStop(1,'rgba(249,115,22,0)');
+    gx.globalAlpha=1;gx.fillStyle=g;gx.fillRect(h.x-r,gy-24-r,r*2,r+30);};
+  if(a<0){
+    const r=1.7-.7*k;ember(.35+.6*k,34+34*k);
+    gx.globalAlpha=1;gx.strokeStyle=`rgba(251,146,60,${.5+.5*k})`;gx.lineWidth=2.5;gx.beginPath();gx.ellipse(h.x,gy,h.w/2*r,7*r,0,0,Math.PI*2);gx.stroke();
+    if(k>.3){gx.globalAlpha=.9;flame(0,262,120,122,(k-.3)/.7*34+Math.sin(h.t*1.4)*3,1);}
+    return;
+  }
+  ember(a<18?1:Math.max(0,1-(a-18)/16),74);
+  if(a<9){
+    glow(.6,96);gx.globalAlpha=1;const H=[74,118,138][a]||130+Math.sin(h.t*1.2)*5;
+    (a>>1)%2?flame(264,0,115,384,H,1.45):flame(126,0,132,384,H,1.35);
+  }else if(a<28){
+    const q=(a-9)/19;glow(.45*(1-q),80);gx.globalAlpha=1-q*q;flame(385,132,134,252,92-30*q,1);
+  }
+}
 function _drawHaz(){
   for(const h of _haz){
-    if(h.kind==='blade'||(h.kind==='bolt'&&_pth.ok)){gx.save();(h.kind==='blade'?_drawBlade:_drawBolt)(h);gx.restore();continue;}
+    const art=h.kind==='blade'?_drawBlade:h.kind==='bolt'&&_pth.ok?_drawBolt:h.kind==='fire'&&_pfi.ok?_drawFire:null;
+    if(art){gx.save();art(h);gx.restore();continue;}
     const [c,core]=HAZ_C[h.kind],k=Math.min(1,h.t/h.tell),gy=_groundY;
     gx.save();
     if(h.t<h.tell){
@@ -5456,7 +5479,7 @@ function _drawHaz(){
       gx.beginPath();gx.ellipse(h.x,gy,h.w/2*(1.7-.7*k),7*(1.7-.7*k),0,0,Math.PI*2);gx.stroke();
       gx.fillStyle=`rgba(${c},.35)`;gx.beginPath();gx.ellipse(h.x,gy,h.w/2*k,7*k,0,0,Math.PI*2);gx.fill();
     }else{
-      const f=1-(h.t-h.tell)/16;
+      const f=Math.max(0,1-(h.t-h.tell)/16);
       if(h.kind==='bolt'){
         for(const [w,col] of [[13,`rgba(${c},${.45*f})`],[4,`rgba(${core},${f})`]]){gx.strokeStyle=col;gx.lineWidth=w;gx.beginPath();gx.moveTo(h.x,-10);
           for(let i=1;i<9;i++)gx.lineTo(h.x+Math.sin(i*5.1+h.x)*16*(1-i/12),gy*i/9);gx.lineTo(h.x,gy);gx.stroke();}
@@ -6785,6 +6808,7 @@ const _plg={img:null,ok:false};
 // cone so it reads clearly at phone size.
 const _psp={img:null,ok:false};
 const _pth={img:null,ok:false};   // Thunder Blades: two bolts, burst, ground cracks
+const _pfi={img:null,ok:false};   // Fire March: spark, two pillars, dying flame, embers
 const _pbr={img:null,ok:false};   // Blood Rain: sword, burst, cracked ground on one sheet
 // Painted tengu: two frames of the same crow-demon, wings up and wings down,
 // lined up on the eye so the flap does not jitter. Hovering alternates the
@@ -6799,7 +6823,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');
+  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
     st.onReady=im=>{st.light=_lightOf(im);};one(st,PAINTED_BG[n]);});
