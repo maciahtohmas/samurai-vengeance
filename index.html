@@ -5368,14 +5368,14 @@ function _hazTick(cfg){
   if(!_haz.length)return;
   const px=P.x+P.w/2,live=enemies.some(e=>e.isBoss&&e.hp>0);
   _haz.forEach(h=>{
-    h.t++;if(h.t===h.tell){shake(h.kind==='blade'?8:5);if(h.kind==='blade'){spawnP(h.x,_groundY-4,'#b9a58c',9);spawnP(h.x,_groundY-8,'#ef4444',7);}if(h.kind==='bolt')_buzz(20);try{sfx.proj();}catch(err){}}
+    h.t++;if(h.t===h.tell){shake(h.kind==='fire'?5:8);if(h.kind==='bolt')spawnP(h.x,_groundY-6,'#93c5fd',9);if(h.kind==='blade'){spawnP(h.x,_groundY-4,'#b9a58c',9);spawnP(h.x,_groundY-8,'#ef4444',7);}if(h.kind==='bolt')_buzz(20);try{sfx.proj();}catch(err){}}
     if(live&&!h.hit&&h.t>=h.tell&&h.t<h.tell+8&&Math.abs(px-h.x)<h.w/2+8&&(h.kind!=='fire'||P.y+P.h>_groundY-90)){
       if(P.parry){h.hit=1;sfx.parry();_pStop=PARRY_STOP;_parryFX(.9);shake(6);spawnP(px,P.y,'#60a5fa',14);
         addFloat(px,P.y,'PARRY!','#60a5fa');combo+=3;comboT=130;updateHUD();grantPunish(px,P.y);}
       else if(_sigHit(cfg,h.m,px<h.x?-1:1))h.hit=1;
     }
   });
-  _haz=_haz.filter(h=>h.t<h.tell+(h.kind==='blade'?46:16));   // a fallen sword stays in the ground a moment
+  _haz=_haz.filter(h=>h.t<h.tell+({blade:46,bolt:34}[h.kind]||16));   // swords stand and struck ground glows a moment
 }
 const HAZ_C={bolt:['147,197,253','255,255,255'],fire:['251,146,60','255,240,190']};
 // Blood Rain: one falling katana, point down, tip at 0,0. Hangs over the mark
@@ -5422,9 +5422,31 @@ function _drawBlade(h){
   if(_pbr.ok&&a<22){const q=a/22,z=.5+.6*(1-(1-q)*(1-q)),w=150*z;
     gx.globalAlpha=q<.45?1:1-(q-.45)/.55;gx.drawImage(_pbr.img,75,0,476,300,h.x-w*.505,gy+8-w*.63+q*q*12,w,w*.63);}
 }
+// Thunder Blades: the ground starts to crackle under the mark, then a blade of
+// lightning lands from the top of the screen, flickering between two paintings.
+function _drawBolt(h){
+  const gy=_groundY,k=Math.min(1,h.t/h.tell),a=h.t-h.tell,im=_pth.img;
+  const crack=(al,w)=>{gx.globalAlpha=al;gx.drawImage(im,370,340,394,130,h.x-w/2,gy-w*.13,w,w*.33);};
+  if(a<0){
+    const g=gx.createLinearGradient(0,0,0,gy);g.addColorStop(0,'rgba(147,197,253,0)');g.addColorStop(1,`rgba(147,197,253,${.10+.24*k})`);
+    gx.fillStyle=g;gx.fillRect(h.x-h.w/2,0,h.w,gy);
+    const r=1.7-.7*k;gx.strokeStyle=`rgba(170,212,255,${.55+.45*k})`;gx.lineWidth=2.5;gx.beginPath();gx.ellipse(h.x,gy,h.w/2*r,7*r,0,0,Math.PI*2);gx.stroke();
+    crack(k*(.45+.25*Math.sin(h.t*1.1)),40+36*k);return;
+  }
+  const f=Math.max(0,1-a/15);
+  crack(a<12?1:Math.max(0,1-(a-12)/22),92+Math.min(a,8)*3);
+  if(f>0){
+    const g=gx.createRadialGradient(h.x,gy-10,4,h.x,gy-10,95);g.addColorStop(0,`rgba(226,240,255,${.75*f})`);g.addColorStop(.35,`rgba(96,165,250,${.4*f})`);g.addColorStop(1,'rgba(96,165,250,0)');
+    gx.globalAlpha=1;gx.fillStyle=g;gx.fillRect(h.x-95,gy-105,190,115);
+    // tip of the blade sits at 113,752 / 93,752 on the two paintings
+    const b=(a>>2)%2,H=gy+16,q=H/756,w=(b?195:163)*q,tx=(b?93:113)*q;
+    gx.globalAlpha=Math.min(1,f*1.7);gx.drawImage(im,b?168:0,0,b?195:163,756,h.x-tx,-10,w,H);
+  }
+  if(a<20){const q=a/20,z=.55+.55*(1-(1-q)*(1-q)),w=165*z;gx.globalAlpha=q<.4?1:1-(q-.4)/.6;gx.drawImage(im,370,0,387,330,h.x-w*.54,gy+7-w*.8,w,w*.853);}
+}
 function _drawHaz(){
   for(const h of _haz){
-    if(h.kind==='blade'){gx.save();_drawBlade(h);gx.restore();continue;}
+    if(h.kind==='blade'||(h.kind==='bolt'&&_pth.ok)){gx.save();(h.kind==='blade'?_drawBlade:_drawBolt)(h);gx.restore();continue;}
     const [c,core]=HAZ_C[h.kind],k=Math.min(1,h.t/h.tell),gy=_groundY;
     gx.save();
     if(h.t<h.tell){
@@ -6762,6 +6784,7 @@ const _plg={img:null,ok:false};
 // row. The danger box is unchanged; the art is a little taller than the old
 // cone so it reads clearly at phone size.
 const _psp={img:null,ok:false};
+const _pth={img:null,ok:false};   // Thunder Blades: two bolts, burst, ground cracks
 const _pbr={img:null,ok:false};   // Blood Rain: sword, burst, cracked ground on one sheet
 // Painted tengu: two frames of the same crow-demon, wings up and wings down,
 // lined up on the eye so the flap does not jitter. Hovering alternates the
@@ -6776,7 +6799,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');
+  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
     st.onReady=im=>{st.light=_lightOf(im);};one(st,PAINTED_BG[n]);});

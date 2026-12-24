@@ -92,7 +92,7 @@ Dec 19 release went live with about 71 credits left. No more deploys for either 
 Maciah: the falling-swords move needs better animation and graphics. Motion redone in code on wip/ctg-challenge (Blood Rain: the sword hangs, drops, cracks the ground, stands and fades). Painted art comes next from ChatGPT, one image at a time:
 
 1. Blood Rain (Blood Shogun, 30): done Dec 23 on the branch (bg/fx-bloodrain.webp)
-2. Thunder Blades (Storm Daimyo, 50): lightning strike
+2. Thunder Blades (Storm Daimyo, 50): done Dec 23 on the branch (bg/fx-thunder.webp)
 3. Fire March (Inferno Tengu, 80): flame pillar
 4. Ground Slam (Iron Oni, 10): stone and dust wave
 5. Serpent Coil (Jade Serpent, 40): jade serpent head and body
