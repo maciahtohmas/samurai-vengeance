@@ -1,6 +1,6 @@
 # CTG leaderboard with a weekly challenge: plan
 
-Dec 23, 2026. Plan only. Nothing is built, and no date has been promised to CTG.
+Dec 23, 2026. Nothing is live, and no date has been promised to CTG.
 Source: Maciah, after the CTG Discord meeting: "They want to do a leaderboard with a weekly challenge type thing."
 
 ## Pick: one boss a week, same gear for everyone, fastest win tops the board
@@ -40,6 +40,16 @@ Anyone with the link can join. The game does not check service or VFW membership
 - Cheating: scores come from the player's browser and can be faked. Add a minimum believable time and look at the top score before Scott announces it.
 - Ask Scott before using the CTG name or logo in the game.
 
-## First decision (Maciah)
+## Decided
 
-Same gear for everyone, or each player's own upgrades? Recommended: same gear.
+- Dec 23: same gear for everyone (Maciah).
+
+## Status: first version built on branch wip/ctg-challenge, not on main, not live
+
+- Every fighter gets upgrade level 3 in all five skills, Warrior difficulty, no Flame Blade, no Premium perks. The boss has 8,000 health whichever boss it is.
+- The clock counts fight time only. Pausing, hit pauses and the finisher are free.
+- No revive and no second wind. Unlimited tries.
+- The player's own save, coins, stats, achievements and daily challenges are untouched.
+- Times under 5 seconds are not shown. The top score still needs a look before anyone announces it.
+- Tests: drafts/tests/ctg-challenge.js. Private try page: drafts/portal/build-ctg-test.js.
+- Before going live: Maciah's yes, Scott's OK on the name, a look at the Firestore rules, and Japanese and Korean text.
