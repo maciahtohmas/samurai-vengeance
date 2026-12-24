@@ -4772,6 +4772,7 @@ function update(){
     }
     if(p.snake){p.ph+=.13;p.vy=0;p.y=p.y0+Math.sin(p.ph)*34;}
     p.x+=p.vx;p.y+=p.vy;p.age=(p.age||0)+1;
+    if(p.wave&&p.age%7===0)spawnP(p.x-p.vx*7,_groundY-3,'#78716c',2);
     if(!p.done&&ri(P,{x:p.x-8,y:p.y-8,w:16,h:16})){
       if(P.parry){
         if(p.arrow)_arrowDebris(p,'deflect');
@@ -5255,16 +5256,18 @@ function _sigHit(cfg,m,dir){
   shake(14);sfx.hurt();_buzz(55);updateHUD();addFloat(P.x+P.w/2,P.y,-Math.round(d),'#ff0000');return true;
 }
 function _strike(x,tell,kind,m){_haz.push({x:Math.max(24,Math.min(VW-24,x)),t:0,tell,kind,m:m||.85,w:46});}
+// Picture only: 'hit' is already set, so the smashed ground never does damage.
+function _slamFX(x){_haz.push({x,t:0,tell:0,kind:'slam',m:0,w:0,hit:1});for(const c of ['#57534e','#fbbf24'])spawnP(x,_groundY-8,c,9);}
 function _sigStep(e,cfg){
   const s=e.sig,S=SIGS[s.id],t=++s.t,T=S.tell,px=P.x+P.w/2,ex=e.x+e.w/2,sp=cfg.pSpd;
   // Borrow the existing wind-up poses for the warning.
   if(t<=T){if(S.anim==='swing'){e.sw=1;e.swT=Math.round(t/T*26);}else{e.sw=0;e.shotT=Math.max(1,Math.round(18*(1-t/T)));}}
   switch(s.id){
   case 0:
-    if(t===T){shake(16);sfx.special();const y=_groundY-13;
+    if(t===T){shake(16);sfx.special();const y=_groundY-13;_slamFX(ex+e.face*34);
       [-1,1].forEach(d=>projs.push({x:ex+d*50,y,vx:d*Math.max(4.2,sp*.9),vy:0,done:false,wave:true,m:1}));
       if(e.phase===2)s.n=1;}
-    if(s.n&&t===T+30){const y=_groundY-13;[-1,1].forEach(d=>projs.push({x:ex+d*50,y,vx:d*Math.max(4.2,sp*.9),vy:0,done:false,wave:true,m:1}));}
+    if(s.n&&t===T+30){const y=_groundY-13;shake(10);_slamFX(ex+e.face*34);[-1,1].forEach(d=>projs.push({x:ex+d*50,y,vx:d*Math.max(4.2,sp*.9),vy:0,done:false,wave:true,m:1}));}
     if(t>T&&e.sw)e.swT=Math.min(47,26+t-T);
     if(t>=T+36)_sigEnd(e);break;
   case 1:
@@ -5328,7 +5331,7 @@ function _hazTick(cfg){
       else if(_sigHit(cfg,h.m,px<h.x?-1:1))h.hit=1;
     }
   });
-  _haz=_haz.filter(h=>h.t<h.tell+({blade:46,bolt:34,fire:34}[h.kind]||16));   // swords stand and struck ground glows a moment
+  _haz=_haz.filter(h=>h.t<h.tell+({blade:46,bolt:34,fire:34,slam:56}[h.kind]||16));   // swords stand and struck ground glows a moment
 }
 const HAZ_C={bolt:['147,197,253','255,255,255'],fire:['251,146,60','255,240,190']};
 // Blood Rain: one falling katana, point down, tip at 0,0. Hangs over the mark
@@ -5419,9 +5422,22 @@ function _drawFire(h){
     const q=(a-9)/19;glow(.45*(1-q),80);gx.globalAlpha=1-q*q;flame(385,132,134,252,92-30*q,1);
   }
 }
+// Ground Slam: where the club lands. The burst jumps and falls back, the
+// smashed ground stays hot a little longer.
+function _drawSlam(h){
+  if(!_psl.ok)return;
+  const gy=_groundY,a=h.t,im=_psl.img,cw=170*Math.min(1,.6+a*.08);
+  gx.globalAlpha=a<30?1:Math.max(0,1-(a-30)/26);gx.drawImage(im,805,0,279,76,h.x-cw/2,gy-cw*.1,cw,cw*.272);
+  if(a<24){
+    const q=a/24,z=.5+.6*(1-(1-q)*(1-q)),w=190*z,f=1-q,g=gx.createRadialGradient(h.x,gy-14,4,h.x,gy-14,110);
+    g.addColorStop(0,`rgba(255,214,120,${.7*f})`);g.addColorStop(.4,`rgba(251,146,36,${.3*f})`);g.addColorStop(1,'rgba(251,146,36,0)');
+    gx.globalAlpha=1;gx.fillStyle=g;gx.fillRect(h.x-110,gy-124,220,130);
+    gx.globalAlpha=q<.5?1:1-(q-.5)/.5;gx.drawImage(im,530,0,269,181,h.x-w*.45,gy+7-w*.673+q*q*16,w,w*.673);
+  }
+}
 function _drawHaz(){
   for(const h of _haz){
-    const art=h.kind==='blade'?_drawBlade:h.kind==='bolt'&&_pth.ok?_drawBolt:h.kind==='fire'&&_pfi.ok?_drawFire:null;
+    const art=h.kind==='blade'?_drawBlade:h.kind==='bolt'&&_pth.ok?_drawBolt:h.kind==='fire'&&_pfi.ok?_drawFire:h.kind==='slam'?_drawSlam:null;
     if(art){gx.save();art(h);gx.restore();continue;}
     const [c,core]=HAZ_C[h.kind],k=Math.min(1,h.t/h.tell),gy=_groundY;
     gx.save();
@@ -5450,6 +5466,10 @@ function _drawHaz(){
 }
 function _drawWave(p){   // already translated to the wave's position
   const d=p.vx>0?1:-1;gx.rotate(-Math.atan2(p.vy,p.vx));gx.scale(d,1);
+  if(_psl.ok){   // rolling stone: two paintings alternate, with a heave as it goes
+    const a=p.age||0,b=(a/6|0)%2,z=Math.min(1,.45+a*.07),H=(62+Math.sin(a*.55)*4)*z,w=H*(b?239:279)/181;
+    gx.rotate(Math.sin(a*.55)*.035);gx.drawImage(_psl.img,b?285:0,0,b?239:279,181,-w*.7,19-H,w,H);return;
+  }
   const f=.85+Math.sin((p.age||0)*.8)*.15;
   gx.fillStyle='rgba(251,191,36,.35)';gx.beginPath();gx.moveTo(-46,13);gx.quadraticCurveTo(-6,8,8,-26*f);gx.quadraticCurveTo(22,-6,18,13);gx.fill();
   gx.fillStyle='rgba(255,243,200,.9)';gx.beginPath();gx.moveTo(-20,13);gx.quadraticCurveTo(2,8,9,-15*f);gx.quadraticCurveTo(15,0,13,13);gx.fill();
@@ -6762,6 +6782,7 @@ const _plg={img:null,ok:false};
 const _psp={img:null,ok:false};
 const _pth={img:null,ok:false};   // Thunder Blades: two bolts, burst, ground cracks
 const _pfi={img:null,ok:false};   // Fire March: spark, two pillars, dying flame, embers
+const _psl={img:null,ok:false};   // Ground Slam: two rolling stone waves, impact burst, smashed ground
 const _pbr={img:null,ok:false};   // Blood Rain: sword, burst, cracked ground on one sheet
 // Painted tengu: two frames of the same crow-demon, wings up and wings down,
 // lined up on the eye so the flap does not jitter. Hovering alternates the
@@ -6776,7 +6797,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');
+  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
     st.onReady=im=>{st.light=_lightOf(im);};one(st,PAINTED_BG[n]);});
