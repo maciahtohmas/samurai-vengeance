@@ -116,3 +116,7 @@ All ten share one rig (BPARTS cells, thigh/shin barrels, coded grey hakama). Pla
 - 80 Inferno Tengu: wings, long nose, bird legs.
 - 90 Titan Samurai: giant, hunched, small head, huge arms.
 - 100 Death Itself: hooded skeleton, scythe.
+
+## Splash and main menu art (Dec 24, Maciah asked)
+
+Wide screens already use the painted key art (splash-keyart.jpg) and look strong. Gaps: (1) the upright phone splash still shows an old gameplay clip with the old art, needs its own tall key art; (2) the main menu has almost no picture behind it and uses emoji icons, needs a painted backdrop (wide and tall) and painted icons for the difficulty cards and buttons. Order: Jade Serpent sheet, then tall splash, then menu backdrop, then menu icons.
