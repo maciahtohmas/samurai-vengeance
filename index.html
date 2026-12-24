@@ -3087,22 +3087,17 @@ let _groundY=0;
 // loop iterates `enemies` — a corpse left in there would delay the stage and
 // would still be swung at, shot at and counted.
 let corpses=[];
-const CORPSE_MS=850,CORPSE_HOLD=260,CORPSE_DISSOLVE=620;
+const CORPSE_MS=1150,CORPSE_HOLD=1150,CORPSE_DISSOLVE=700;   // fall, lie still, break up into ash
 const CORPSE_LIFE=CORPSE_MS+CORPSE_HOLD+CORPSE_DISSOLVE;
 // Body opacity: solid through the fall, a little faded once down, then gone
 // over the dissolve. It used to sit at 38% and vanish in one frame.
 function _corpseAlpha(e){
-  const t=performance.now()-e.dieAt;
-  if(t<CORPSE_MS*.5)return 1;
-  if(t<CORPSE_MS)return 1-(t/CORPSE_MS-.5)/.5*.25;
-  const u=(t-CORPSE_MS-CORPSE_HOLD)/CORPSE_DISSOLVE;
-  return u<=0?.75:Math.max(0,.75*(1-u));
+  const u=(performance.now()-e.dieAt-CORPSE_MS-CORPSE_HOLD)/CORPSE_DISSOLVE;
+  return u<=0?1:Math.max(0,1-u);
 }
 const GB_T=64;   // frames a parried enemy staggers with its guard open
-// Shared fall for every death: knees buckle and the body sinks (to ~.2),
-// then it pitches over, speeding up like a real fall, hits the ground at
-// about .68 and rocks back a little before settling. rot is the topple in
-// radians, drop how far the hips sink, kneel 0..1 for rigs that can bend.
+// The player's fall: knees buckle and the body sinks (to ~.2), then it pitches
+// over, hits the ground at about .68 and rocks back a little before settling.
 function _fallCurve(d,full){
   const c=v=>Math.max(0,Math.min(1,v)),sm=v=>{v=c(v);return v*v*(3-2*v);};
   const kneel=sm(d/.22),t=c((d-.16)/.52);
@@ -3110,37 +3105,133 @@ function _fallCurve(d,full){
   if(d>.68)rot-=Math.sin(c((d-.68)/.22)*Math.PI)*.09*full;   // impact rock
   return {rot,drop:kneel*6+t*4,kneel};
 }
-// Move anything killed out of the live list and into corpses.
-// The killing blow throws the body back a step before it drops.
-function _corpseSlide(e){
-  const k=Math.min(1,(performance.now()-e.dieAt)/380);
-  return (1-(1-k)*(1-k))*(e.isBoss?14:24)*(e.hurtDir||1);
+// ── Deaths ──────────────────────────────────────────────────────────────
+// One way to fall is picked when the killing blow lands, then the whole pose
+// is read off the clock, so it plays the same at any frame rate.
+//   blown   a heavy hit lifts him off his feet; he lands flat and slides
+//   stagger he reels back a few steps, his knees give, he goes over
+//   knees   he drops to his knees, sways, then falls on his face
+// Blown and stagger fall AWAY from the blow, whichever way he was facing.
+const DEATHS={blown:{land:400,let_go:30},stagger:{land:900,let_go:430},knees:{land:1000,let_go:300}};
+function _deathStart(e){
+  e.dieAt=performance.now();
+  const strong=(e._hBig||0)>0||e.hp<-60,r=Math.random();
+  const feet=e.y+e.h,cx=e.x+e.w/2;let gy=_groundY;
+  for(const l of ledges)if(cx>l.x-4&&cx<l.x+l.w+4&&l.y>=feet-6&&l.y<gy)gy=l.y;
+  e._dDrop=Math.max(0,gy-feet);if(e._dDrop<4)e._dDrop=0;
+  e._dk=e.isBoss?'knees':e._dDrop>0||e.type==='tengu'||strong?'blown':r<.38?'knees':r<.76?'stagger':'blown';
+  e._dLand=Math.max(DEATHS[e._dk].land,Math.sqrt(e._dDrop/.0007));
+  e._dSeed=Math.floor(Math.random()*1e6)+1;
+  // Stop whatever he was doing, so a corpse never walks, swings or guards.
+  e.vx=0;e.vy=0;e.hop=null;e.landT=0;e.hurtT=0;e.atkCD=0;e._gb=0;e._rdy=0;e.sw=0;e.swT=0;e.stun=0;e.windT=0;e.diving=0;e._recAn=null;
+  if(e.isBoss){e.shotT=60;e._lastShotT=60;e._roarT=0;}
+}
+// rot: topple in his own frame (+ is onto his face). up: height off the
+// ground. kn: how far down on his knees. air/lie: 0..1 for the limbs.
+function _deathPose(e){
+  const t=performance.now()-e.dieAt,K=e._dk||'blown',L=e._dLand||400;
+  const c=v=>Math.max(0,Math.min(1,v)),sm=v=>{v=c(v);return v*v*(3-2*v);};
+  const away=(e.hurtDir||-e.face)*e.face>0?1:-1;
+  const D={t,k:K,sgn:K==='knees'?1:away,rot:0,up:0,slide:0,kn:0,lean:0,step:0,air:0,lie:0,limp:sm(t/220),p:0};
+  const v=c((t-L)/380),out=1-(1-v)*(1-v);
+  if(K==='blown'){
+    const u=c(t/L);D.p=sm(u*1.04);D.rot=D.sgn*1.5*D.p;
+    D.up=e._dDrop>0?0:17*4*u*(1-u);D.slide=34*u+15*out;D.air=Math.sin(Math.PI*c(u*1.1));
+  }else if(K==='stagger'){
+    const w=c(t/520);D.slide=24*(1-(1-w)*(1-w));D.lean=D.sgn*(.30*sm(t/140)-.10*sm((t-300)/250));
+    D.step=Math.sin(t/62)*.55*(1-w);D.kn=.55*sm((t-430)/230);
+    const u=c((t-560)/(L-560));D.p=u*u;D.rot=D.sgn*1.5*D.p;D.slide+=14*u+6*out;D.kn*=1-.8*u;
+  }else{
+    const f=L*.62;D.kn=sm(t/250);D.lean=.22*D.kn+Math.sin(t/190)*.05*D.kn;D.slide=7*c(t/200);
+    const u=c((t-f)/(L-f));D.p=u*u;D.rot=1.5*D.p;D.kn*=1-.9*sm(u);D.lean*=1-u;
+  }
+  // hits the ground: one small bounce, limbs flop
+  const b=(t-L)/170;if(b>0&&b<1){const h=Math.sin(Math.PI*b);D.up+=h*(K==='blown'?4.5:2);D.rot-=D.sgn*h*.07;}
+  D.lie=sm((t-L*.86)/(L*.14+120));D.flop=b>0?Math.exp(-b*1.4)*Math.sin(b*5)*.35:0;
+  D.held=t<DEATHS[K].let_go;
+  D.y=e._dDrop>0?Math.min(e._dDrop,.0007*t*t):0;           // killed in the air: falls to whatever is below
+  return D;
+}
+// Put the canvas into the pose. foot is the rig's ground line, thick how far
+// the body's middle sits off the ground once he is lying down.
+function _deathApply(D,foot,thick){
+  gx.translate(0,D.y-D.up+foot-thick*Math.abs(Math.sin(D.rot)));gx.rotate(D.rot);gx.translate(0,-foot);
+}
+// Thigh and knee angles that put the sole on the ground with the hip h above it.
+function _kneelLeg(h,L1,L2,fwd){
+  const a=-Math.acos(Math.max(-1,Math.min(1,Math.min(1,h/(L1+L2)))))*fwd,r=Math.max(-.12,Math.min(1,(h-L1*Math.cos(a))/L2));
+  return [a,Math.acos(r)-a];
+}
+function _corpseSlide(e){return _deathPose(e).slide*(e.isBoss?.6:1)*(e._dk==='knees'?e.face:(e.hurtDir||1));}
+// What he was holding: spins off, clatters down and lies there. Some blades
+// stick in the ground instead. All closed form, so no particle to keep.
+function _corpseItem(e,D,draw,o){
+  const t=D.t-DEATHS[D.k].let_go;if(t<0)return;
+  const dir=o.dir,g=.0011,h=o.h,vy=o.vy,tl=(vy+Math.sqrt(vy*vy+2*g*h))/g,u=Math.min(1,t/tl);
+  const x=o.x+dir*o.vx*Math.min(t,tl)+dir*o.vx*70*(1-Math.exp(-Math.max(0,t-tl)/90))*(o.stick?0:1);
+  let y=u<1?-vy*t+.5*g*t*t-h:0;const b=(t-tl)/150;if(b>0&&b<1&&!o.stick)y-=Math.sin(Math.PI*b)*4;
+  let r=o.r0+(o.r1-o.r0)*u;if(o.stick&&b>0)r+=Math.sin(b*9)*.12*Math.exp(-b*1.1);
+  if(u>=1&&!e['_dS'+o.id]){e['_dS'+o.id]=1;try{zz(o.snd||'clang',o.vol);}catch(err){}}
+  gx.save();gx.globalAlpha=_corpseAlpha(e);gx.translate(x,o.fy+y-o.lift*u);if(o.flip)gx.scale(-1,1);draw(r);gx.restore();
 }
 // Effects around a falling body, all on the clock so they read the same at
 // any frame rate: a spray of ink from the cut, a dust ring when the body
 // lands, then the body breaks up into rising ash and petals.
+// Crimson ink from the fatal cut: one fan thrown the way the blade went, a few
+// weaker pulses while he is still up, and a pool that spreads under him.
+function _deathBlood(e,t,o){
+  const {cx,cy,fy,mx,dir,big,L,lowFx,rnd,D}=o,A=_corpseAlpha(e);
+  const pu=Math.max(0,Math.min(1,(t-L-60)/1500));
+  if(pu>0){
+    const w=(e.isBoss?44:21)*(1-(1-pu)*(1-pu)),px=mx-D.sgn*e.face*(e.isBoss?10:5);
+    gx.globalAlpha=A*.82;gx.fillStyle='#4a070c';
+    gx.beginPath();gx.ellipse(px,fy+1,w,w*.15+.6,0,0,Math.PI*2);gx.fill();
+    for(let i=0;i<4;i++){const a=(rnd()-.5)*2;gx.beginPath();gx.ellipse(px+a*w*.95,fy+1+rnd()*1.5,w*(.18+rnd()*.2),w*.06+.5,0,0,Math.PI*2);gx.fill();}
+    gx.globalAlpha=A*.35;gx.fillStyle='#c22a33';gx.beginPath();gx.ellipse(px-w*.2,fy+.3,w*.45,w*.03+.3,0,0,Math.PI*2);gx.fill();
+  }
+  const g=.00062,spray=(t0,n,pow)=>{
+    const q=t-t0;
+    for(let i=0;i<n;i++){
+      const a=.15+rnd()*1.0,sp=(.10+rnd()*.24)*pow*big,vx=dir*Math.cos(a)*sp,vy=-Math.sin(a)*sp,r=(.55+rnd()*rnd()*1.7)*(e.isBoss?1.35:1);
+      if(q<=0||q>1500)continue;
+      const y=cy+vy*q+.5*g*q*q,tl=(-vy+Math.sqrt(vy*vy+2*g*(fy-cy)))/g;
+      if(q<tl){const s=Math.hypot(vx,vy+g*q);gx.globalAlpha=.92;gx.fillStyle=i%3?'#8b1118':'#b3202a';
+        gx.beginPath();gx.ellipse(cx+vx*q,y,r*(1+Math.min(1.1,s*2.6)),r*.7,Math.atan2(vy+g*q,vx),0,Math.PI*2);gx.fill();}
+      else{gx.globalAlpha=A*.7*(1-Math.max(0,(q-900)/600));gx.fillStyle='#5e0b10';gx.beginPath();gx.ellipse(cx+vx*tl,fy+.5,r*1.7,r*.42,0,0,Math.PI*2);gx.fill();}
+    }
+  };
+  spray(0,lowFx?10:26,1);
+  if(D.k!=='blown'){spray(260,lowFx?3:6,.5);spray(520,lowFx?2:5,.35);}
+}
 function _corpseFX(e,sl){
   const t=performance.now()-e.dieAt;if(t>CORPSE_LIFE)return;
-  const cx=e.x+e.w/2+sl,fy=e.y+e.h,cy=e.y+e.h*.42,dir=e.hurtDir||1,big=e.isBoss?1.7:1;
+  const D=_deathPose(e),L=e._dLand||400,big=e.isBoss?1.8:1,dir=e.hurtDir||1,fdir=D.sgn*e.face;
+  const cx=e.x+e.w/2+sl,fy=e.y+e.h+(e._dDrop||0),cy=e.y+e.h*.42;
+  const len=e.isBoss?52:27,mx=cx+fdir*len*D.lie;                       // middle of the body once it is down
   const lowFx=typeof _lowFx!=='undefined'&&_lowFx;
-  let sd=Math.floor((e.an||1)*997)%2147483646+1;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  let sd=e._dSeed||1;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  const stick=rnd()<.3,turns=1+Math.floor(rnd()*2),wv=.10+rnd()*.08;
   gx.save();
-  // ink spray, thrown away from the killer
-  if(t<520){
-    const u=t/520,n=lowFx?7:14;gx.fillStyle='#7a0f1c';
-    for(let i=0;i<n;i++){
-      const vx=dir*(1.5+rnd()*4.5)*big,vy=-(1+rnd()*4)*big,r=(1.2+rnd()*2.4)*big,tt=t/16;
-      const x=cx+vx*tt,y=cy+vy*tt+.18*tt*tt;
-      gx.globalAlpha=(1-u)*.9;gx.beginPath();gx.ellipse(x,y,r*(1+u),r*(1-u*.4),Math.atan2(vy+.36*tt,vx),0,Math.PI*2);gx.fill();
-    }
+  if(CFG.blood)_deathBlood(e,t,{cx,cy,fy,mx,dir,big,L,lowFx,rnd,D});
+  // the weapon, let go
+  const k0=e.x+e.w/2+sl*.5,wd=D.k==='knees'?e.face:dir,H=e.h*.55+(e._dDrop||0);
+  if(e.isBoss){
+    if(_bpartsReady)_corpseItem(e,D,r=>_bpartsImg._rig?_bpartsImg._rig.item(r):drawBPart('club',0,0,r),{id:'w',dir:e.face,flip:e.face<0,x:k0+e.face*22,fy,h:e.h*.45,vy:.06,vx:.045,r0:-.5,r1:.04,lift:5,vol:.7});
+  }else if(e.type==='archer'&&_apartsReady){
+    _corpseItem(e,D,r=>drawAPart('bow',0,0,r),{id:'w',dir:wd,flip:e.face<0,x:k0+e.face*10,fy,h:H,vy:.2,vx:wv,r0:0,r1:Math.PI*(turns-.5),lift:3,vol:.12,snd:'thud'});
+  }else if(e.type!=='tengu'&&_epartsReady){
+    _corpseItem(e,D,r=>drawEPart('katana',0,0,r),{id:'w',dir:wd,flip:wd<0,x:k0+e.face*9,fy,h:H,vy:.26,vx:wv,r0:-1.1,r1:stick?Math.PI*2*turns+1.35:Math.PI*2*turns+.02,stick,lift:stick?31:2,vol:.22});
+    if(e.type==='shield'&&!e.shieldBroken&&_shieldImg){const q=SHIELDS[lvl<=20?0:lvl<=40?1:2],SH=40,SW=SH*q[2]/q[3];
+      _corpseItem(e,D,r=>{gx.rotate(r);gx.scale(1,1-.55*Math.min(1,D.t/L));gx.drawImage(_shieldImg,q[0],q[1],q[2],q[3],-SW/2,-SH/2,SW,SH);},{id:'s',dir:-wd,flip:false,x:k0+e.face*15,fy,h:H*.5,vy:.12,vx:.05,r0:0,r1:-wd*1.45,lift:7,vol:.3,snd:'thud'});}
   }
-  // dust ring on landing
-  const land=CORPSE_MS*.62,ld=(t-land)/420;
+  if(t>L&&!e._dHit){e._dHit=1;try{sfx.land(e.isBoss?1:.35);if(e.isBoss){zz('thud',1);shake(13);}}catch(err){}}
+  // dust kicked up along the body where it lands
+  const ld=(t-L)/520;
   if(ld>0&&ld<1){
-    gx.globalAlpha=(1-ld)*.32;gx.fillStyle='#8f8676';
-    for(let i=0;i<(lowFx?4:8);i++){
-      const sx=(i%2?1:-1)*(6+ld*(18+rnd()*14))*big,r=(4+ld*9+rnd()*3)*big;
-      gx.beginPath();gx.ellipse(cx+dir*e.w*.35+sx,fy-r*.35,r,r*.55,0,0,Math.PI*2);gx.fill();
+    gx.fillStyle='#8f8676';const n=lowFx?5:11,ez=1-(1-ld)*(1-ld);
+    for(let i=0;i<n;i++){
+      const a=i/(n-1)*2-1,sx=a*len*1.05+a*ez*(16+rnd()*12)*big,r=(3+ez*8+rnd()*3)*big;
+      gx.globalAlpha=(1-ld)*.30;gx.beginPath();gx.ellipse(mx+sx,fy-r*.4-ez*4*rnd(),r,r*.5,0,0,Math.PI*2);gx.fill();
     }
   }
   // dissolve into ash and petals
@@ -3149,7 +3240,7 @@ function _corpseFX(e,sl){
     const n=lowFx?8:18;
     for(let i=0;i<n;i++){
       const st=rnd()*.45,lu=Math.max(0,Math.min(1,(du-st)/.7));if(lu<=0||lu>=1){rnd();rnd();rnd();continue;}
-      const x=cx+dir*e.w*.4+(rnd()-.5)*e.w*1.6+Math.sin(lu*5+i)*6,y=fy-4-rnd()*e.h*.35-lu*(30+i*2)*big,pet=rnd()<.3;
+      const x=mx+(rnd()-.5)*len*2.4+Math.sin(lu*5+i)*6,y=fy-2-rnd()*12*big-lu*(30+i*2)*big,pet=rnd()<.3;
       gx.globalAlpha=(1-lu)*.85;gx.fillStyle=pet?'#f2a7bf':(e.isBoss?'#e7c46a':'#cfc8d8');
       gx.save();gx.translate(x,y);gx.rotate(lu*6+i);
       if(pet){gx.beginPath();gx.ellipse(0,0,3.2,1.6,0,0,Math.PI*2);gx.fill();}else gx.fillRect(-1.3,-1.3,2.6,2.6);
@@ -3164,7 +3255,7 @@ function _reap(list){
     if(e.hp>0){alive.push(e);continue;}
     if(e.isBoss&&!e._todomeDone&&!e._todomeFailed&&!_todome&&gState==='playing'){e.hp=1;e._tdCoins=true;_todomeStart(e);alive.push(e);continue;}
     if(e.isBoss&&!e._finished){e._finished=true;_bossFinisher(e);}
-    if(corpses.length<12){e.dieAt=performance.now();corpses.push(e);}
+    if(corpses.length<12){_deathStart(e);corpses.push(e);}
   }
   return alive;
 }
@@ -6827,7 +6918,7 @@ const BOSS_ATLAS_SRC = [
 // Bosses with a body of their own. The sheet's file name picks the rig, so if
 // it fails to load the old sheet still draws on the shared body.
 const BOSS_RIGS={
-  'bg/boss4-rig.webp':{draw:(e,k)=>_rigSerpent(e,k),barY:-19,orb:.75,parts:{   // cobra from the waist down
+  'bg/boss4-rig.webp':{draw:(e,k)=>_rigSerpent(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.142,1),barY:-19,orb:.75,parts:{   // cobra from the waist down
     club    :[  0,  0,673,162, .325,.452],
     snake   :[  0,166,300,255, .500,.984],   // pivot on the ground under the coil
     torso   :[304,166,247,274, .632,.801],   // pivot at the sash
@@ -8281,6 +8372,40 @@ function _drawTells(){
       _tellGlint(e.x+e.w/2,e.y+e.h*.3,Math.min(1,(TENGU_WIND-e.windT)/8),'#e9b8ff');
   });
 }
+// A foot soldier with nothing holding him up. Every limb is posed by the fall:
+// trailing in the air, hanging on his knees, sprawled once he is down.
+function _limpBody(e,part,R){
+  const D=_deathPose(e),mix=(a,b,k)=>a+(b-a)*k,H=62-R.HY,drop=D.kn*(H-R.KN-2);
+  const back=D.sgn<0,li=D.lie,f=D.flop;
+  _deathApply(D,62,6);gx.translate(0,drop);gx.globalAlpha=_corpseAlpha(e);
+  const pose=(near)=>{
+    const [ka,kb]=_kneelLeg(H-drop,R.KN,R.sh,near?.3:.12);
+    let th=ka*(D.kn>0?1:0)+(near?-.14:.14)*(1-D.kn)+D.step*(near?1:-1)+D.sgn*(near?.75:.45)*D.air,
+        kn=(D.kn>.02?kb:.22)+Math.max(0,D.step*(near?1:-1))*.9+D.air*(near?.7:.4);
+    // sprawled: on his back one knee stays up, on his face the legs trail
+    th=mix(th,back?(near?-.62:-.06):(near?.06:-.10),li)+f*(near?.5:-.4);
+    kn=mix(kn,back?(near?1.12:.10):(near?.16:.42),li)+Math.abs(f)*.5;
+    return [th,kn];
+  };
+  const leg=(near)=>{const [th,kn]=pose(near),al=near?1:FAR;gx.save();gx.translate(R.HX,R.HY);gx.rotate(th);part('thigh',0,0,0,1,al);gx.translate(0,R.KN);gx.rotate(kn);part('shin',0,0,0,1,al);gx.restore();};
+  const arm=(near)=>{
+    let a=(near?-.30:-.45)*(1-D.limp)+D.sgn*(near?1.5:1.1)*D.air+(near?.10:-.12)*D.kn-D.lean*.8,b=mix(-.7,-.18,D.limp)-D.air*.4;
+    a=mix(a,back?(near?.04:3.0):(near?-3.0:.02),li)+f*(near?.8:-.6);b=mix(b,back?(near?-.12:.08):(near?-.10:.14),li);
+    gx.save();gx.translate(R.SX+(near?0:-2),R.SY+(near?0:.4));gx.rotate(a);part('uparm',0,0,0,R.as,near?1:FAR);
+    if(near&&!R.bow)part('sode',-1,-1.5,-a*.5*(1-li)-li*.1);
+    gx.translate(0,R.UA);gx.rotate(b);
+    if(near&&!R.bow&&D.held)part('katana',0,12.6,-.9);
+    part(near?R.fore:R.fore2,0,0,0,R.as,near?1:FAR);gx.restore();
+  };
+  leg(false);if(R.pre)R.pre();
+  // the upper body folds at the hip, separately from the legs
+  gx.save();gx.translate(R.HX,R.HY);gx.rotate(D.lean+f*.12);gx.translate(-R.HX,-R.HY);arm(false);gx.restore();
+  leg(true);
+  gx.save();gx.translate(R.HX,R.HY);gx.rotate(D.lean+f*.12);gx.translate(-R.HX,-R.HY);
+  if(R.bow&&D.held)drawAPart('bow',14,R.SY+4,0);
+  part('torso',0,R.torsoY,0);arm(true);gx.restore();
+  if(e.type==='shield'&&D.held)_drawTarge(e);
+}
 function drawEnemy(e){
   gx.save();gx.translate(e.x+e.w/2,e.y);gx.scale(e.face,1);
 
@@ -8298,12 +8423,7 @@ function drawEnemy(e){
     const HY=27.5,KN=18.1,SX=1.25,SY=HY-15.1,UA=11.3*.82,FA=14.1*.82,FF=12.2*.82;
     const rot=(x,y,t)=>[x*Math.cos(t)-y*Math.sin(t),x*Math.sin(t)+y*Math.cos(t)];
 
-    if(e.dieAt){
-      const d=Math.min(1,(performance.now()-e.dieAt)/CORPSE_MS),fc=_fallCurve(d,1.25);
-      gx.translate(0,62);gx.rotate(fc.rot);gx.translate(0,-62);
-      gx.translate(-fc.rot*4,fc.drop*.9);
-      gx.globalAlpha=_corpseAlpha(e);
-    }
+    if(e.dieAt){_limpBody(e,drawAPart,{HX:0,HY,KN,SX,SY,UA,sh:16.4,as:.82,fore:'handO',fore2:'handF',torsoY:HY,pre:()=>drawAPart('quiver',-6.5,HY-14,-1.25,.62,1),bow:true});gx.restore();return;}
     gx.translate(hurt*hurt*8*(e.hurtDir||1)*e.face + snap*-3,
                  -Math.abs(Math.cos(e.ph||0))*(eMov?1.8:0)+Math.sin(e.an*.05)*(eMov?.5:1.2));
 
@@ -8404,14 +8524,8 @@ function drawEnemy(e){
     // Measured off the new sheet at EPART_SCALE: hip under the sash, knee at
     // the thigh's wrap, foot lands on y=62.
     const HX=0,HY=24.6,KN=18.4,SX=2.4,SY=11.2,UA=10.6,FA=12.6;
-    const _m0=gx.getTransform();
 
-    if(e.dieAt){
-      const d=Math.min(1,(performance.now()-e.dieAt)/CORPSE_MS),fc=_fallCurve(d,1.25);
-      gx.translate(0,62);gx.rotate(fc.rot);gx.translate(0,-62);
-      gx.translate(-fc.rot*4,fc.drop*.9);
-      gx.globalAlpha=_corpseAlpha(e);
-    }
+    if(e.dieAt){_limpBody(e,drawEPart,{HX,HY,KN,SX,SY,UA,sh:19,as:1,fore:'forearm',fore2:'forearm',torsoY:0});gx.restore();return;}
     // Body rises over the planted foot and dips as the legs pass (two bobs
     // per stride), and leans into the walk.
     gx.translate(hurt*hurt*8*(e.hurtDir||1)*e.face, -Math.abs(Math.cos(ph))*(eMov?2.4*spd+.6:0)+Math.sin(e.an*.055)*(eMov?.6:1.8));
@@ -8496,17 +8610,6 @@ function drawEnemy(e){
       _crescent(8,22,26,tl,h,6.5,'215,225,240','#b8c8ff',Math.min(1,t*5)*(1-Math.max(0,(t-.6)/.4)),1,e.an,'ninja',a0,a1);
     }
     if(e.type==='shield')_drawTarge(e);
-    // Smoke on death: the ninja goes down in a burst of grey smoke.
-    if(e.dieAt){
-      const d=Math.min(1,(performance.now()-e.dieAt)/700);
-      if(d<1){gx.setTransform(_m0);
-        for(let k=0;k<7;k++){
-          const a=k*2.4+(e.an||0),r=6+d*20*(.6+.4*Math.sin(k*3.1));
-          gx.globalAlpha=(1-d)*.55;gx.fillStyle=k%2?'#9a96a0':'#6f6b76';
-          gx.beginPath();gx.arc(Math.cos(a)*r,34+Math.sin(a)*r*.7-d*10,4+d*9,0,Math.PI*2);gx.fill();
-        }
-        gx.globalAlpha=1;}
-    }
     gx.restore();
     return;
   }
@@ -8537,9 +8640,9 @@ function drawEnemy(e){
   // forward, fade to a body on the ground. Clock-driven, not frame-counted,
   // so it runs the same length on a 60Hz and a 120Hz screen.
   if(e.dieAt){
-    const d=Math.min(1,(performance.now()-e.dieAt)/CORPSE_MS),ee=d*d;
-    gx.translate(0,62);gx.rotate(ee*1.25);gx.translate(0,-62);
-    gx.translate(-ee*5,d*9);
+    const D=_deathPose(e),cr=e.type==='tengu';
+    if(cr){const q=1-.5*D.lie;gx.translate(0,62+D.y-D.up);gx.scale(1,q);gx.translate(0,-62-D.y+D.up);}
+    _deathApply(D,62,cr?27:6);
     gx.globalAlpha=_corpseAlpha(e);
   }
 
@@ -8754,12 +8857,12 @@ function _clothOf(im){
 function _rigSerpent(e,k){
   const im=_bpartsImg,P2=im._rig.parts,B=(n,x,y,r,s,a)=>_blitF(im,P2[n],x,y,r,s,a);
   const mv=Math.min(1,Math.abs(e.vx)/1.2),sp=k.p2?1.5:1,GY=110.5;
-  // The shared body sinks into the ground to kneel; a snake sinks into its coil.
-  gx.translate(0,-e.h*.14*k.kneelS-(e._kneel?e.h*.16:0));
-  const low=Math.max(k.kneelS,e._kneel?1:0);
+  // Where the others go down on their knees, a snake sinks into its coil.
+  // Killed, he sags, then the upper body topples over the front of it.
+  const D=k.D,dp=D?D.p:0,low=Math.max(k.kneelS,e._kneel?1:0,D?Math.max(D.kn,dp):0);
   const sway=Math.sin(e.an*.045*sp)*.05+Math.sin(e.an*.13)*.07*mv;
-  const lean=sway-k.back*(1-k.cut)*.26+k.cut*.34-k.wind*.16+k.thr*.22+k.push*k.hurt*.14-k.R2*.12+k.G*.08-k.knock*.34+k.Rg*.07+low*.12;
-  const sy=(1-low*.30-k.G*.10+k.R*.05-k.back*(1-k.cut)*.05)*(1+Math.sin(e.an*.05*sp)*.012);
+  const lean=sway-k.back*(1-k.cut)*.26+k.cut*.34-k.wind*.16+k.thr*.22+k.push*k.hurt*.14-k.R2*.12+k.G*.08-k.knock*.34+k.Rg*.07*(D?0:1)+low*.12+dp*.75;
+  const sy=(1-low*.30-dp*.22-k.G*.10+k.R*.05-k.back*(1-k.cut)*.05)*(1+Math.sin(e.an*.05*sp)*.012);
   const top=54*sy,tx=6+lean*top,ty=GY-top;                      // where the waist sits
   // tail, curling behind him; it whips when he strikes
   if(e._tl==null){e._tl=0;e._tlV=0;}
@@ -8768,9 +8871,9 @@ function _rigSerpent(e,k){
   // body: planted at the ground, sheared so the top carries the waist
   gx.save();gx.translate(0,GY);gx.transform(1,0,-lean,sy,0,0);B('snake',0,0,0,.222,1);gx.restore();
   gx.save();gx.translate(tx,ty+3);
-  gx.rotate(lean*.75+k.cut*.10);
+  gx.rotate((lean-dp*.75)*.75+k.cut*.10+dp*1.62+(D?D.flop*.2:0));
   const SXX=-7.5,SYY=-33;
-  const armR=-.30-k.wind*1.5-k.thr*k.thr*1.3-k.back*2.35+k.cut*3.0+k.kneelS*.8-k.knock*2.0+k.hurt*.4+k.R*.5+k.G*.25+k.Rg*.2*(1-k.back)*(1-k.wind)+Math.sin(e.an*.045)*.04;
+  const armR=-.30-k.wind*1.5-k.thr*k.thr*1.3-k.back*2.35+k.cut*3.0+k.kneelS*.8-k.knock*2.0+k.hurt*.4+k.R*.5+k.G*.25+k.Rg*.2*(1-k.back)*(1-k.wind)+Math.sin(e.an*.045)*.04+(D?.5*D.kn-2.3*D.lie+D.flop:0);
   const elR=.62-k.wind*.3-k.back*.25-k.cut*.35+k.hurt*.3+k.R*.25,two=e.sw?Math.max(k.back,k.cut):0;
   const UA=17.5,FA=26;
   // far arm: open guard, or both hands on the shaft for a swing
@@ -8778,12 +8881,12 @@ function _rigSerpent(e,k){
   B('uparm',0,0,0,.145,FAR);gx.translate(0,UA);gx.rotate(.55*(1-two)+(elR-.05)*two);B('forearm',0,0,0,.118,FAR);gx.restore();
   B('torso',0,0,k.push*k.hurt*.05,.198,1);
   B('head',1.5+k.R*2,-44,-lean*.55+k.wind*.10-k.back*.12+k.cut*.22+k.push*k.hurt*.16-k.R2*.34+k.G*.18+Math.sin(e.an*.07*sp)*.05,.150,1);
-  if(k.p2){gx.save();gx.globalCompositeOperation='lighter';B('orb',9,-61,-e.an*.04,.05,.45+Math.sin(e.an*.3)*.15);gx.restore();}
+  if(k.p2&&!D){gx.save();gx.globalCompositeOperation='lighter';B('orb',9,-61,-e.an*.04,.05,.45+Math.sin(e.an*.3)*.15);gx.restore();}
   // weapon arm, tucked under the shoulder plate
   gx.save();gx.translate(SXX,SYY);gx.rotate(armR);
   B('uparm',0,0,0,.145,1);gx.translate(0,UA);gx.rotate(elR);
   const wR=-.42+k.wind*.5+k.thr*.35-k.back*.35+k.cut*.15+k.hurt*.3+k.R*.5+k.G*.25;
-  B('club',FA,1,wR,.142,1);B('forearm',0,0,0,.118,1);
+  if(!D||D.held)B('club',FA,1,wR,.142,1);B('forearm',0,0,0,.118,1);
   if(e.sw&&k.sT>k.WU-8&&k.sT<=k.WU){gx.save();gx.translate(FA,1);gx.rotate(wR);gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(k.WU-k.sT)/8;
     const gl=gx.createRadialGradient(58,-6,0,58,-6,16);gl.addColorStop(0,'rgba(255,255,255,1)');gl.addColorStop(1,'rgba(255,255,255,0)');gx.fillStyle=gl;gx.fillRect(40,-24,36,36);gx.restore();}
   gx.restore();
@@ -8798,7 +8901,7 @@ function drawBoss(e){
   if(e._jolt>0)gx.translate(-e._jolt*.6,0);
   // Breathing sinks him a little into his stance, never lifts him off it.
   const p2=e.phase===2,bob=p2?(Math.sin(e.an*.085)+1)*2.1:(Math.sin(e.an*.035)+1)*1.4;   // enraged: faster, heavier breathsgx.translate(0,bob);
-  if(e._kneel){gx.translate(0,e.h*.16);gx.rotate(.12);}
+  if(e._kneel){if(!(_bpartsImg&&_bpartsImg._rig))gx.translate(0,24);gx.rotate(.06);}
 
   // ══ BOSS CUTOUT ══ the Iron Oni on its own rig.
   // The attack cycle is read off the SAME shotT the firing logic counts down,
@@ -8844,11 +8947,8 @@ function drawBoss(e){
     // Eyeballing it left the torso 19 units high and the legs visibly detached.
     const HX=2,HY=70.5,KNEE=13,SX=7,SY=27,UA=17,FA=13;
 
-    if(e.dieAt){
-      const d=Math.min(1,(performance.now()-e.dieAt)/CORPSE_MS),ee=d*d;
-      gx.translate(0,112);gx.rotate(ee*1.15);gx.translate(0,-112);
-      gx.globalAlpha=_corpseAlpha(e);
-    }
+    const D=e.dieAt?_deathPose(e):null,rig=_bpartsImg._rig;
+    if(D){gx.globalAlpha=_corpseAlpha(e);if(!rig){_deathApply(D,110,13);gx.translate(0,24*D.kn);}else gx.translate(0,D.y);}
 
     // Parried: the blow throws the weapon arm high and rocks him back a
     // step, then his legs go and he drops to one knee, then rises. Same
@@ -8857,7 +8957,8 @@ function drawBoss(e){
     const knock=_st<0?0:_sm(_st/.12)*(1-_sm((_st-.30)/.20));
     const kneelS=(_st<0?0:_sm((_st-.18)/.20)*(1-_sm((_st-.78)/.22)))*((e._stunN||50)>=50?1:.35);   // a block only rocks him; a parried swing drops him to a knee
     if(_st>=0){gx.translate(-knock*7,0);gx.translate(0,110);gx.rotate(-.14*knock);gx.translate(0,-110);
-      if(kneelS>0){gx.translate(0,e.h*.14*kneelS);gx.rotate(.10*kneelS);}}
+      if(kneelS>0){if(!rig)gx.translate(0,15.4*kneelS);gx.rotate(.05*kneelS);}}
+    const hipH=40-(e._kneel?24:0)-15.4*kneelS-(D?24*D.kn:0);   // hip above the ground: under 40 he is going down on his knees
     if(e.sw){gx.translate(cut*4,back*2.5*(1-cut));gx.translate(0,110);gx.rotate(-.07*back*(1-cut)+.09*cut);gx.translate(0,-110);}   // sinks into the wind-up, drives his weight through the cut
     if(thr>0){gx.translate(thr*3,0);gx.translate(0,110);gx.rotate(.05*thr);gx.translate(0,-110);}   // weight follows the throw
     if(hurt>0){gx.translate(_push*hurt*3,hurt*2);gx.translate(0,110);gx.rotate(_push*.09*hurt);gx.translate(0,-110);}
@@ -8869,8 +8970,8 @@ function drawBoss(e){
     if(Rg){gx.translate(Rg*2,Rg*3);gx.translate(0,110);gx.rotate(.06*Rg);gx.translate(0,-110);}
 
     if(_bpartsImg._rig){
-      _bpartsImg._rig.draw(e,{p2,wind,back,cut,thr,hurt,push:_push,R,R2,G,Rg,knock,kneelS,sT,WU});
-      gx.save();gx.translate(0,26+_bpartsImg._rig.barY);gx.scale(e.face,1);drawBossHpBar(e);gx.restore();
+      _bpartsImg._rig.draw(e,{p2,wind,back,cut,thr,hurt,push:_push,R,R2,G,Rg,knock,kneelS,sT,WU,D});
+      gx.save();gx.translate(0,26+_bpartsImg._rig.barY);gx.scale(e.face,1);if(!D)drawBossHpBar(e);gx.restore();
       gx.restore();return;
     }
 
@@ -8881,10 +8982,12 @@ function drawBoss(e){
     const _cc=_clothOf(_bpartsImg),CL=p2?'#1c0d0f':_cc.dark;
     const limb=(x1,y1,x2,y2,w,col)=>{gx.strokeStyle=col||CL;gx.lineCap='round';gx.lineWidth=w;gx.beginPath();gx.moveTo(x1,y1);gx.lineTo(x2,y2);gx.stroke();};
     const bleg=(dir,al)=>{
-      gx.save();gx.translate(HX+dir*(6.5+Rg*2.2),HY);gx.rotate(gait*dir*.30);
+      gx.save();gx.translate(HX+dir*(6.5+Rg*2.2),HY);
+      const kl=hipH<39?_kneelLeg(hipH,KNEE,26,dir>0?.55:.2):null,dl=D?D.lie*(dir>0?.10:-.12):0;
+      gx.rotate(kl?kl[0]:gait*dir*.30+dl);
       limb(0,-4,.5,KNEE+1,10.5,al===FAR?'#07060a':CL);
       drawBPart('thigh',0,0,0,1,al);
-      gx.translate(.5,KNEE);gx.rotate(Math.max(0,-gait*dir)*.55);
+      gx.translate(.5,KNEE);gx.rotate(kl?kl[1]:Math.max(0,-gait*dir)*.55+(D?D.lie*.25:0));
       limb(0,-2,0,22,8.5,al===FAR?'#07060a':CL);
       drawBPart('shin',0,0,0,1,al);gx.restore();
     };
@@ -8930,7 +9033,7 @@ function drawBoss(e){
     gx.restore();
     bleg(-1,FAR);
     const club=_bossIsClub();
-    const armR=-.35-wind*1.55-thr*thr*1.35+gait*.10 - back*(club?2.5:2.0) + cut*(club?3.3:2.9) + kneelS*.9 - knock*2.2 + hurt*.45 + R*.55 + G*.25 + Rg*.3*(1-back)*(1-wind)*(1-thr);
+    const armR=-.35-wind*1.55-thr*thr*1.35+gait*.10 - back*(club?2.5:2.0) + cut*(club?3.3:2.9) + kneelS*.9 - knock*2.2 + hurt*.45 + R*.55 + G*.25 + (D?0:Rg*.3*(1-back)*(1-wind)*(1-thr)) + (D?.55*D.kn-2.2*D.lie+D.flop:0);
     const elbR=.45-wind*.45-thr*.35 - back*.25 + cut*.15 + hurt*.3 + R*.25;
     // Two-handed swing: the far hand comes up to join the near one on the
     // haft for the wind-up and stays on it through the cut.
@@ -8945,7 +9048,7 @@ function drawBoss(e){
     bleg(1,1);
     limb(1,18,1,28,9);                         // neck, under the helmet
     drawBPart('torso',0,23,-wind*.06+thr*.05+_push*hurt*.06-R2*.05+G*.06+Rg*.05);
-    drawBPart('head',1+R*2.5,22-R*3.5,wind*.08-thr*.04+_push*hurt*.16+(p2?Math.sin(e.an*.4)*.02:0)-R2*.34+G*.16+Rg*.12);
+    drawBPart('head',1+R*2.5,22-R*3.5,wind*.08-thr*.04+_push*hurt*.16+(p2?Math.sin(e.an*.4)*.02:0)-R2*.34+G*.16+Rg*.12+(D?.38*D.kn+D.flop*.4:0));
 
     // Weapon arm: raises and the claw opens as the shot gathers.
     gx.save();
@@ -8959,7 +9062,7 @@ function drawBoss(e){
     drawBPart('forearm',0,0,0);
     // glint on the weapon at the top of the wind-up: the cue to parry
     const wRot=-.5+wind*.6+thr*.4 - back*.4 + cut*.3 + hurt*.35 + R*.55 + G*.3;
-    drawBPart('club',2,FA,wRot);
+    if(!D||D.held)drawBPart('club',2,FA,wRot);
     if(e.sw&&sT>WU-8&&sT<=WU){gx.save();gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(WU-sT)/8;
       const gl=gx.createRadialGradient(2+Math.cos(wRot)*55,FA+Math.sin(wRot)*55,0,2+Math.cos(wRot)*55,FA+Math.sin(wRot)*55,16);
       gl.addColorStop(0,'rgba(255,255,255,1)');gl.addColorStop(1,'rgba(255,255,255,0)');gx.fillStyle=gl;gx.fillRect(-60,-60,200,200);gx.restore();}
@@ -8974,12 +9077,12 @@ function drawBoss(e){
       const g=(wind-.15)/.85;
       drawBPart('orb',27,52,e.an*.06,.35+g*.5,g*.95);
     }
-    if(p2){
+    if(p2&&!D){
       // Phase-two tell: the mask burns. Cheap, and unmistakable at a glance.
       drawBPart('orb',4,16,-e.an*.04,.24,.45+Math.sin(e.an*.3)*.12);
     }
     // The bar is drawn unmirrored, so it is not reversed when the boss turns.
-    gx.save();gx.translate(0,26);gx.scale(e.face,1);drawBossHpBar(e);gx.restore();
+    if(!D){gx.save();gx.translate(0,26);gx.scale(e.face,1);drawBossHpBar(e);gx.restore();}
     gx.restore();
     return;
   }

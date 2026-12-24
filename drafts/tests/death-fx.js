@@ -11,9 +11,9 @@ await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForTimeout(1
 await p.evaluate(()=>{try{enterGame('tap');}catch(e){}goMenu();highestLvl=5;startGame('normal',5);});await p.waitForTimeout(1500);
 const r=await p.evaluate(()=>{P.inv=1e9;const e=enemies[0];P.x=e.x-40;e.hp=0;e.hurtDir=1;enemies=_reap(enemies);
   window._camFix=e;return {corpse:corpses.includes(e)};});
-const shots=[];for(const ms of [60,300,600,1000,1400,1750]){await p.waitForTimeout(ms-(shots.length?[60,300,600,1000,1400,1750][shots.length-1]:0));
+const shots=[];for(const ms of [60,300,700,1100,2000,2700]){await p.waitForTimeout(ms-(shots.length?[60,300,700,1100,2000,2700][shots.length-1]:0));
   const f=out+'/death-'+tag+'-'+ms+'.png';await p.screenshot({path:f});shots.push(ms);}
-await p.waitForTimeout(400);r.gone=await p.evaluate(()=>!corpses.includes(window._camFix));
+await p.waitForTimeout(700);r.gone=await p.evaluate(()=>!corpses.includes(window._camFix));
 r.alpha=await p.evaluate(()=>{const e={dieAt:performance.now()-CORPSE_LIFE+5};return _corpseAlpha(e);});
 res.push({tag,r});await p.close();}
 console.log(JSON.stringify(res),'errs',JSON.stringify(errs));

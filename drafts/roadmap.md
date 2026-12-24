@@ -120,3 +120,7 @@ All ten share one rig (BPARTS cells, thigh/shin barrels, coded grey hakama). Pla
 ## Splash and main menu art (Dec 24, Maciah asked)
 
 Wide screens already use the painted key art (splash-keyart.jpg) and look strong. Gaps: (1) the upright phone splash still shows an old gameplay clip with the old art, needs its own tall key art; (2) the main menu has almost no picture behind it and uses emoji icons, needs a painted backdrop (wide and tall) and painted icons for the difficulty cards and buttons. Tall splash DONE Dec 24 (bg/splash-tall.webp). Next: menu backdrop, then menu icons.
+
+## Deaths (Dec 24)
+
+Done in code on wip/ctg-challenge: three ways to fall (blown, stagger, knees) picked from how he was hit, limp limbs, weapons and shields fly loose, air kills fall to the ground, bosses go to their knees and drop forward (_deathStart, _deathPose, _limpBody, _corpseItem). Blood is still drawn shapes (_deathBlood, bloodSplats) and obeys the Blood Effects switch. Next: painted blood sheet from ChatGPT (bg/fx-blood.webp).
