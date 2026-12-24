@@ -15,3 +15,13 @@ Files are in drafts/clips/ and drafts/story-clips/. Mark a row ✅ with the date
 | Wed Dec 30 | drafts/clips/v3-combo.mp4 | x25 in one stage. How high can you get it? Free in your browser: samuraivengeance.com #indiegame #samurai #combo #browsergame #gamedev | |
 | Fri Jan 1 | drafts/clips/v5-slowmo.mp4 | Every kill, slowed down. New death animations I just added. Happy New Year. samuraivengeance.com #indiegame #samurai #gamedev #solodev #pixelart | |
 
+
+## Extra clip: boss redesign teaser (Dec 24)
+
+drafts/clips/v6-boss-redesign.mp4, 11 seconds, before and after of four bosses. The end card says "coming in January", so post it before the update is live. Suggested day: Sat Jan 2 on TikTok, and any day before that on the Facebook dev groups.
+
+TikTok caption:
+I rebuilt four of my bosses because they all had the same body. Which one is best? Coming in January to my free samurai game: samuraivengeance.com #indiegame #gamedev #samurai #solodev #bossfight
+
+Facebook dev post:
+All ten bosses in my browser game shared one skeleton, so they looked like the same guy in different armor. I gave four of them their own bodies and their own animation code. The new bodies are only the picture, so they do not change reach or timing. Top is before, bottom is now. The update is planned for January. Which one still needs work?
