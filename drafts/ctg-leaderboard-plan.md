@@ -1,0 +1,45 @@
+# CTG leaderboard with a weekly challenge: plan
+
+Dec 23, 2026. Plan only. Nothing is built, and no date has been promised to CTG.
+Source: Maciah, after the CTG Discord meeting: "They want to do a leaderboard with a weekly challenge type thing."
+
+## Pick: one boss a week, same gear for everyone, fastest win tops the board
+
+- Each week every CTG player fights the same boss with the same fixed health, damage and parry level. Saved upgrades, purchases and progress do not count.
+- Score is the time to win. Unlimited tries, best time kept.
+- The ten bosses rotate, so there are ten weeks before one repeats.
+- Later weeks can change the goal: fewest hits taken, highest combo, or stages 1 to 10 as fast as possible.
+
+Why not reuse the current weekly board: it ranks the highest stage a player was on that week, and players continue from their saved stage. Someone on stage 300 beats every new CTG member without trying.
+
+## How members join
+
+1. Scott posts one link in the CTG Discord, for example samuraivengeance.com/?crew=ctg.
+2. The game asks "Join the CTG board?" and the player taps yes.
+3. They sign in with a free account (needed to save a score).
+
+Anyone with the link can join. The game does not check service or VFW membership and does not ask about it. Only the display name shows.
+
+## Beside the existing weekly leaderboard
+
+- The leaderboard gets a CTG tab, shown to players who joined.
+- The existing board, champion, crown and sword style stay as they are. Challenge runs do not count toward them.
+- Same week as the current board: resets Monday 00:00 UTC, which is Sunday 7 PM Eastern. Scott can name the winner at Wednesday's 8 PM meeting.
+- Winner gets a CTG mark by their name on the CTG board. No prizes: the contest rules are still an unreviewed draft.
+
+## What it takes to build
+
+- Game: join link and prompt, challenge run (based on the Daily Boss run) with fixed gear and a timer, result screen, CTG tab.
+- Scores: week-stamped fields on the player's existing leaderboard record, written only by CTG players, so the board needs no new server function.
+- Tests: fixed gear really ignores upgrades, own progress and coins are untouched, week rollover, slowest and fastest times, phone and desktop.
+- Cost: no new function. Goes live inside a normal release (about 15 Netlify credits, shared with everything else in it).
+
+## Check first
+
+- Firestore rules: not in the repo, so I cannot confirm the new fields are allowed. Needs a screenshot of the rules page.
+- Cheating: scores come from the player's browser and can be faked. Add a minimum believable time and look at the top score before Scott announces it.
+- Ask Scott before using the CTG name or logo in the game.
+
+## First decision (Maciah)
+
+Same gear for everyone, or each player's own upgrades? Recommended: same gear.
