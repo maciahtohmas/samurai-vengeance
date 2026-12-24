@@ -4788,8 +4788,9 @@ function update(){
         P.vx=P.x<p.x?-7:7;P.vy=-4;
       }
     }
+    if(p.done&&p.snake)_haz.push({x:p.x,y:p.y,t:0,tell:0,kind:'coil',m:0,w:0,hit:1});   // picture only
     if(p.arrow&&!p.done&&p.vy>0&&p.y>=_groundY-2){_arrowDebris(p,'stick');p.done=true;}
-    if(p.x<-60||p.x>VW+60||p.y>VH)p.done=true;
+    {const m=p.snake?130:60;if(p.x<-m||p.x>VW+m||p.y>VH)p.done=true;}
   });
   projs=projs.filter(p=>!p.done);
   _tickArrowFX();
@@ -5284,7 +5285,7 @@ function _sigStep(e,cfg){
   case 3:{
     const n=e.phase===2?5:3;
     if(t>=T&&(t-T)%11===0&&s.n<n){const d=px>ex?1:-1;
-      projs.push({x:ex+d*34,y:_groundY-46,y0:_groundY-46,vx:d*sp*.8,vy:0,done:false,orb:true,snake:1,ph:0,sp0:0,tint:S.c});s.n++;sfx.proj();}
+      projs.push({x:ex+d*34,y:_groundY-46,y0:_groundY-46,vx:d*sp*.8,vy:0,done:false,orb:true,snake:1,sg:s,last:s.n===n-1,ph:0,sp0:0,tint:S.c});s.n++;sfx.proj();}
     if(s.n>=n&&t>T+n*11+24)_sigEnd(e);break;}
   case 4:{
     const n=e.phase===2?4:3;
@@ -5331,7 +5332,7 @@ function _hazTick(cfg){
       else if(_sigHit(cfg,h.m,px<h.x?-1:1))h.hit=1;
     }
   });
-  _haz=_haz.filter(h=>h.t<h.tell+({blade:46,bolt:34,fire:34,slam:56}[h.kind]||16));   // swords stand and struck ground glows a moment
+  _haz=_haz.filter(h=>h.t<h.tell+({blade:46,bolt:34,fire:34,slam:56,coil:22}[h.kind]||16));   // swords stand and struck ground glows a moment
 }
 const HAZ_C={bolt:['147,197,253','255,255,255'],fire:['251,146,60','255,240,190']};
 // Blood Rain: one falling katana, point down, tip at 0,0. Hangs over the mark
@@ -5435,9 +5436,45 @@ function _drawSlam(h){
     gx.globalAlpha=q<.5?1:1-(q-.5)/.5;gx.drawImage(im,530,0,269,181,h.x-w*.45,gy+7-w*.673+q*q*16,w,w*.673);
   }
 }
+function _drawCoilBurst(h){
+  if(!_psr.ok)return;const q=h.t/22,w=150*(.45+.6*(1-(1-q)*(1-q)));
+  gx.globalAlpha=q<.4?1:1-(q-.4)/.6;gx.drawImage(_psr.img,462,0,238,185,h.x-w*.52,h.y-w*.48,w,w*.777);
+}
+// Serpent Coil: the shots of one volley all follow the same winding path, so
+// they are drawn as one jade serpent bent along it. Parry the front piece and
+// it shatters; the serpent comes on, one piece shorter.
+function _drawSerpents(){
+  const G=new Map();
+  for(const p of projs)if(p.snake&&!p.done){const g=G.get(p.sg);g?g.push(p):G.set(p.sg,[p]);}
+  const K=.29,im=_psr.img;
+  G.forEach(g=>{
+    const f=g.reduce((a,b)=>b.age>a.age?b:a),l=g.reduce((a,b)=>b.age<a.age?b:a),v=Math.abs(f.vx),y0=f.y0;
+    const X=A=>v*(A-f.age),Y=A=>y0+Math.sin(A*.13)*34;
+    gx.save();gx.translate(f.x,0);gx.scale(f.vx<0?-1:1,1);
+    const tg=gx.createRadialGradient(0,f.y,4,0,f.y,62);tg.addColorStop(0,'rgba(52,211,153,.4)');tg.addColorStop(1,'rgba(52,211,153,0)');gx.fillStyle=tg;gx.fillRect(-62,f.y-62,124,124);
+    // Body, then tail: thin slices laid along the path from the neck back.
+    const step=5/Math.hypot(v,3),q=[];let A=f.age-26/v,d=0,td=-1;
+    for(let i=0;i<220&&A>0;i++){
+      const B=A-step,dx=X(A)-X(B),dy=Y(A)-Y(B),len=Math.hypot(dx,dy);
+      if(td<0&&l.last&&A<=l.age+4)td=d;
+      if(td>=0&&(d-td)/K>=240)break;
+      q.push([X(B),Y(B),Math.atan2(dy,dx),len,d,td]);d+=len;A=B;
+    }
+    for(let i=q.length-1;i>=0;i--){
+      const [x,y,a,len,s,t]=q[i],sw=len/K;gx.save();gx.translate(x,y);gx.rotate(a);
+      if(t<0){let sx=278-(s/K)%278-sw;if(sx<0)sx=0;gx.drawImage(im,247+sx,196,Math.min(sw,278-sx),96,0,-15,len+1.2,96*K);}
+      else{const sx=Math.max(0,239-(s-t)/K-sw);gx.drawImage(im,sx,196,sw,102,0,-15.5,len+1.2,102*K);}
+      gx.restore();
+    }
+    const H=.38*Math.min(1,.4+f.age*.06),shut=(f.age/9|0)%3===2,n=f.age-26/v;
+    gx.translate(X(n),Y(n));gx.rotate(Math.atan2(Math.cos(f.age*.13)*4.42,v)*.55);
+    gx.drawImage(im,shut?231:0,0,225,190,-62*H,-92*H,225*H,190*H);
+    gx.restore();
+  });
+}
 function _drawHaz(){
   for(const h of _haz){
-    const art=h.kind==='blade'?_drawBlade:h.kind==='bolt'&&_pth.ok?_drawBolt:h.kind==='fire'&&_pfi.ok?_drawFire:h.kind==='slam'?_drawSlam:null;
+    const art=h.kind==='blade'?_drawBlade:h.kind==='bolt'&&_pth.ok?_drawBolt:h.kind==='fire'&&_pfi.ok?_drawFire:h.kind==='slam'?_drawSlam:h.kind==='coil'?_drawCoilBurst:null;
     if(art){gx.save();art(h);gx.restore();continue;}
     const [c,core]=HAZ_C[h.kind],k=Math.min(1,h.t/h.tell),gy=_groundY;
     gx.save();
@@ -6081,6 +6118,7 @@ function drawGame(){
 
   _drawArrowFX();
   _drawHaz();
+  if(_psr.ok)_drawSerpents();
   // Projectiles — realistic energy bolt
   projs.forEach(p=>{
     gx.save();gx.translate(p.x,p.y);gx.rotate(Math.atan2(p.vy,p.vx));
@@ -6092,6 +6130,7 @@ function drawGame(){
     // Boss shots: the boss's own painted orb, spinning, with a fading trail,
     // instead of the placeholder yellow bolt.
     if(p.wave){_drawWave(p);gx.restore();return;}
+    if(p.snake&&_psr.ok){gx.restore();return;}   // drawn whole by _drawSerpents
     if(p.tint){const tg=gx.createRadialGradient(0,0,2,0,0,24);tg.addColorStop(0,p.tint);tg.addColorStop(1,'transparent');gx.globalAlpha=.55;gx.fillStyle=tg;gx.beginPath();gx.arc(0,0,24,0,Math.PI*2);gx.fill();gx.globalAlpha=1;}
     if(p.orb&&_bpartsReady){
       gx.rotate(-Math.atan2(p.vy,p.vx));
@@ -6783,6 +6822,7 @@ const _psp={img:null,ok:false};
 const _pth={img:null,ok:false};   // Thunder Blades: two bolts, burst, ground cracks
 const _pfi={img:null,ok:false};   // Fire March: spark, two pillars, dying flame, embers
 const _psl={img:null,ok:false};   // Ground Slam: two rolling stone waves, impact burst, smashed ground
+const _psr={img:null,ok:false};   // Serpent Coil: two heads, shatter burst, tail, body
 const _pbr={img:null,ok:false};   // Blood Rain: sword, burst, cracked ground on one sheet
 // Painted tengu: two frames of the same crow-demon, wings up and wings down,
 // lined up on the eye so the flap does not jitter. Hovering alternates the
@@ -6797,7 +6837,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');
+  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
     st.onReady=im=>{st.light=_lightOf(im);};one(st,PAINTED_BG[n]);});

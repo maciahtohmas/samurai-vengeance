@@ -95,6 +95,6 @@ Maciah: the falling-swords move needs better animation and graphics. Motion redo
 2. Thunder Blades (Storm Daimyo, 50): done Dec 23 on the branch (bg/fx-thunder.webp)
 3. Fire March (Inferno Tengu, 80): done Dec 23 on the branch (bg/fx-fire.webp)
 4. Ground Slam (Iron Oni, 10): done Dec 23 on the branch (bg/fx-slam.webp)
-5. Serpent Coil (Jade Serpent, 40): jade serpent head and body
+5. Serpent Coil (Jade Serpent, 40): done Dec 23 on the branch (bg/fx-serpent.webp)
 6. Royal Ghosts (Ghost Emperor, 70): ghost samurai
 7. Void Pull (Void Ronin, 60): void vortex
