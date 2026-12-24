@@ -190,6 +190,7 @@ canvas{
 #comboBar{background:linear-gradient(90deg,#7a4300,#d97706,#fbbf24);}
 #chainDots{display:flex;gap:3px;margin:2px 0 0 23px;}
 #bossHpRow{margin-top:2px;}
+#bossHpNm{position:absolute;left:11.2%;width:78.1%;top:50%;height:23.6%;display:flex;align-items:center;justify-content:center;font:800 11px/1 'Cinzel',serif;letter-spacing:.08em;color:#fff3dc;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 3px #000;white-space:nowrap;}
 /* The finishing move's title owns the top of the screen. */
 .tdm #bossHpRow,.tdm #combo{visibility:hidden;}
 .coin-hud{font-size:clamp(12px,2.2vw,13px);color:#fbbf24;margin-top:5px;}
@@ -1018,7 +1019,7 @@ canvas{
       </div>
     </div>
     <div id="bossHpRow" style="display:none;" role="img" aria-label="Boss health">
-      <div class="hf hf-boss"><div class="bar-outer"><div class="bar-inner" id="bossHpBar" style="width:100%;background:linear-gradient(90deg,#7f1d1d,#ef4444);"></div></div></div>
+      <div class="hf hf-boss"><div class="bar-outer"><div class="bar-inner" id="bossHpBar" style="width:100%;background:linear-gradient(90deg,#7f1d1d,#ef4444);"></div></div><div id="bossHpNm"></div></div>
     </div>
   </div>
 </div>
@@ -5487,7 +5488,28 @@ const SIGS=[
   {n:'FIRE MARCH',tip:'Dash through',tell:36,anim:'swing',c:'#fb923c'},
   {n:'TITAN CHARGE',tip:'Jump or parry',tell:48,anim:'cast',c:'#facc15'}
 ];
-let _haz=[],_sigTips={};
+let _haz=[],_sigTips={},_bossMsg=null;
+// The move's name over the boss, how to answer it underneath, and the "!"
+// before a plain swing. Dark edges keep them readable on a phone in sunlight.
+function _drawBossMsg(){
+  if(_fin||_todome)return;
+  const say=(t,x,y,sz,c)=>{gx.font=`800 ${sz}px Cinzel,serif`;const w=gx.measureText(t).width/2+10;x=Math.max(w,Math.min(VW-w,x));
+    gx.lineWidth=5;gx.lineJoin='round';gx.strokeStyle='rgba(8,5,10,.9)';gx.strokeText(t,x,y);gx.fillStyle=c;gx.fillText(t,x,y);};
+  gx.save();gx.textAlign='center';gx.shadowBlur=0;
+  const m=_bossMsg;
+  if(m){
+    if(m.life--<=0||m.e.hp<=0||!enemies.includes(m.e))_bossMsg=null;
+    else{gx.globalAlpha=Math.min(1,m.life/14);const x=m.e.x+m.e.w/2,y=Math.max(m.tip?46:26,m.e.y-(m.tip?60:40));
+      say(m.n,x,y,20,m.c);if(m.tip)say(m.tip,x,y+20,16,'#fde68a');}
+  }
+  for(const e of enemies)if(e.isBoss&&e.hp>0&&e.sw&&!e.sig&&!(e.stun>0)){
+    const WU=e.phase===2?26:36;if(e.swT>=WU-SW_CUE&&e.swT<=WU+4){gx.globalAlpha=1;say('!',e.x+e.w/2+e.face*40,e.y+14,34,'#ff5a4a');}}
+  gx.restore();
+}
+// Frames before the end of a boss's wind-up that the "!" and its sound come.
+// The cut lands 4 frames later, so 16 gives a third of a second: people need
+// about .3 s to see and press. At 6 it was a warning nobody could use.
+const SW_CUE=16;
 function _bossIdx(e){
   if(_inDailyBossRun)return new Date().getDate()%BOSSES.length;
   const i=BOSSES.findIndex(b=>b[0]===e.name);
@@ -5507,10 +5529,10 @@ function _sigStart(e,cfg){
   if(list.length>1&&id===e._lastSig)id=list[(list.indexOf(id)+1)%list.length];
   e._lastSig=id;e.sig={id,t:0,n:0};e.sw=0;e.face=(P.x+P.w/2)>(e.x+e.w/2)?1:-1;
   const S=SIGS[id];
-  addFloat(e.x+e.w/2,e.y-14,S.n,S.c);
-  // The first two times a player meets a move, say how to answer it.
+  // The first two times a player meets a move, say how to answer it. Combat
+  // words share one slot and wipe each other, so a warning gets its own.
   _sigTips[id]=(_sigTips[id]||0)+1;
-  if(_sigTips[id]<=2)addFloat(P.x+P.w/2,P.y-26,S.tip,'#fde68a');
+  _bossMsg={e,n:S.n,c:S.c,tip:_sigTips[id]<=2?S.tip:'',life:S.tell+50,max:S.tell+50};
   try{sfx.special();}catch(err){}
 }
 // Past stage 100 a boss in Phase II can run one signature move straight into a
@@ -5860,7 +5882,7 @@ function updateBoss(e,cfg){
   if(e.sw){
     e.swT++;const WU=e.phase===2?26:36,SW=12;
     e.shotT=Math.max(e.shotT,30);                       // no throwing mid-swing
-    if(e.swT===WU-6){addFloat(e.x+e.w/2+e.face*40,e.y+10,'!','#fca5a5');try{sfx.proj();}catch(err){}}
+    if(e.swT===WU-SW_CUE){try{sfx.proj();}catch(err){}}
     if(e.swT===WU+4){
       const hx=e.face>0?e.x+e.w*.55:e.x-80,hb={x:hx,y:e.y+10,w:e.w*.45+80,h:e.h-10};
       if(ri(P,hb)){
@@ -6624,26 +6646,6 @@ function drawGame(){
   // Time-stop distortion
   if(tStop>0){gx.fillStyle=`rgba(80,120,255,${(tStop/75)*.14})`;gx.fillRect(0,0,W,H);}
 
-  // Boss HP bar
-  const boss=enemies.find(e=>e.isBoss);
-  if(boss){
-    const bw=320,bxx=W/2-bw/2,by=10,bh=14;
-    gx.fillStyle='rgba(0,0,0,.8)';gx.fillRect(bxx-2,by-2,bw+4,bh+4);
-    gx.fillStyle='rgba(40,0,0,.7)';gx.fillRect(bxx,by,bw,bh);
-    // Clamped for the same reason as drawBossHpBar: overkill drives hp
-    // negative and addColorStop throws outside 0..1.
-    const pct=Math.max(0,Math.min(1,boss.hp/boss.maxHp));
-    const bfg=gx.createLinearGradient(bxx,0,bxx+bw,0);
-    bfg.addColorStop(0,'#5a0000');bfg.addColorStop(Math.max(pct-.01,0),'#ef4444');bfg.addColorStop(pct,'rgba(0,0,0,0)');
-    gx.fillStyle=bfg;gx.shadowBlur=10;gx.shadowColor='#ef4444';gx.fillRect(bxx,by,bw*pct,bh);gx.shadowBlur=0;
-    gx.strokeStyle='rgba(255,255,255,.08)';gx.lineWidth=1;gx.strokeRect(bxx,by,bw,bh);
-    gx.fillStyle='rgba(255,255,255,.75)';gx.font='bold 9px Cinzel,serif';gx.textAlign='center';
-    // The daily boss is assembled by hand in startDailyBoss() and has no
-    // `name`, unlike the stage bosses built from BOSSES[]. Without this
-    // fallback the nameplate threw on every frame.
-    gx.fillText((boss.name||'Daily Boss').toUpperCase()+(boss.phase===2?' — PHASE II':''),W/2,by+10);gx.textAlign='left';
-  }
-
   // Float numbers
   floats.forEach(f=>{
     const prog=1-f.life/f.maxLife;const fy=f.y-prog*60;
@@ -6652,6 +6654,7 @@ function drawGame(){
     gx.shadowBlur=10;gx.shadowColor=f.color;
     gx.fillText(f.text,f.x,fy);f.life--;
   });
+  _drawBossMsg();
   gx.globalAlpha=1;gx.shadowBlur=0;gx.textAlign='left';
 
   // Undo the screen-shake translate. Must restore the DPR scale, not the
@@ -10840,6 +10843,9 @@ function _updateBossBar(bossEnemy){
   if(!row||!bar) return;
   if(bossEnemy){
     row.style.display='block';
+    // The daily boss is built by hand and can lack a name.
+    const nm=document.getElementById('bossHpNm'),t=(bossEnemy.name||'Daily Boss').toUpperCase();
+    if(nm&&nm._t!==t){nm._t=t;nm.textContent=t;}
     bar.style.width = Math.max(0,(bossEnemy.hp/bossEnemy.maxHp*100))+'%';
     bar.style.background = bossEnemy.hp/bossEnemy.maxHp > 0.5
       ? 'linear-gradient(90deg,#7f1d1d,#ef4444)'
