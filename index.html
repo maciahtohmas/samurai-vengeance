@@ -3951,7 +3951,7 @@ function checkHit(move){
     // Visual feedback — no velocity change on hit (speed is level-based only)
     const [r,g,b]=move.color.split(',');
     // A few small motes in the move's colour; the sparks below carry the hit now.
-    for(let i=0,n=P.comboStep===2?8:4;i<n;i++)particles.push({sh:1,x:e.x+e.w/2,y:e.y+e.h/2,vx:(Math.random()-.5)*9,vy:(Math.random()-.5)*9-1,life:26+Math.random()*10,color:`rgb(${r},${g},${b})`,size:Math.random()*2+1});
+    for(let i=0,n=_ppa.ok?0:P.comboStep===2?8:4;i<n;i++)particles.push({sh:1,x:e.x+e.w/2,y:e.y+e.h/2,vx:(Math.random()-.5)*9,vy:(Math.random()-.5)*9-1,life:26+Math.random()*10,color:`rgb(${r},${g},${b})`,size:Math.random()*2+1});
     // Impact burst at the point of contact, bigger on the third combo hit.
     // The cut itself: a white streak through the body along the swing, a
     // four-point flash at the contact point, glowing sparks thrown off the
@@ -6679,6 +6679,11 @@ function drawGame(){
         gx.shadowBlur=0;gx.globalAlpha=(1-k)*.8;gx.strokeStyle=f.core;gx.lineWidth=2.5;
         gx.beginPath();gx.arc(f.x,f.y,4+34*f.str*e,0,Math.PI*2);gx.stroke();
       }
+      const painted=_ppa.ok&&f.star;
+      if(painted){   // a normal hit: painted sparks thrown off the blade
+        const w=(74+62*f.str)*(.5+.6*e);gx.globalAlpha=Math.min(1,(1-k)*1.5);
+        _paArt(gx,5,f.x+(f.dir||1)*w*.34,f.y,w,(f.dir||1)*f.rot,f.dir<0);gx.globalAlpha=1;
+      }
       // Cut streak and contact flash. Short (under 150ms) and additive, so
       // they read as light, not paint.
       if(f.slash!==undefined||f.star){
@@ -6692,7 +6697,7 @@ function drawGame(){
           }
           gx.rotate(-f.slash);gx.translate(-f.x,-f.y);
         }
-        if(f.star&&age<120){
+        if(f.star&&!painted&&age<120){
           const q=age/120,R=(16+22*f.str)*(.5+.5*Math.min(1,q*3)),r=R*.14;
           gx.globalAlpha=1-q;gx.fillStyle='#fffbe8';gx.beginPath();
           for(let i=0;i<8;i++){const a=(f.slash||0)+Math.PI/4+i*Math.PI/4,rr=i%2?r:(i%4?R*.55:R);
@@ -6704,7 +6709,7 @@ function drawGame(){
       }
       gx.globalAlpha=1-k;gx.lineCap='round';
       if(f.star)gx.globalCompositeOperation='lighter';
-      if(!f.art||!_ppa.ok)f.sparks.forEach(sp=>{
+      if(!painted&&(!f.art||!_ppa.ok))f.sparks.forEach(sp=>{
         const d=sp.v*age*.09, x=f.x+Math.cos(sp.a)*d, y=f.y+Math.sin(sp.a)*d+age*age*.00018;
         gx.strokeStyle=k<.35?f.core:f.color;gx.lineWidth=f.str<.8?2:3;
         gx.beginPath();gx.moveTo(x,y);gx.lineTo(x-Math.cos(sp.a)*sp.len*(1-k),y-Math.sin(sp.a)*sp.len*(1-k));gx.stroke();
