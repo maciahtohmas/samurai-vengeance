@@ -10,8 +10,8 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 2 | Hit words: FINISHER!, PARRY!, PERFECT!, PUNISH!, STAGGERED!, SHIELD BROKEN! | small typed words over each hit | IN THE GAME Dec 24 (bg/words-hit.webp) |
 | 3 | Sparks: small hit, big hit, spray, landing dust, dash streak, gold coin | code-drawn star flash, line sparks, dots and coin | IN THE GAME Dec 24 (bg/fx-hits.webp) |
 | 4 | Big words: SECOND WIND, PHASE II, HE RISES!, FIRST KILL!, FALLEN, VANQUISHED | banner lettering | IN THE GAME Dec 24 (bg/words-big.webp) |
-| 5 | Numbers 0 to 9, minus and x | combo counter and damage numbers | ready, next |
-| 6 | Special move names: SIDE CUT!, RISING SLASH!, LUNGE!, KI PARRY, SAVED, BLOCKED | the other typed hit words | after 2 |
+| 5 | Numbers 0 to 9, minus and x | combo counter and damage numbers | IN THE GAME Dec 24 (bg/numbers.webp) |
+| 6 | Special move names: SIDE CUT!, RISING SLASH!, LUNGE!, KI PARRY, SAVED, BLOCKED, FLAME BLADE, KI NOT READY, HIT COMBO | the other typed hit words | ready, next |
 | 7 | Ki strike: burst, shockwave, lightning cut and the big kanji | code-drawn full screen Ki move | after 3 |
 | 8 | Flame Blade: flames along the sword and embers | code-drawn fire | after 3 |
 | 9 | Lunge streak, Phase II burst, danger flash on a weapon tip | code-drawn versions | after 3 |
@@ -130,6 +130,20 @@ Row 2: 4, 5, 6, 7
 Row 3: 8, 9, a multiply sign shaped like a small x, and a minus sign
 
 All of them in plain warm white with a thick black ink outline. The holes inside 0, 4, 6, 8 and 9 are filled with black ink, not green. Solid paint with crisp edges. No glow, haze or shadow on the green. No other numbers, words, pictures or labels.
+```
+
+## 6. Move names
+Attach lettering-reference.jpg:
+
+```
+The attached picture shows the brush lettering for the word TODOME! in my samurai game. Make nine short pieces in the same hand-painted style, but simpler and bolder, because they appear small on a phone: thick strokes, clear letters, very few splatters, slightly slanted.
+
+One image, 1536x1024, on a perfectly flat, solid bright green background (#00FF00). Nine separate pieces in two columns, five rows in the left column and four in the right, with wide empty space between them. Nothing touches another piece or the edge. Each piece is on one straight line, and all letters are the same height. Spell them exactly:
+
+Left column: SIDE CUT! in bright gold, then RISING SLASH! in warm cream, then LUNGE! in bright gold, then FLAME BLADE in hot orange, then HIT COMBO in warm gold
+Right column: KI PARRY in white, then SAVED in white, then BLOCKED in pale steel gray, then KI NOT READY in pale steel gray
+
+Every letter has a thick black ink outline. Solid paint with crisp edges. No glow, haze or shadow on the green. No green or blue in the letters. No other words, pictures or labels.
 ```
 
 Prompts for the rest come after these are in the game, so they match how those turn out.
