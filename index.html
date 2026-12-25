@@ -7005,7 +7005,7 @@ const BOSS_ATLAS_SRC = [
   ['bg/boss4-rig.webp','boss4-parts.png'],                // Jade Serpent: own rig, see BOSS_RIGS
   ['boss5-parts.png','sprites/boss5-parts.png'],          // Storm Daimyo
   ['boss6-parts.png','sprites/boss6-parts.png'],          // Void Ronin
-  ['boss7-parts.png','sprites/boss7-parts.png'],          // Ghost Emperor
+  ['bg/boss7-rig.webp','boss7-parts.png'],                // Ghost Emperor: own rig
   ['bg/boss8-rig.webp','boss8-parts.png'],                // Inferno Tengu: own rig
   ['bg/boss9-rig.webp','boss9-parts.png'],                // Titan Samurai: own rig
   ['bg/boss10-rig.webp','boss10-parts.png'],              // Death Itself: own rig
@@ -7023,6 +7023,15 @@ const BOSS_RIGS={
     forearm :[284,652,264, 99, .093,.485],
     guard   :[  0,794,150,124, .648,.266],   // shoulder plate, drawn over the arm
     uparm   :[154,794,107,164, .600,.161]}},
+  'bg/boss7-rig.webp':{draw:(e,k)=>_rigGhost(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.158,1),barY:-26,orb:.75,parts:{   // crowned spirit in court robes, no legs, floats
+    club    :[  0,  0,737, 83, 0.402,0.536],
+    cloak   :[  0, 87,350,210, 0.887,0.106],
+    robe    :[354, 87,359,251, 0.659,0.060],
+    head    :[  0,342,251,218, 0.754,0.791],
+    torso   :[255,342,198,229, 0.652,0.885],
+    uparm   :[457,342,142,214, 0.667,0.093],
+    forearm :[  0,575,286,134, 0.454,0.152],
+    orb     :[290,575,144,174, 0.504,0.528]}},
   'bg/boss8-rig.webp':{draw:(e,k)=>_rigTengu(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.142,1),barY:-17,orb:.95,parts:{   // winged, on bird legs
     club    :[  0,  0,701, 98, 0.351,0.457],
     wing    :[  0,102,440,237, 0.933,0.220],
@@ -9101,6 +9110,45 @@ function _rigDeath(e,k){
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
     _crescent(30,28,66,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,18,'214,196,255','rgb(120,70,220)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',30,40,Math.sin(e.an*.06)*.2,.35+q*.5,q*.95);}
+}
+// Ghost Emperor: a crowned spirit in court robes, no legs. Where Death hunches
+// and drifts, he hangs upright and still with the glaive held like a sceptre.
+// The glaive leaves that upright line only to attack, so that is the tell.
+function _rigGhost(e,k){
+  const im=_bpartsImg,P2=im._rig.parts,B=(n,x,y,r,s,a)=>_blitF(im,P2[n],x,y,r,s,a);
+  const D=k.D,GY=110.5,lie=D?D.lie:0,kn=D?D.kn:0,fl=D?D.flop:0,t=e.an*.036*(k.p2?1.5:1);
+  if(D){gx.translate(0,-D.y);_deathApply(D,GY,10);}
+  const low=Math.min(1,Math.max(e._kneel?1:0,k.kneelS*.7,kn)),drift=Math.max(-1,Math.min(1,e.vx*e.face*.5))*(D?0:1);
+  const hy=55+Math.sin(t)*3*(1-low)*(D?0:1)+low*19+k.G*4-k.R*6-k.back*(1-k.cut)*5+k.cut*4-lie*2;
+  const lean=.02+drift*.07+(k.back*(1-k.cut)*-.18+k.cut*.26-k.wind*.08+k.thr*.16+k.push*k.hurt*.15-k.R2*.12+k.G*.12-k.knock*.24+k.Rg*.05)*(D?0:1)+low*.16+(D?D.lean:0);
+  const SXX=-7,SYY=-31,UA=19,FA=26;
+  const armR=-.12+k.wind*.12-k.back*2.4+k.cut*2.95+k.kneelS*.6-k.knock*2.0+k.hurt*.4-k.R*.5+k.G*.25+(D?.45*kn-2.5*lie+fl:0)+Math.sin(t+.6)*.035;
+  const elR=.30-k.back*.3+k.cut*.1+k.hurt*.3+k.R*.1,two=e.sw?Math.max(k.back,k.cut):0;
+  const body=f=>{gx.save();gx.translate(0,hy);gx.rotate(lean+fl*.1);f();gx.restore();};
+  const blow=k.cut*.28+drift*.16+k.thr*.12-k.back*(1-k.cut)*.10-k.knock*.3;
+  const robe=far=>{const w=Math.sin(t*1.15-(far?1.3:.5))*.04;gx.save();gx.translate(far?-4:0,hy-4);gx.rotate(lean*.45+blow*.6+w+(far?.12:0)+lie*.10);
+    gx.scale((far?.96:1)*(1-low*(D?.05:-.10)-lie*.45),1-low*.36+lie*.30);gx.transform(1,0,w*1.2,1,0,0);B('robe',0,0,0,.222,far?FAR:1);gx.restore();};
+  const train=far=>{const w=Math.sin(t*1.3-(far?1.8:0))*.06;let r=-.42+blow*.9+k.R*.45+w+(far?.22:0);r+=(-1.05-r)*Math.min(1,low*(1-lie)*.35);r+=(-1.38-r)*lie;
+    gx.save();gx.translate(-1,SYY-3);gx.rotate(r);gx.scale(1,(1+w)*(1-lie*.35));B('cloak',0,0,0,far?.20:.215,far?FAR:1);gx.restore();};
+  // the glaive: upright at rest, level with the arm once he means it
+  const act=Math.min(1,Math.max(k.back,k.cut,k.knock,lie)),wR=-1.62+act*1.32+k.cut*.25+k.hurt*.2-k.R*.1;
+  body(()=>{train(true);train(false);
+    gx.save();gx.translate(8-two*8,SYY+1);gx.rotate((-.30-k.wind*.75-k.thr*.55-k.R*1.1-k.G*.2+Math.sin(t+2)*.05)*(1-two)+(armR+.1)*two+(D?-.2*kn+1.2*lie-fl:0));
+    B('uparm',0,0,-.12,.165,FAR);gx.translate(0,UA);gx.rotate((.25-k.wind*.35+k.thr*.3)*(1-two)*(1-lie)+(elR-.05)*two);B('forearm',0,0,0,.170,FAR);gx.restore();});
+  robe(true);robe(false);
+  body(()=>{
+    B('torso',0,0,k.push*k.hurt*.05,.205,1);
+    const head=()=>B('head',3+k.R*2,-38,-lean*.6+k.wind*.08+k.cut*.12+k.push*k.hurt*.18-k.R2*.30+k.G*.18+Math.sin(t*.9)*.025+(D?.35*kn-.30*lie+fl*.4:0),.172,1),over=armR<-1.05;   // a raised sleeve goes behind the skull, not across it
+    if(!over)head();
+    gx.save();gx.translate(SXX,SYY);gx.rotate(armR);
+    gx.save();gx.translate(0,UA);gx.rotate(elR);if(!D||D.held)B('club',FA,0,wR,.158,1);B('forearm',0,0,0,.170,1);
+    if(e.sw&&k.sT>k.WU-8&&k.sT<=k.WU){gx.save();gx.translate(FA,0);gx.rotate(wR);gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(k.WU-k.sT)/8;
+      const gl=gx.createRadialGradient(62,2,0,62,2,18);gl.addColorStop(0,'rgba(255,250,230,1)');gl.addColorStop(1,'rgba(255,205,110,0)');gx.fillStyle=gl;gx.fillRect(44,-16,36,36);gx.restore();}
+    gx.restore();B('uparm',0,0,-.12,.165,1);gx.restore();if(over)head();
+  });
+  if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
+    _crescent(30,28,66,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,18,'255,246,222','rgb(190,150,70)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+  if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',30,40,Math.sin(e.an*.06)*.2,.30+q*.45,q*.95);}
 }
 // Inferno Tengu: lean, winged, on bird legs. The wings are the tell: they lift
 // high for a wind-up and beat down with the cut or the throw.

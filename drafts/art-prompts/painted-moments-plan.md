@@ -15,7 +15,8 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 7 | Ki strike: burst, shockwave, lightning cut and the big kanji | code-drawn full screen Ki move | after 3 |
 | 8 | Flame Blade: flames along the sword and embers | code-drawn fire | after 3 |
 | 9 | Lunge streak, Phase II burst, danger flash on a weapon tip | code-drawn versions | after 3 |
-| 10 | The nine boss signature names (GROUND SLAM and so on) | typed warnings | after 4 |
+| 10 | Boss warnings: the nine move names and the "!" (Maciah asked Dec 24; make these right after the sparks) | typed warnings over the boss | ready |
+| 10b | Boss tips: the nine short lines that say how to answer a move | typed tips under the warning | ready, after 10 |
 | 11 | VS emblem and two portrait frames | plain VS and thin boxes | after 4 |
 | 12 | New boss portraits matching the new bodies | old helmet icons | after the bosses |
 
@@ -85,4 +86,35 @@ BOTTOM ROW:
 Gold, white, orange, ivory, gray and black only. No blue. Solid paint with crisp edges. No glow, haze or smoke fading onto the green. No words, letters, numbers or labels. No characters or weapons.
 ```
 
-Prompts for 5 onward come after these are in the game, so they match how those turn out.
+## 10. Boss warnings
+Attach lettering-reference.jpg:
+
+```
+The attached picture shows the brush lettering for the word TODOME! in my samurai game. Make ten more pieces in the same hand-painted style for the warnings that appear over a boss before he attacks. They show small on a phone for about one second, so make them bold and very easy to read: thick strokes, clear letters, only a few splatters, slightly slanted.
+
+One image, 1536x1024, on a perfectly flat, solid bright green background (#00FF00). Ten separate pieces in two columns and five rows with wide empty space between them. Nothing touches another piece or the edge. Each piece is on one straight line, and all the words are the same letter height. Spell them exactly:
+
+Row 1: GROUND SLAM in bright gold, and SHADOW STEP in violet
+Row 2: BLOOD RAIN in blood red, and SERPENT COIL in ivory
+Row 3: THUNDER BLADES in white, and VOID PULL in violet
+Row 4: ROYAL GHOSTS in pale silver, and FIRE MARCH in deep orange
+Row 5: TITAN CHARGE in bright gold, and one single large exclamation mark ! in bright red
+
+Every letter has a thick black ink outline so it reads on any background. Solid paint with crisp edges. No glow, haze or shadow on the green. No green or blue in the letters. No other words, pictures or labels.
+```
+
+## 10b. Boss tips
+Attach lettering-reference.jpg:
+
+```
+The attached picture shows the brush lettering for the word TODOME! in my samurai game. Make nine short lines that belong with it, but much calmer and cleaner, because they are read in one second at a small size on a phone. Neat, bold, upright hand-painted capital letters with slightly rough brush edges. No splatters and no torn ends.
+
+One image, 1536x1024, on a perfectly flat, solid bright green background (#00FF00). Nine separate lines in two columns, five rows in the left column and four in the right, with wide empty space between them. Nothing touches another line or the edge. Each piece is on one straight line, and all letters are the same height. Spell them exactly:
+
+Left column: JUMP THE WAVE, then HE IS BEHIND YOU, then MOVE OFF THE MARKS, then PARRY THE COIL, then KEEP MOVING
+Right column: RUN OR PARRY, then PARRY THE GHOSTS, then DASH THROUGH, then JUMP OR PARRY
+
+All of them in warm cream with a thick black ink outline. Solid paint with crisp edges. No glow, haze or shadow on the green. No green in the letters. No other words, pictures or labels.
+```
+
+Prompts for the rest come after these are in the game, so they match how those turn out.
