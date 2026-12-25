@@ -5616,17 +5616,19 @@ function _strike(x,tell,kind,m){_haz.push({x:Math.max(24,Math.min(VW-24,x)),t:0,
 // Picture only: 'hit' is already set, so the smashed ground never does damage.
 function _voidFX(e){_haz.push({x:e.x+e.w/2,y:e.y+e.h*.45,t:0,tell:0,kind:'void',m:0,w:0,hit:1});}
 function _slamFX(x){_haz.push({x,t:0,tell:0,kind:'slam',m:0,w:0,hit:1});for(const c of ['#57534e','#fbbf24'])spawnP(x,_groundY-8,c,9);}
+// Picture only: the weapon comes down exactly when the wave or the fire leaves.
+function _sigSwing(e,t,T){const WU=e.phase===2?26:36,u=T-4;return t<=u?Math.round(t/u*WU):Math.min(WU+22,WU+t-u);}
 function _sigStep(e,cfg){
   const s=e.sig,S=SIGS[s.id],t=++s.t,T=S.tell,px=P.x+P.w/2,ex=e.x+e.w/2,sp=cfg.pSpd;
   // Borrow the existing wind-up poses for the warning.
-  if(t<=T){if(S.anim==='swing'){e.sw=1;e.swT=Math.round(t/T*26);}else{e.sw=0;e.shotT=Math.max(1,Math.round(18*(1-t/T)));}}
+  if(t<=T){if(S.anim==='swing'){e.sw=1;e.swT=_sigSwing(e,t,T);}else{e.sw=0;e.shotT=Math.max(1,Math.round(18*(1-t/T)));}}
   switch(s.id){
   case 0:
     if(t===T){shake(16);sfx.special();const y=_groundY-13;_slamFX(ex+e.face*34);
       [-1,1].forEach(d=>projs.push({x:ex+d*50,y,vx:d*Math.max(4.2,sp*.9),vy:0,done:false,wave:true,m:1}));
       if(e.phase===2)s.n=1;}
     if(s.n&&t===T+30){const y=_groundY-13;shake(10);_slamFX(ex+e.face*34);[-1,1].forEach(d=>projs.push({x:ex+d*50,y,vx:d*Math.max(4.2,sp*.9),vy:0,done:false,wave:true,m:1}));}
-    if(t>T&&e.sw)e.swT=Math.min(47,26+t-T);
+    if(t>T&&e.sw)e.swT=s.n&&t>T+17?_sigSwing(e,t-T-17,13):_sigSwing(e,t,T);   // Phase II lifts it again for the second wave
     if(t>=T+36)_sigEnd(e);break;
   case 1:
     if(t===T){spawnP(ex,e.y+e.h/2,'#a78bfa',22);
@@ -5660,7 +5662,7 @@ function _sigStep(e,cfg){
   case 7:{
     const d=s.d||(s.d=px>ex?1:-1);
     if(t>=T&&(t-T)%9===0&&s.n<14){const x=ex+d*(70+s.n*58);s.n++;if(x>0&&x<VW)_strike(x,24,'fire',.8);else s.n=14;}
-    if(t>T&&e.sw)e.swT=Math.min(47,26+t-T);
+    if(t>T&&e.sw)e.swT=_sigSwing(e,t,T);
     if(s.n>=14&&t>T+40)_sigEnd(e);break;}
   case 8:{
     if(t===T){s.d=px>ex?1:-1;e.face=s.d;shake(8);}
@@ -6979,7 +6981,7 @@ const ENV_SRC=['env-parts.png','sprites/env-parts.png'];
 // its own draw cycle driven off the real shot timer. Enemy types that have no
 // atlas of their own fall back to the ninja art, and types with neither stay
 // procedural.
-const BPARTS_SRC=['boss-parts.png','sprites/boss-parts.png'];
+const BPARTS_SRC=['bg/boss1-rig.webp','boss-parts.png'];   // Iron Oni: own rig, see BOSS_RIGS
 const BPARTS={
   torso   :[  0,  0,268,325, .50,.06],
   cloak   :[270,  0,406,259, .10,.26],   // pivot at the gathered clasp
@@ -7105,6 +7107,16 @@ const BOSS_ATLAS_SRC = [
 // Bosses with a body of their own. The sheet's file name picks the rig, so if
 // it fails to load the old sheet still draws on the shared body.
 const BOSS_RIGS={
+  'bg/boss1-rig.webp':{draw:(e,k)=>_rigOni(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.158,1),barY:-29,orb:.95,parts:{   // huge ogre, iron club in both hands
+    club    :[  0,  0,685,137, 0.163,0.522],
+    tassel  :[  0,141,275,239, 0.504,0.088],
+    head    :[279,141,245,237, 0.626,0.924],
+    torso   :[  0,384,276,271, 0.537,0.721],
+    uparm   :[280,384,170,232, 0.576,0.212],
+    thigh   :[454,384,243,222, 0.667,0.105],
+    forearm :[  0,659,246,125, 0.151,0.428],
+    shin    :[250,659,152,200, 0.372,0.102],
+    orb     :[406,659,149,139, 0.512,0.500]}},
   'bg/boss2-rig.webp':{draw:(e,k)=>_rigTwin(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.121,1),barY:-20,orb:.8,parts:{   // slim barefoot swordsman, two swords
     club    :[  0,  0,691, 72, 0.125,0.475],
     scarf   :[  0, 76,367,185, 0.918,0.231],
@@ -9244,7 +9256,7 @@ function _rigSerpent(e,k){
   B('guard',-9,-47,Math.max(-.5,Math.min(.25,(armR+.3)*.22)),.198,1);
   gx.restore();
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const t=(k.sT-k.WU)/12;
-    _crescent(30,30,62,-1.9+t*.4,-1.9+Math.min(1,t*1.6)*3.0,16,'225,245,228','rgb(60,170,95)',1-Math.max(0,t-.6)/.4,1,e.an,'boss',-1.9,1.1);}
+    _crescent(30,30,62,-1.9+t*.4,-1.9+Math.min(1,t*3)*3.0,16,'225,245,228','rgb(60,170,95)',1-Math.max(0,t-.6)/.4,1,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const g=(k.wind-.15)/.85;drawBPart('orb',30,48,e.an*.06,.35+g*.5,g*.95);}
 }
 // Titan Samurai: a hunched giant. Short legs, a back like a hill, arms that
@@ -9285,7 +9297,7 @@ function _rigTitan(e,k){
     B('plate',SXX+2,SYY-3,armR*.16+.02,.150,1);   // rides on the shoulder, over the joint
   });
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
-    _crescent(26,34,68,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,24,'236,226,210','rgb(150,120,90)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+    _crescent(26,34,68,-1.9+q*.4,-1.9+Math.min(1,q*3)*3.0,24,'236,226,210','rgb(150,120,90)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',44,56,e.an*.06,.35+q*.5,q*.95);}
 }
 // Death Itself: a hooded skeleton with no legs. He hangs in the air, robe and
@@ -9325,8 +9337,57 @@ function _rigDeath(e,k){
     gx.restore();
   });
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
-    _crescent(30,28,66,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,18,'214,196,255','rgb(120,70,220)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+    _crescent(30,28,66,-1.9+q*.4,-1.9+Math.min(1,q*3)*3.0,18,'214,196,255','rgb(120,70,220)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',30,40,Math.sin(e.an*.06)*.2,.35+q*.5,q*.95);}
+}
+// Iron Oni: the first gate. A barrel of a man on short legs, both fists on a
+// spiked iron club cocked over his shoulder like a batter. When it stands
+// straight up over his horns, the smash is coming.
+function _rigOni(e,k){
+  const im=_bpartsImg,P2=im._rig.parts,B=(n,x,y,r,s,a)=>_blitF(im,P2[n],x,y,r,s,a),mix=(a,b,q)=>a+(b-a)*q;
+  const D=k.D,GY=110.5,L1=24,L2=26,mv=Math.abs(e.vx)>.1&&!D,lie=D?D.lie:0,kn=D?D.kn:0,fl=D?D.flop:0,t=e.an*.045*(k.p2?1.5:1);
+  if(D)gx.translate(0,-D.y);
+  const Z=1.13;gx.translate(0,GY);gx.scale(Z,Z);gx.translate(0,-GY);
+  if(D)_deathApply(D,GY,17);
+  const low=Math.min(1,Math.max(e._kneel?1:0,k.kneelS*.65,kn)),HH=48,kd=low*21,g=mv?Math.sin(e.an*.10):0,br=Math.sin(e.an*.04)*(D?0:1);
+  const lg=d=>{
+    if(low>.03){const q=_kneelLeg(HH-kd,L1,L2,d>0?.85:.35);return [q[0],q[0]+q[1]];}
+    return [(d>0?-.36:.20)*(1-lie)+g*d*.28-(k.back*(1-k.cut)*.05+k.cut*.10+k.Rg*.08)*d*(D?0:1),(d>0?.03:.32)*(1-lie)+Math.max(0,-g*d)*.6+lie*.10];};
+  const a1=lg(1),a2=lg(-1),ln=a=>L1*Math.cos(a[0])+L2*Math.cos(a[1]);
+  const hy=GY-(low>.03?HH-kd:Math.max(ln(a1),ln(a2)));
+  const lean=.04+g*.03+(k.back*(1-k.cut)*-.17+k.cut*.24-k.wind*.10+k.thr*.16+k.push*k.hurt*.10-k.R2*.18+k.G*.12-k.knock*.26+k.Rg*.08)*(D?0:1)+low*.12+(D?D.lean:0);
+  const leg=(d,a)=>{gx.save();gx.translate(d>0?8:-7,hy);gx.rotate(a[0]);const al=d>0?1:FAR;
+    gx.save();gx.translate(0,L1);gx.rotate(a[1]-a[0]);B('shin',0,0,0,.156,al);gx.restore();B('thigh',0,0,.13,.150,al);gx.restore();};
+  const SXX=-16,SYY=-24,UA=23,FA=25;
+  // Upper arm, forearm and club as angles of their own: rest, raised, smash.
+  // Club: 0 is level ahead, minus is up, -PI is straight back.
+  let U=mix(mix(-.45,-2.35,k.back),-.15,k.cut),F=mix(mix(-.55,-1.60,k.back),.40,k.cut),W=mix(mix(-2.02,-1.85,k.back),.36,k.cut);
+  const to=(u,f,w,q)=>{U=mix(U,u,q);F=mix(F,f,q);W=mix(W,w,q);};
+  to(-2.3,-1.4,-1.9,k.knock);to(-2.2,-1.5,-1.4,k.R);to(.05,.25,.12,low*(1-k.knock)*(1-lie));to(-2.75,-1.4,.05,lie);
+  U+=k.hurt*.3+k.G*.15+(mv?g*.05:br*.02)+fl;F+=k.hurt*.15+br*.02;W+=k.hurt*.15+br*.02;
+  const free=Math.max(k.wind,k.thr,k.R,k.knock,low,lie),hold=1-free;      // the far hand leaves the club to throw and to roar
+  const body=f=>{gx.save();gx.translate(0,hy+1);gx.rotate(lean+fl*.06);gx.translate(0,br*.5);f();gx.restore();};
+  body(()=>{
+    let u=-.35-k.wind*1.2-k.thr*1.15-k.R*1.3-k.knock*1.0,f=-.45-k.wind*.9+k.thr*.4-k.R*.9+low*.7;
+    u=mix(u,-2.75,lie)-(D?fl:0);f=mix(f,-1.5,lie);
+    const bc=Math.max(k.back,k.cut);u=mix(u,U+mix(1.35,-.13,bc),hold);f=mix(f,F+mix(.55,.02,bc),hold);   // at rest it folds back to the pommel
+    gx.save();gx.translate(14-10*hold*Math.max(k.back,k.cut),SYY+2);gx.rotate(u);B('uparm',0,0,-.21,.146,FAR);gx.translate(0,UA);gx.rotate(f-u);B('forearm',0,0,0,.146,FAR);gx.restore();});
+  leg(-1,a2);leg(1,a1);
+  body(()=>{
+    B('torso',0,0,k.push*k.hurt*.04,.205,1);
+    gx.save();gx.translate(9,4);gx.rotate(-lean*.8-g*.10+Math.sin(t*1.3)*.05-k.cut*.35+k.back*(1-k.cut)*.25+k.hurt*k.push*.3-lie*1.2);B('tassel',0,0,0,.082,1);gx.restore();
+    const head=()=>B('head',5+k.R*1,-34,-lean*.6+k.wind*.08+k.cut*.10+k.push*k.hurt*.16-k.R2*.26+k.G*.18+br*.015+(D?.30*kn-.30*lie+fl*.4:0),.158,1);
+    const arm=()=>{gx.save();gx.translate(SXX,SYY);gx.rotate(U);
+      gx.save();gx.translate(0,UA);gx.rotate(F-U);if(!D||D.held)B('club',FA,0,W-lean-F,.140,1);B('forearm',0,0,0,.146,1);
+      if(e.sw&&k.sT>k.WU-8&&k.sT<=k.WU){gx.save();gx.translate(FA,0);gx.rotate(W-lean-F);gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(k.WU-k.sT)/8;
+        const gl=gx.createRadialGradient(74,0,0,74,0,22);gl.addColorStop(0,'rgba(255,240,200,1)');gl.addColorStop(1,'rgba(251,146,60,0)');gx.fillStyle=gl;gx.fillRect(50,-24,48,48);gx.restore();}
+      gx.restore();B('uparm',0,0,-.21,.146,1);gx.restore();};
+    // cocked over the shoulder the club lies behind his horns; the smash comes down in front
+    if(k.cut<.25&&low<.3&&!lie){arm();head();}else{head();arm();}
+  });
+  if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
+    _crescent(30,34,66,-1.9+q*.4,-1.9+Math.min(1,q*3)*3.0,24,'255,226,190','rgb(200,90,30)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+  if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',44,42,e.an*.08,.32+q*.5,q*.95);}
 }
 // Shadow Twin: the player's dark mirror. Slim, low and quick, with a sword in
 // each hand: one on guard in front, one trailing behind. When both go up
@@ -9373,7 +9434,7 @@ function _rigTwin(e,k){
     if(N[0]<-1){arm(N,-10,-18,1);head();}else{head();arm(N,-10,-18,1);}
   });
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
-    for(let i=0;i<2;i++)_crescent(28+i*5,38-i*9,64-i*12,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,14-i*4,'236,220,255','rgb(126,58,200)',(1-Math.max(0,q-.6)/.4)*(1-i*.35),.8,e.an,'boss',-1.9,1.1);}
+    for(let i=0;i<2;i++)_crescent(28+i*5,38-i*9,64-i*12,-1.9+q*.4,-1.9+Math.min(1,q*3)*3.0,14-i*4,'236,220,255','rgb(126,58,200)',(1-Math.max(0,q-.6)/.4)*(1-i*.35),.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',42,40,e.an*.03,.32+q*.5,q*.95);}
 }
 // Blood Shogun: a tall general in a long war coat, two torn banners on his back.
@@ -9422,7 +9483,7 @@ function _rigBlood(e,k){
     if(k.cut<.25&&low<.3&&!lie){arm();head();}else{head();arm();}
   });
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
-    _crescent(30,32,68,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,22,'255,214,204','rgb(190,30,30)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+    _crescent(30,32,68,-1.9+q*.4,-1.9+Math.min(1,q*3)*3.0,22,'255,214,204','rgb(190,30,30)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',42,38,e.an*.08,.32+q*.5,q*.95);}
 }
 // Storm Daimyo: a broad warlord with a ring of thunder drums on his back. He
@@ -9470,7 +9531,7 @@ function _rigStorm(e,k){
     gx.restore();B('uparm',0,0,-.30,.165,1);gx.restore();if(over)head();
   });
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
-    _crescent(30,32,68,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,20,'250,244,255','rgb(150,100,220)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+    _crescent(30,32,68,-1.9+q*.4,-1.9+Math.min(1,q*3)*3.0,20,'250,244,255','rgb(150,100,220)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',42,34,e.an*.08,.32+q*.5,q*.95);}
 }
 // Void Ronin: a lean, hunched swordsman under a huge straw hat. The long sword
@@ -9517,7 +9578,7 @@ function _rigVoid(e,k){
     gx.restore();B('uparm',0,0,.20,.140,1);gx.restore();if(over)head();
   });
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
-    _crescent(30,34,68,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,17,'236,220,255','rgb(126,58,200)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+    _crescent(30,34,68,-1.9+q*.4,-1.9+Math.min(1,q*3)*3.0,17,'236,220,255','rgb(126,58,200)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',38,46,e.an*.08,.32+q*.5,q*.95);}
 }
 // Ghost Emperor: a crowned spirit in court robes, no legs. Where Death hunches
@@ -9556,7 +9617,7 @@ function _rigGhost(e,k){
     gx.restore();B('uparm',0,0,-.12,.165,1);gx.restore();if(over)head();
   });
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
-    _crescent(30,28,66,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,18,'255,246,222','rgb(190,150,70)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+    _crescent(30,28,66,-1.9+q*.4,-1.9+Math.min(1,q*3)*3.0,18,'255,246,222','rgb(190,150,70)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',30,40,Math.sin(e.an*.06)*.2,.30+q*.45,q*.95);}
 }
 // Inferno Tengu: lean, winged, on bird legs. The wings are the tell: they lift
@@ -9605,7 +9666,7 @@ function _rigTengu(e,k){
     gx.restore();
   });
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const t=(k.sT-k.WU)/12;
-    _crescent(30,30,62,-1.9+t*.4,-1.9+Math.min(1,t*1.6)*3.0,16,'255,226,180','rgb(235,110,30)',1-Math.max(0,t-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+    _crescent(30,30,62,-1.9+t*.4,-1.9+Math.min(1,t*3)*3.0,16,'255,226,180','rgb(235,110,30)',1-Math.max(0,t-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',30,44,e.an*.06,.35+q*.5,q*.95);}
 }
 function drawBoss(e){
@@ -9631,7 +9692,7 @@ function drawBoss(e){
     // last 12 frames of the swing instead of snapping there when it ends.
     const _sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
     const rec=e.sw&&sT>WU+10?_sm((sT-WU-10)/12):0;
-    const back=(e.sw?Math.min(1,sT/WU):0)*(1-rec), cut=(e.sw&&sT>WU?Math.min(1,(sT-WU)/7):0)*(1-rec);
+    const back=(e.sw?Math.min(1,sT/WU):0)*(1-rec), cut=(e.sw&&sT>WU?Math.min(1,(sT-WU)/4):0)*(1-rec);   // fully down on WU+4, the frame that hurts
     // Throw follow-through: shotT jumps back up the frame a shot leaves.
     // Note the frame (on e.an, so it holds during hit-stop) and let the arm
     // carry forward and settle over 12 frames instead of dropping at once.
@@ -9671,7 +9732,8 @@ function drawBoss(e){
     if(_st>=0){gx.translate(-knock*7,0);gx.translate(0,110);gx.rotate(-.14*knock);gx.translate(0,-110);
       if(kneelS>0){if(!rig)gx.translate(0,15.4*kneelS);gx.rotate(.05*kneelS);}}
     const hipH=40-(e._kneel?24:0)-15.4*kneelS-(D?24*D.kn:0);   // hip above the ground: under 40 he is going down on his knees
-    if(e.sw){gx.translate(cut*4,back*2.5*(1-cut));gx.translate(0,110);gx.rotate(-.07*back*(1-cut)+.09*cut);gx.translate(0,-110);}   // sinks into the wind-up, drives his weight through the cut
+    if(e.sw){gx.translate(cut*(4+(e.sig?0:rig?rig.lunge??24:34)),back*2.5*(1-cut));   // he steps into the cut, so the picture reaches as far as the hit does
+      gx.translate(0,110);gx.rotate(-.07*back*(1-cut)+.09*cut);gx.translate(0,-110);}   // sinks into the wind-up, drives his weight through the cut
     if(thr>0){gx.translate(thr*3,0);gx.translate(0,110);gx.rotate(.05*thr);gx.translate(0,-110);}   // weight follows the throw
     if(hurt>0){gx.translate(_push*hurt*3,hurt*2);gx.translate(0,110);gx.rotate(_push*.09*hurt);gx.translate(0,-110);}
     if(G||R){gx.translate(R2*-2,G*3+R2*1.2);gx.translate(0,110);gx.rotate(-.07*R2+.04*G);gx.translate(0,-110);}
@@ -9781,7 +9843,7 @@ function drawBoss(e){
     gx.restore();
     // the cut itself: a crescent in the boss's own colour
     if(e.sw&&sT>WU&&sT<WU+12){const t=(sT-WU)/12,c=_clothOf(_bpartsImg);
-      _crescent(30,30,62,-1.9+t*0.4,-1.9+Math.min(1,t*1.6)*3.0,16,'235,230,225',c.mid,1-Math.max(0,t-.6)/.4,club?1:.65,e.an,'boss',-1.9,1.1);}
+      _crescent(30,30,62,-1.9+t*0.4,-1.9+Math.min(1,t*3)*3.0,16,'235,230,225',c.mid,1-Math.max(0,t-.6)/.4,club?1:.65,e.an,'boss',-1.9,1.1);}
 
     // The orb gathers in the free hand before release, and is the projectile
     // the shot spawns — so what charges is visibly what gets thrown.

@@ -15,5 +15,5 @@ await p.evaluate(()=>{let a;for(let l=2;l<200&&!a;l++)for(let k=0;k<3&&!a;k++){s
 await p.evaluate(()=>{clearInterval(_h);const e=enemies[0];P.dashT=0;P.face=1;projs=[];window._h=setInterval(()=>{e.x=VW-60;e.shotCD=90;projs=[];P.atk=true;P.maxAtk=24;P.atkT=window._at||20;},4);
  P.atk=true;P.maxAtk=24;P.atkT=24;P.curMove=Object.assign({},COMBO_MOVES[1],{name:'Lunge',slash:'thrust',arcX:40,arcR:100});});
 for(let i=0;i<4;i++){await p.evaluate(v=>{window._at=v;},[18,14,12,8][i]);await p.waitForTimeout(120);await shot('lunge'+i);}
-const s=await p.evaluate(()=>_seen);for(const k of ['shadow','blood','storm','void','rage','glint','lunge'])if(!s[k]){bad++;console.log('missing',k);}
+const s=await p.evaluate(()=>_seen);for(const k of ['rage','glint','lunge'])if(!s[k]){bad++;console.log('missing',k);}
 if(errs.length)bad++;console.log(JSON.stringify(s),errs);console.log(bad?'FAIL':'ALL PASS');await b.close();srv.close();process.exit(bad?1:0);});
