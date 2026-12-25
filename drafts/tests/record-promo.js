@@ -59,7 +59,13 @@ for(let i=0;i<NF;i++){
     const NS=(window._mode==='slow'||(_kiFX&&window._mode==='ki'))?1:2;for(let s=0;s<NS;s++){window._at=(i+s/NS)/30; // 30fps output, game runs 60 steps/s
       const live=enemies.filter(e=>e.hp>0);
       keys.ArrowLeft=keys.ArrowRight=false;
-      if(_todome){const T=_todome;if(T.ready<=0&&T.a%14===0){const k=T.seq[T.idx];if(k==='atk')doAtk();else if(k==='parry')doParry();else doJump();}}
+      // duel: a boss swings, the parry lands on the blade, then the punish
+      if(M==='duel'){const e=enemies.find(q=>q.isBoss);if(e&&gState==='playing'){
+        if(!window._duel){window._duel=1;enemies=[e];projs=[];e._roared=1;e._roarT=0;e.sw=0;e.swCD=16;e.maxHp=e.hp=1e5;e.vx=e._walk=0;e.x=VW*.60-e.w/2+30;e.face=-1;P.x=e.x+e.w/2-128-P.w/2;P.y=_groundY-P.h;P.vx=P.vy=0;P.face=1;P.gnd=true;P.punishT=0;}
+        e.sigT=9999;if(!(e.shotT>40))e.shotT=60;
+        if(e.sw&&!e.stun&&!window._parried&&e.swT===(e.phase===2?26:36)+1){doParry();window._parried=i;}
+        else if(window._parried&&i-window._parried>10){const dx=e.x+e.w/2-P.x-P.w/2;if(dx>74)keys.ArrowRight=true;else doAtk();}}}
+      else if(_todome){const T=_todome;if(T.ready<=0&&T.a%14===0){const k=T.seq[T.idx];if(k==='atk')doAtk();else if(k==='parry')doParry();else doJump();}}
       else if(!_fin&&live.length&&gState==='playing'){
         const px=P.x+P.w/2;let t=live[0],bd=1e9;for(const e of live){const d=Math.abs(e.x+e.w/2-px)+Math.abs(e.y-P.y)*.5;if(d<bd){bd=d;t=e;}}
         const dx=t.x+t.w/2-px,dy=(t.y+t.h)-(P.y+P.h);
@@ -74,7 +80,7 @@ for(let i=0;i<NF;i++){
       update();window._vt+=1000/60;
     }
     window._at=(i+1)/30;try{_musicTick();}catch(e){}
-    try{drawBG();drawGame();drawFG();_drawFight();if(_kiFX)_drawKiFX(fgC.getContext("2d"),VW,VH);if(_cutin)_drawCutin(fgC.getContext("2d"),VW,VH);}catch(e){}
+    try{drawBG();drawGame();drawFG();try{_drawFight();}catch(e){}if(_kiFX)_drawKiFX(fgC.getContext("2d"),VW,VH);if(_cutin)_drawCutin(fgC.getContext("2d"),VW,VH);}catch(e){}
     let fx=null,fy=null;if(_fin&&_fin.e){const E=_fin.e;fx=((E.x+E.w/2+P.x+P.w/2)/2)*WZ;fy=(E.y+E.h*.5)*WZ;}else if(_todome&&_todome.e){const E=_todome.e;fx=((E.x+E.w/2+P.x+P.w/2)/2)*WZ;fy=(E.y+E.h*.5)*WZ;}
     return {kf:!!_kiFX,ki:window._kiDone||0,fl:_flameF,fx,fy,x:(P.x+P.w/2)*WZ,y:(P.y+P.h*0.6)*WZ,g:gState,n:enemies.filter(e=>e.hp>0).length,td:!!_todome};
   },i);
