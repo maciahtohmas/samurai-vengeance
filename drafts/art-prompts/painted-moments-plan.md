@@ -19,7 +19,7 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 10b | Boss tips: the nine short lines that say how to answer a move | typed tips under the warning | IN THE GAME Dec 24 (bg/words-tips.webp) |
 | 11 | VS emblem, two portrait frames, two button plates | plain VS, thin boxes, flat buttons | IN THE GAME Dec 24 (bg/vs-frame-*.webp, vs-emblem.webp, btn-*.webp; the button plates are on every screen) |
 | 13 | Boss names (10) | plain red type on the VS screen | IN THE GAME Dec 24 (bg/words-names.webp) |
-| 14 | Grades S to D and PAUSED | plain type, the A is blue | ready, next |
+| 14 | Grades S to D and PAUSED | plain type, the A is blue | IN THE GAME Dec 25 (bg/words-grades.webp) |
 | 12a | VS portraits: Shadow Twin, Blood Shogun, Jade Serpent, Storm Daimyo, Void Ronin, Ghost Emperor | game heads on black | IN THE GAME Dec 24 (bg/vs-boss2 to 7.webp; Iron Oni uses his cut-in painting) |
 | 12b | VS portraits: Inferno Tengu, Titan Samurai, Death Itself, and Aizumi with open eyes | game heads on black | IN THE GAME Dec 25 (bg/vs-boss8 to 10.webp, vs-aizumi.webp) |
 
@@ -285,6 +285,26 @@ BOTTOM ROW, left to right:
 4. THE HERO, facing RIGHT: the same man as the first picture in the top row, with the same face, scars, short beard, tied black hair and indigo robe, but now his eyes are open and locked on his enemy, jaw set, ready to fight, with warm golden light on his face and a few drifting cherry blossom petals behind him.
 
 No words, letters, numbers, labels, borders or frames.
+```
+
+## 14. Grades and PAUSED
+Attach lettering-reference.jpg:
+
+```
+Use the attached image as the style guide for the lettering: jagged, slashed brush letters with torn edges, rough paint texture and a few flecks of paint.
+
+Paint five separate pieces in exactly that lettering style on one image, 1536x1024, on a perfectly flat solid pure green background (#00FF00), with no gradient, shadow or glow on the green.
+
+TOP HALF: four huge single capital letters in one row, evenly spaced with wide green gaps between them, all the same height, each with a thick black brushed outline:
+1. The letter S in blazing gold with white-hot highlights and small gold flecks. This is the best grade, so make it the most impressive.
+2. The letter A in bright blood red.
+3. The letter B in burnt orange bronze.
+4. The letter C in worn grey steel.
+
+BOTTOM HALF: one word, large and centered, with a thick black brushed outline:
+5. PAUSED in warm ivory white with thin red edges.
+
+Spell PAUSED exactly. Nothing may touch or overlap, and nothing may be cut off by the edges of the image. No green or blue in the letters. No other words, letters, frames, circles or background scenery.
 ```
 
 Prompts for the rest come after these are in the game, so they match how those turn out.

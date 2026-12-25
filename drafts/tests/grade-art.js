@@ -1,0 +1,16 @@
+// Painted grades and PAUSED: each grade letter shows, nothing falls off the
+// screen, and other languages keep the typed pause title.
+// Usage: node grade-art.js <repo> <out-dir>
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const [,,root,out]=process.argv;
+const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);fs.readFile(path.join(root,u==='/'?'index.html':u),(e,d)=>{if(e){r.writeHead(404);return r.end();}r.writeHead(200,{'content-type':u==='/'?'text/html':/webp$/.test(u)?'image/webp':/js$/.test(u)?'text/javascript':'application/octet-stream'});r.end(d);});}).listen(0,async()=>{const b=await chromium.launch();let bad=0;
+await Promise.all([['land',844,390],['small',667,375],['port',390,844],['tiny',320,568],['ja',390,844]].map(async([n,w,h])=>{const c=await b.newContext({viewport:{width:w,height:h},isMobile:true,hasTouch:true,deviceScaleFactor:2}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
+await p.addInitScript(()=>{for(const k of ['sv5_tut_done','sv5_todome_seen','sv5_news_2026_12','sv5_news_2026_12b'])localStorage.setItem(k,'1');localStorage.setItem('sv5_gdpr','declined');});
+await p.goto('http://localhost:'+srv.address().port+'/'+(n==='ja'?'?lang=ja':''));await p.waitForTimeout(3000);await p.evaluate(()=>{enterGame('tap');highestLvl=9;startGame('normal',3);});await p.waitForTimeout(900);
+await p.evaluate(()=>doPause());await p.waitForTimeout(500);
+const z=await p.evaluate(()=>{const f=s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round);};return {lang:window._svLang||'',art:document.querySelector('.ptitle').classList.contains('art'),t:f('.ptitle'),fits:[...document.querySelectorAll('#pauseScreen .rbtn')].filter(e=>e.offsetHeight).every(e=>e.getBoundingClientRect().bottom<=innerHeight+1)};});
+await p.screenshot({path:`${out}/ga_${n}_pause.png`});const o=[];
+await p.evaluate(()=>{doPause();gState='lvlcmp';lvl=3;document.getElementById('lcScreen').classList.add('active');});
+for(const [g,d] of [['S',0],['A',.2],['B',.5],['C',.9]]){await p.evaluate(d=>{_fightDmg=d*P.maxHp;const T=document.getElementById('lcTitle');T.classList.toggle('art',_pwz.ok&&!window._svLang);_clearStats();},d).catch(e=>errs.push(e.message.split('\n')[0]));await p.waitForTimeout(700);
+ o.push(await p.evaluate(g=>{const e=document.getElementById('lcGrade'),r=e.getBoundingClientRect(),b=[...document.querySelectorAll('#lcScreen .rbtn')].filter(x=>x.offsetHeight),k=Math.max(...b.map(x=>x.getBoundingClientRect().bottom));return {g:e.dataset.g===g,w:Math.round(r.width),h:Math.round(r.height),btm:Math.round(k),vh:innerHeight,fs:getComputedStyle(e).fontSize};},g));if(g==='S'||g==='A')await p.screenshot({path:`${out}/ga_${n}_${g}.png`});}
+const ok=!errs.length&&z.art===(n!=='ja')&&z.t[0]>=0&&z.t[1]>=0&&z.t[2]<=w&&z.fits&&o.every(v=>v.g&&v.fs==='0px'&&v.h>=40);if(!ok)bad++;console.log(n,ok?'PASS':'FAIL',JSON.stringify(z),JSON.stringify(o[1]),errs.join('|'));await c.close();}));
+await b.close();srv.close();console.log(bad?'FAIL':'ALL PASS');process.exit(bad?1:0);});
