@@ -16,7 +16,7 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 8 | Flame Blade: flames along the sword and embers | code-drawn fire | after 3 |
 | 9 | Lunge streak, Phase II burst, danger flash on a weapon tip | code-drawn versions | after 3 |
 | 10 | Boss warnings: the nine move names and the "!" (Maciah asked Dec 24; make these right after the sparks) | typed warnings over the boss | IN THE GAME Dec 24 (bg/words-boss.webp) |
-| 10b | Boss tips: the nine short lines that say how to answer a move | typed tips under the warning | ready, after 10 |
+| 10b | Boss tips: the nine short lines that say how to answer a move | typed tips under the warning | IN THE GAME Dec 24 (bg/words-tips.webp) |
 | 11 | VS emblem and two portrait frames | plain VS and thin boxes | after 4 |
 | 12 | New boss portraits matching the new bodies | old helmet icons | after the bosses |
 
