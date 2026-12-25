@@ -19,9 +19,9 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 10b | Boss tips: the nine short lines that say how to answer a move | typed tips under the warning | IN THE GAME Dec 24 (bg/words-tips.webp) |
 | 11 | VS emblem, two portrait frames, two button plates | plain VS, thin boxes, flat buttons | IN THE GAME Dec 24 (bg/vs-frame-*.webp, vs-emblem.webp, btn-*.webp; the button plates are on every screen) |
 | 13 | Boss names (10) | plain red type on the VS screen | IN THE GAME Dec 24 (bg/words-names.webp) |
-| 14 | Grades S to D and PAUSED | plain type, the A is blue | after 12b |
+| 14 | Grades S to D and PAUSED | plain type, the A is blue | ready, next |
 | 12a | VS portraits: Shadow Twin, Blood Shogun, Jade Serpent, Storm Daimyo, Void Ronin, Ghost Emperor | game heads on black | IN THE GAME Dec 24 (bg/vs-boss2 to 7.webp; Iron Oni uses his cut-in painting) |
-| 12b | VS portraits: Inferno Tengu, Titan Samurai, Death Itself, and Aizumi with open eyes | game heads on black | ready, next |
+| 12b | VS portraits: Inferno Tengu, Titan Samurai, Death Itself, and Aizumi with open eyes | game heads on black | IN THE GAME Dec 25 (bg/vs-boss8 to 10.webp, vs-aizumi.webp) |
 
 Japanese and Korean players keep the typed lettering, as TODOME already does. The typed words stay as the fallback if a picture fails to load.
 
