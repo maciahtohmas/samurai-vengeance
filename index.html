@@ -3085,7 +3085,7 @@ function _bossFinisher(e){
 // the faster second phase starts.
 function _phaseTwoFX(e){
   _pStop=Math.max(_pStop,24);
-  _impactFX(e.x+e.w/2,e.y+e.h*.45,{str:1.8,color:'#ef4444',core:'#fecaca',flash:.35,flashColor:'#7f1d1d',zoom:.05,zoomMs:320,dur:520});
+  _impactFX(e.x+e.w/2,e.y+e.h*.45,{str:1.8,color:'#ef4444',core:'#fecaca',flash:.35,flashColor:'#7f1d1d',zoom:.05,zoomMs:320,dur:_pen.ok?640:520,...(_pen.ok?{art:'rage',ring:false}:{})});
   try{sfx.roar();}catch(err){}
 }
 
@@ -3580,7 +3580,9 @@ const COMBO_MOVES = [
 const COMBO_POSE=[
   {arm:[-.45,-2.55,-.55,-.45], elbow:[-.33,.90,.15,-.33], blade:[.75,-.75,2.00,.75], fwd:[0,-1.8, 7,0], lean:[0,-.12, .18,0]},
   {arm:[-.45,-0.90,-1.85,-.45],elbow:[-.33,1.10,.20,-.33],blade:[.75,-1.75,1.75,.75],fwd:[0,-1.2, 5,0], lean:[0, .06,-.06,0]},
-  {arm:[-.45,-2.90,-.45,-.45], elbow:[-.33,1.00,.05,-.33], blade:[.75,-.95,2.35,.75],fwd:[0,-2.5,11,0], lean:[0,-.16, .24,0]}
+  {arm:[-.45,-2.90,-.45,-.45], elbow:[-.33,1.00,.05,-.33], blade:[.75,-.95,2.35,.75],fwd:[0,-2.5,11,0], lean:[0,-.16, .24,0]},
+  // the lunge: hands drawn back to the hip, then driven straight out, blade level
+  {arm:[-.45,.40,-1.42,-.45], elbow:[-.33,-1.55,-.08,-.33], blade:[.75,1.52,1.40,.75], fwd:[0,-2.5,12,0], lean:[0,-.04,.16,0]}
 ];
 // Five beats per swing, the way a drawn cut is timed: load up, hold the
 // wind-up a moment (anticipation), snap through with the blade accelerating,
@@ -3608,6 +3610,7 @@ const COMBO_LEGS=[
   {hipF:[-.15,-.12,-.95,-.15],hipB:[.17,.38,.62,.17],kneeF:[.20,1.35,1.35,.20],kneeB:[.11,1.60,.25,.11],crouch:[1.6,4.4,5.0,1.6]}
 ];
 function comboPose(step,t){
+  if(P.curMove&&P.curMove.slash==='thrust')step=3;
   const q=COMBO_POSE[step]||COMBO_POSE[0];
   return {arm:_poseAt(q.arm,t),elbow:_poseAt(q.elbow,t),blade:_poseAt(q.blade,t),
           fwd:_poseAt(q.fwd,t),lean:_poseAt(q.lean,t)};
@@ -6733,7 +6736,10 @@ function drawGame(){
       const age=now-f.t;if(age>=f.dur)return;
       const k=age/f.dur, e=1-Math.pow(1-k,3);
       gx.save();
-      if(_ppa.ok&&f.art){   // steel on steel, or the perfect parry's bigger bloom
+      if(f.art==='rage'){   // Phase II: slams open, then shrinks away at full color
+        const q=EN_ART.rage,w=250*(.35+.65*Math.min(1,k*6))*(k>.55?1-(k-.55)/.45:1),h=w*q[3]/q[2];
+        gx.save();gx.translate(f.x,f.y);gx.rotate(f.rot*.5);gx.drawImage(_pen.img,q[0],q[1],q[2],q[3],-w/2,-h/2,w,h);gx.restore();
+      }else if(_ppa.ok&&f.art){   // steel on steel, or the perfect parry's bigger bloom
         const pop=.45+.55*Math.min(1,k*5);gx.globalAlpha=Math.min(1,(1-k)*1.2);
         if(f.art==='perfect')_paArt(gx,4,f.x,f.y,165*pop*(1+.12*k),f.rot*.4);
         else{if(k<.7){gx.globalAlpha=1-k/.7;_paArt(gx,2,f.x,f.y,(80+42*f.str)*pop,f.rot);}
@@ -7210,6 +7216,9 @@ function drawAPart(n,x,y,rot,sc,alpha){
   _blitF(_apartsImg,p,x,y,rot,(sc||1)*APART_SCALE,alpha);
 }
 function drawBPart(n,x,y,rot,sc,alpha){
+  const own=n==='orb'&&_pen.ok&&!_bpartsImg?._rig&&BOSS_ORB[_bossAtlasWanted];
+  if(own){const q=EN_ART[own],w=50*(sc||1);   // the painted shot, spinning, for bosses without one in their own sheet
+    gx.save();gx.globalAlpha*=alpha===undefined?1:alpha;gx.translate(x,y);gx.rotate(rot||0);gx.drawImage(_pen.img,q[0],q[1],q[2],q[3],-w/2,-w/2,w,w);gx.restore();return;}
   const p=_bossParts(_bpartsImg)[n];if(!p||!_bpartsReady)return;
   if(_bpartsImg._rig&&n==='orb')sc=(sc||1)*_bpartsImg._rig.orb/BPART_SCALE*.18;
   _blitF(_bpartsImg,p,x,y,rot,(sc||1)*BPART_SCALE,alpha);
@@ -7339,6 +7348,9 @@ const _pmv={img:null,ok:false};   // painted move names, English only
 const MOVE_WORDS={'HIT COMBO':[0,0,304,84],'Side Cut!':[308,0,310,84],'RISING SLASH!':[622,0,313,75],'LUNGE!':[0,88,277,78],'FLAME BLADE':[281,88,312,74],'KI PARRY':[597,88,290,91],'SAVED':[0,183,265,90],'BLOCKED':[269,183,291,84],'KI NOT READY':[564,183,296,78]};
 const _pki={img:null,ok:false};   // painted Ki strike
 const KI_ART={burst:[0,0,560,395],ring:[564,0,480,480],cut:[0,484,620,124],ki:[714,484,330,272]};
+const _pen={img:null,ok:false};   // painted last effects: lunge, Phase II burst, warning glint, four boss shots
+const EN_ART={lunge:[0,0,380,83],rage:[0,90,340,291],glint:[390,0,200,223],shadow:[600,0,150,150],blood:[760,0,150,150],storm:[600,160,150,150],void:[760,160,150,150]};
+const BOSS_ORB={1:'shadow',2:'blood',4:'storm',5:'void'};
 const _pfl={img:null,ok:false};   // painted Flame Blade: four sword frames, two for a burning enemy
 const FLAME_ART={s:[[0,0,360,108],[364,0,360,109],[0,112,360,103],[364,112,360,98]],b:[[730,0,135,160],[730,170,141,160]]};
 const _pnm={img:null,ok:false};   // painted numbers, white so each use can tint them
@@ -7388,7 +7400,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pmv,'bg/words-moves.webp');one(_pki,'bg/fx-ki.webp');one(_pfl,'bg/fx-flame.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
+  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pmv,'bg/words-moves.webp');one(_pki,'bg/fx-ki.webp');one(_pfl,'bg/fx-flame.webp');one(_pen,'bg/fx-energy.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
   for(const n of ['hp','ki','combo','boss','icons'])one({},'bg/hud-'+n+'.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
@@ -8560,6 +8572,7 @@ function _crescent(cx,cy,R,a0,a1,W,rgb,glow,alpha,sy,seed,art,A,B){
 }
 function _thrust(x0,x1,y,W,rgb,glow,alpha){
   if(x1<=x0+1)return;
+  if(_pen.ok){const q=EN_ART.lunge,h=Math.min(30,(x1-x0)*.34);gx.save();gx.globalAlpha=alpha;gx.drawImage(_pen.img,q[0],q[1],q[2],q[3],x0-6,y-h/2,x1-x0+12,h);gx.restore();return;}
   const [r,g,b]=rgb.split(',');
   gx.save();gx.globalAlpha=alpha;
   const shape=(k)=>{gx.beginPath();gx.moveTo(x0,y);gx.quadraticCurveTo((x0+x1)/2,y-W*k,x1,y);gx.quadraticCurveTo((x0+x1)/2,y+W*k*.6,x0,y);gx.closePath();};
@@ -8583,7 +8596,13 @@ function drawAttackArc(){
   const fade=Math.min(1,t*6)*(1-Math.max(0,(t-.55)/.45));
   const seed=P.slashSeed||0;
   const kind=move.slash||['over','side','fin'][P.comboStep]||'over';
-  if(kind==='thrust'){
+  if(kind==='thrust'&&_pen.ok&&P._bladeDev){   // along the steel itself, from the moment it drives forward
+    const u=(t-.32)/.33;if(u<=0||u>=1)return;
+    const m=gx.getTransform().inverse(),d=P._bladeDev,A=new DOMPoint(d[0],d[1]).matrixTransform(m),B=new DOMPoint(d[2],d[3]).matrixTransform(m);
+    const len=Math.hypot(B.x-A.x,B.y-A.y),h=ss(u*2.6),tl=ss((u-.35)/.65);
+    gx.save();gx.translate(A.x,A.y);gx.rotate(Math.atan2(B.y-A.y,B.x-A.x));
+    _thrust(tl*len*1.5,len*.5+h*(move.arcR*1.35-len*.5),0,10,move.color,move.glow,Math.min(1,(1-u)*2.2));gx.restore();
+  }else if(kind==='thrust'){
     const head=ss(t*1.7),tail=ss((t-.25)/.6);
     _thrust(8+tail*(move.arcR*1.1),8+head*(move.arcR*1.35),27,10,move.color,move.glow,fade);
   } else {
@@ -8643,6 +8662,7 @@ function drawEnemyHpBar(e){
 // already show it; this makes it readable at phone size.
 function _tellGlint(x,y,k,col){
   if(k<=0)return;
+  if(_pen.ok){const q=EN_ART.glint,h=22+Math.min(1,k)*34,w=h*q[2]/q[3];gx.save();gx.globalAlpha=Math.min(1,k*1.6);gx.translate(x,y);gx.rotate((1-Math.min(1,k))*.5);gx.drawImage(_pen.img,q[0],q[1],q[2],q[3],-w/2,-h/2,w,h);gx.restore();return;}
   gx.save();gx.globalCompositeOperation='lighter';gx.globalAlpha=Math.min(1,k);
   const r=9+k*15;
   const hg=gx.createRadialGradient(x,y,0,x,y,r*.9);hg.addColorStop(0,col);hg.addColorStop(1,'rgba(0,0,0,0)');
