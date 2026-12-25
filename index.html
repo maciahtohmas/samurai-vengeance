@@ -2820,7 +2820,8 @@ function _fitFont(g,spec,size,text,maxW){
 // A painted close-up shown in a band across the darkened screen, in real
 // time while the game holds still. First one: crossed blades when a boss's
 // two-handed swing is parried perfectly. Art: bg/cutin-*.webp (ChatGPT).
-const _cutImgs={blades:{src:'bg/cutin-blades.webp'},aizumi:{src:'bg/cutin-aizumi.webp'},boss0:{src:'bg/cutin-boss1.webp'}};
+const _cutImgs={blades:{src:'bg/cutin-blades.webp'},aizumi:{src:'bg/cutin-aizumi.webp'},boss0:{src:'bg/cutin-boss1.webp'},
+  wind:{src:'bg/cutin-wind.webp',band:.6,fill:1.16,say:['SECOND WIND','Get up. Finish it.']}};
 // Boss entrance portraits play once per stage per visit, not on every retry.
 const _bossCutSeen={};
 let _cutin=null,_cutLast=-1e9,_clashWant=false;
@@ -2844,7 +2845,7 @@ function _drawCutin(g,W,H){
   const o=_cutImgs[c.k],im=o.img;
   const ease=v=>{v=Math.max(0,Math.min(1,v));return 1-Math.pow(1-v,3);};
   const open=ease(t/90),close=t>c.dur-150?ease((t-(c.dur-150))/150):0,k=open*(1-close);
-  const bh=Math.min(H*.46,W/2.13)*k,cy=H*.5;
+  const bf=Math.min(H*(o.band||.46),W/2.13),bh=bf*k,cy=H*.5;
   g.save();
   g.fillStyle='rgba(0,0,0,'+(.6*k)+')';g.fillRect(0,0,W,H);
   if(bh>1){
@@ -2854,12 +2855,19 @@ function _drawCutin(g,W,H){
     g.beginPath();g.rect(0,cy-bh/2,W,bh);g.clip();
     // Fill the band's height; on wide screens don't blow it up to the full
     // width (the blades would crop away), fade the sides into black instead.
-    const bf=Math.min(H*.46,W/2.13),s=Math.max(bf*1.1/im.height,Math.min(W/im.width,bf*1.6/im.height))*z,iw=im.width*s,ih=im.height*s,ix=W/2-iw/2+jx;
+    const s=Math.max(bf*1.1/im.height,Math.min(W/im.width,bf*(o.fill||1.6)/im.height))*z,iw=im.width*s,ih=im.height*s,ix=W/2-iw/2+jx;
     g.fillStyle='#000';g.fillRect(0,cy-bh/2,W,bh);
     g.drawImage(im,ix,cy-ih/2+jy,iw,ih);
     if(iw<W+20){const fw=Math.min(120,iw*.18);
       let gr=g.createLinearGradient(ix,0,ix+fw,0);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(ix-2,cy-bh/2,fw+2,bh);
       gr=g.createLinearGradient(ix+iw,0,ix+iw-fw,0);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(ix+iw-fw,cy-bh/2,fw+2,bh);}
+    if(o.say&&t>140){   // words on the dark side of the picture; stacked, so they stay big on a phone
+      const q=ease((t-140)/160),x=Math.min(W*.765,W/2+im.width*s/z*.275),mw=Math.min(W-x-8,im.width*s/z*.2)*2,L=window._svLang?[o.say[0]]:o.say[0].split(' '),n=L.length;
+      g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.globalAlpha=q;const sz=bf*.21*(1+.5*(1-q));
+      L.forEach((w,i)=>{const y=cy+(i-(n-1)/2)*bf*.23-bf*.07;_fitFont(g,'900 #px "Cinzel Decorative","Cinzel",Georgia,serif',Math.round(sz),w,mw);
+        g.lineWidth=6;g.strokeStyle='#000';g.strokeText(w,x,y);g.fillStyle='#ffd166';g.fillText(w,x,y);});
+      _fitFont(g,'700 #px "Cinzel",Georgia,serif',Math.round(Math.max(13,bf*.085)),o.say[1],mw);
+      g.lineWidth=4;g.strokeText(o.say[1],x,cy+bf*(n>1?.24:.14));g.fillStyle='#fdf0cf';g.fillText(o.say[1],x,cy+bf*(n>1?.24:.14));g.globalAlpha=1;}
     // gold rules on the band's edges
     g.fillStyle='rgba(232,184,74,.9)';g.fillRect(0,cy-bh/2,W,2);g.fillRect(0,cy+bh/2-2,W,2);
   }
@@ -2868,7 +2876,7 @@ function _drawCutin(g,W,H){
 }
 function _drawFight(){
   const g=fx,W=VW,H=VH;
-  document.documentElement.classList.toggle('tdm',!!(_todome||_fin||_inkFX));
+  document.documentElement.classList.toggle('tdm',!!(_todome||_fin||_inkFX||_cutin&&_cutin.k==='wind'));
   _finDrawOverlay(g,W,H);
   if(_todome){
     const T=_todome,e=T.e,k=Math.min(1,T.a/14);
@@ -4435,7 +4443,7 @@ function initLevel(){
     // boss stage from 100 to 1000 was Death Itself: 91 identical fights.
     const _bn=Math.max(0,Math.floor(lvl/10)-1);
     const bi=_bn%BOSSES.length, bn=BOSSES[bi];
-    useBossAtlas(bi);try{_cutWant('blades');_cutWant('aizumi');_cutWant('boss'+bi);}catch(e){}
+    useBossAtlas(bi);try{_cutWant('blades');_cutWant('aizumi');_cutWant('wind');_cutWant('boss'+bi);}catch(e){}
     document.getElementById('biStg').textContent=lvl;
     document.getElementById('biName').textContent=bn[0].toUpperCase();
     document.getElementById('biSub').textContent=bn[1];
@@ -5152,7 +5160,7 @@ function update(){
     _secondWindUsed=true;
     P.hp=Math.round(P.maxHp*.5);P.inv=150;P.vy=-5;P.vx=0;projs=[];
     tStop=Math.max(tStop,24);shake(10);
-    _banner={text:'SECOND WIND',sub:'Get up. Finish it.',t:0};
+    if(!_cutinStart('wind',{force:1,pan:1,dur:1500,silent:1}))_banner={text:'SECOND WIND',sub:'Get up. Finish it.',t:0};
     try{sfx.special();}catch(e){}
     try{_count('assist',{k:'wind'});}catch(e){}
     updateHUD();return;
