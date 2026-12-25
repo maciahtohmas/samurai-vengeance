@@ -370,6 +370,14 @@ canvas{
 #bossIntro .bi-name.art{font-size:0;filter:drop-shadow(0 3px 10px rgba(0,0,0,.7));margin-left:auto;margin-right:auto;animation:vsX .4s .35s ease-out both}
 .bi-name.art canvas{position:static;display:block;width:auto!important;height:min(18vw,clamp(58px,17vh,92px))!important;margin:0 auto;max-width:92vw;object-fit:contain}
 @media (prefers-reduced-motion:reduce){.bi-name.art{animation:none}}
+/* Painted stage grade and PAUSED. */
+.gradeart #lcGrade{font-size:0;text-shadow:none;height:clamp(84px,15vh,128px);margin:4px auto 10px;background:url(bg/words-grades.webp) no-repeat;animation:vsX .4s .15s ease-out both}
+.gradeart #lcGrade[data-g=S]{aspect-ratio:222/230;background-size:358.11% auto;background-position:0.00% 0.00%}
+.gradeart #lcGrade[data-g=A]{aspect-ratio:188/230;background-size:422.87% auto;background-position:37.23% 0.00%}
+.gradeart #lcGrade[data-g=B]{aspect-ratio:178/230;background-size:446.63% auto;background-position:67.75% 0.00%}
+.gradeart #lcGrade[data-g=C]{aspect-ratio:195/230;background-size:407.69% auto;background-position:100.00% 0.00%}
+.ptitle.art{font-size:0;letter-spacing:0;width:min(66vw,300px,62vh);margin:0 auto 20px;background:url(bg/words-grades.webp) no-repeat;aspect-ratio:640/190;background-size:124.22% auto;background-position:0.00% 100.00%}
+@media (orientation:landscape) and (max-height:500px){.gradeart #lcGrade{height:clamp(46px,17vh,70px);margin:0 auto 2px}.ptitle.art{width:min(40vw,44vh);margin-bottom:10px}}
 /* Painted VS screen and button plates. html.uiart is set once the pictures are
    in, so a failed download leaves the plain version above. */
 .uiart .vs-row{gap:clamp(2px,1.6vw,18px)}
@@ -3015,7 +3023,7 @@ function _clearStats(){
   const ge=document.getElementById('lcGrade');let sub='';
   if(lvl%10!==0&&ge){
     const gr=dmg<=.05?'S':dmg<=.25?'A':dmg<=.55?'B':'C';
-    ge.textContent=gr;ge.style.display='block';ge.style.color={S:'#fbbf24',A:'#60a5fa',B:'#a3e635',C:'#9ca3af'}[gr];
+    ge.textContent=ge.dataset.g=gr;ge.style.display='block';ge.style.color={S:'#fbbf24',A:'#60a5fa',B:'#a3e635',C:'#9ca3af'}[gr];
     sub=gr==='S'?'Flawless. Barely a scratch.':gr==='A'?'Clean work.':'Take less damage for a higher grade.';
   }else if(ge&&ge.style.display!=='none')sub=ge.textContent==='S'?'A perfect fight.':'Faster fights with less damage grade higher.';
   const t=[['time',secs,v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0'),'Time'],
@@ -3052,7 +3060,7 @@ function _bossGrade(){
   else if(dmg<=.75)gr='B';
   const bonus={S:200,A:100,B:25,C:0}[gr];
   if(bonus){coins+=bonus;lvlCoins+=bonus;}
-  el.textContent=gr;el.style.display='block';
+  el.textContent=el.dataset.g=gr;el.style.display='block';
   el.style.color={S:'#fbbf24',A:'#60a5fa',B:'#a3e635',C:'#9ca3af'}[gr];
   document.getElementById('lcStats').textContent=`Stage ${lvl} · Grade ${gr}${bonus?' +'+bonus:''} · ${lvlCoins} Coins · ${Math.round(secs)}s · Best Combo ×${maxCombo}`;
   const bi=Math.floor(lvl/10-1)%BOSSES.length,all=_gradesGet(),order='CBAS';
@@ -7327,6 +7335,7 @@ const _pwz={img:null,ok:false};   // painted big moments, English only
 const BIG_WORDS={'SECOND WIND':[0,0,336,182],'PHASE II':[340,0,362,137],'HE RISES!':[0,186,366,133],'FIRST KILL!':[370,186,358,129],'FALLEN':[0,323,363,147],'VANQUISHED':[367,323,362,138]};
 const _pnn={img:null,ok:false,onReady:()=>{const n=document.getElementById('biName');if(n&&n.dataset.n)_bossNameArt(n.dataset.n);}};   // painted boss names for the VS screen
 const NAME_ART={'Iron Oni':[0,0,348,99],'Void Ronin':[505,0,396,107],'Shadow Twin':[0,113,465,96],'Ghost Emperor':[505,113,469,96],'Blood Shogun':[0,215,470,98],'Inferno Tengu':[505,215,478,93],'Jade Serpent':[0,319,460,92],'Titan Samurai':[505,319,470,98],'Storm Daimyo':[0,423,461,96],'Death Itself':[505,423,470,94]};
+const _pgr={img:null,ok:false,onReady:()=>document.documentElement.classList.add('gradeart')};   // painted grades S to C, and PAUSED (English only)
 function _bossNameArt(n){
   const el=document.getElementById('biName'),q=_pnn.ok&&!window._svLang&&NAME_ART[n];
   el.dataset.n=n;el.classList.toggle('art',!!q);el.textContent=n.toUpperCase();
@@ -7392,7 +7401,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pmv,'bg/words-moves.webp');one(_pki,'bg/fx-ki.webp');one(_pfl,'bg/fx-flame.webp');one(_pen,'bg/fx-energy.webp');one(_pnn,'bg/words-names.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
+  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pmv,'bg/words-moves.webp');one(_pki,'bg/fx-ki.webp');one(_pfl,'bg/fx-flame.webp');one(_pen,'bg/fx-energy.webp');one(_pnn,'bg/words-names.webp');one(_pgr,'bg/words-grades.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
   for(const n of ['hp','ki','combo','boss','icons'])one({},'bg/hud-'+n+'.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
@@ -10297,6 +10306,7 @@ function doPause(){
   if(_panelPaused.size){closeP([..._panelPaused].pop());return;}
   paused=!paused;
   if(paused)try{_pauseDojoLabel();}catch(e){}
+  document.querySelector('#pauseScreen .ptitle').classList.toggle('art',_pgr.ok&&!window._svLang);
   document.getElementById('pauseScreen').classList.toggle('active',paused);
   document.getElementById('pauseBtn').classList.toggle('play',paused);
 }
