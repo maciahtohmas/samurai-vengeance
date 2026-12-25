@@ -7140,7 +7140,7 @@ _loadAtlas(BPARTS_SRC,im=>{_bpartsImg=im;_bpartsReady=true;_bossAtlas[0]=im;},'b
 const BOSS_ATLAS_SRC = [
   null,                                                   // 0 = Iron Oni, already loaded
   ['boss2-parts.png','sprites/boss2-parts.png'],          // Shadow Twin
-  ['boss3-parts.png','sprites/boss3-parts.png'],          // Blood Shogun
+  ['bg/boss3-rig.webp','boss3-parts.png'],                // Blood Shogun: own rig
   ['bg/boss4-rig.webp','boss4-parts.png'],                // Jade Serpent: own rig, see BOSS_RIGS
   ['bg/boss5-rig.webp','boss5-parts.png'],                // Storm Daimyo: own rig
   ['bg/boss6-rig.webp','boss6-parts.png'],                // Void Ronin: own rig
@@ -7152,6 +7152,16 @@ const BOSS_ATLAS_SRC = [
 // Bosses with a body of their own. The sheet's file name picks the rig, so if
 // it fails to load the old sheet still draws on the shared body.
 const BOSS_RIGS={
+  'bg/boss3-rig.webp':{draw:(e,k)=>_rigBlood(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.142,1),barY:-36,orb:.95,parts:{   // tall general, war coat, banners
+    club    :[  0,  0,770, 85, 0.119,0.468],
+    banner  :[  0, 89,194,230, 0.731,0.956],
+    head    :[198, 89,221,249, 0.644,0.872],
+    torso   :[423, 89,266,260, 0.591,0.724],
+    uparm   :[  0,353,144,247, 0.546,0.178],
+    coat    :[148,353,292,233, 0.644,0.075],
+    forearm :[444,353,244,130, 0.162,0.519],
+    shin    :[  0,604,134,202, 0.406,0.122],
+    orb     :[138,604,128,119, 0.512,0.503]}},
   'bg/boss4-rig.webp':{draw:(e,k)=>_rigSerpent(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.142,1),barY:-19,orb:.75,parts:{   // cobra from the waist down
     club    :[  0,  0,673,162, .325,.452],
     snake   :[  0,166,300,255, .500,.984],   // pivot on the ground under the coil
@@ -9354,6 +9364,55 @@ function _rigDeath(e,k){
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
     _crescent(30,28,66,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,18,'214,196,255','rgb(120,70,220)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',30,40,Math.sin(e.an*.06)*.2,.35+q*.5,q*.95);}
+}
+// Blood Shogun: a tall general in a long war coat, two torn banners on his back.
+// He carries the great blade on his shoulder. When it stands straight up over
+// his crest and the banners snap forward, the cut is coming.
+function _rigBlood(e,k){
+  const im=_bpartsImg,P2=im._rig.parts,B=(n,x,y,r,s,a)=>_blitF(im,P2[n],x,y,r,s,a),mix=(a,b,q)=>a+(b-a)*q;
+  const D=k.D,GY=110.5,L1=26,L2=27.5,mv=Math.abs(e.vx)>.1&&!D,lie=D?D.lie:0,kn=D?D.kn:0,fl=D?D.flop:0,t=e.an*.045*(k.p2?1.5:1);
+  if(D)gx.translate(0,-D.y);
+  const Z=1.13;gx.translate(0,GY);gx.scale(Z,Z);gx.translate(0,-GY);
+  if(D)_deathApply(D,GY,14);
+  const low=Math.min(1,Math.max(e._kneel?1:0,k.kneelS*.65,kn)),HH=52.5,kd=low*24,g=mv?Math.sin(e.an*.10):0,br=Math.sin(e.an*.04)*(D?0:1);
+  const lg=d=>{
+    if(low>.03){const q=_kneelLeg(HH-kd,L1,L2,d>0?.85:.35);return [q[0],q[0]+q[1]];}
+    return [(d>0?-.24:.08)*(1-lie)+g*d*.28-(k.back*(1-k.cut)*.05+k.cut*.10+k.Rg*.08)*d*(D?0:1),(d>0?.02:.18)*(1-lie)+Math.max(0,-g*d)*.55+lie*.10];};
+  const a1=lg(1),a2=lg(-1),ln=a=>L1*Math.cos(a[0])+L2*Math.cos(a[1]);
+  const hy=GY-(low>.03?HH-kd:Math.max(ln(a1),ln(a2)));
+  const lean=-.02+g*.02+(k.back*(1-k.cut)*-.16+k.cut*.28-k.wind*.10+k.thr*.16+k.push*k.hurt*.12-k.R2*.16+k.G*.12-k.knock*.26+k.Rg*.07)*(D?0:1)+low*.14+(D?D.lean:0);
+  const leg=(d,a)=>{gx.save();gx.translate(d>0?6:-5,hy);gx.rotate(a[0]);gx.translate(0,L1);gx.rotate(a[1]-a[0]);B('shin',0,0,0,.157,d>0?1:FAR);gx.restore();};
+  const SXX=-14,SYY=-26,UA=24,FA=26,two=e.sw?Math.max(k.back,k.cut):0;
+  // Upper arm, forearm and blade as angles of their own: rest, raised, cut.
+  // Blade: 0 is level ahead, minus is up, -PI is straight back.
+  let U=mix(mix(.38,-2.45,k.back),.10,k.cut),F=mix(mix(-.80,-1.62,k.back),.32,k.cut),W=mix(mix(-2.55,-2.05,k.back),.44,k.cut);
+  const to=(u,f,w,q)=>{U=mix(U,u,q);F=mix(F,f,q);W=mix(W,w,q);};
+  to(-2.3,-1.4,-1.9,k.knock);to(-2.25,-1.5,-1.35,k.R);to(.05,.25,.10,low*(1-k.knock)*(1-lie));to(-2.0,-.6,.05,lie);
+  U+=k.hurt*.3+k.G*.15+(mv?g*.06:br*.02)+fl;F+=k.hurt*.15+br*.02;W+=k.hurt*.15+br*.015;
+  const body=f=>{gx.save();gx.translate(0,hy+1);gx.rotate(lean+fl*.06);gx.translate(0,br*.4);f();gx.restore();};
+  const blow=k.cut*.30+(mv?.10:0)+k.thr*.12-k.back*(1-k.cut)*.22-k.knock*.3;
+  const coat=far=>{const w=Math.sin(t*1.1-(far?1.3:.4))*.03;gx.save();gx.translate(far?-3:0,hy-3);gx.rotate(lean*.4+blow*.4+w+(far?.10:0)-g*.03+lie*.06);
+    gx.scale((far?.95:1)*(1+low*.08-lie*.40),(far?1.03:1)*(1-low*.36+lie*.30));gx.transform(1,0,w*1.4,1,0,0);B('coat',0,0,0,.208,far?FAR:1);gx.restore();};
+  const flag=far=>{const w=Math.sin(t*1.4-(far?1.5:0))*.05;let r=(far?-.74:-.36)+w+blow*.5-k.R*.12+k.hurt*k.push*-.12;r+=((far?-.35:-.75)-r)*lie;
+    gx.save();gx.translate(far?-9:-12,SYY+11);gx.rotate(r);gx.transform(1,w*.8,0,1,0,0);gx.scale(1,1-lie*.25);B('banner',0,0,0,far?.29:.31,far?FAR:1);gx.restore();};
+  body(()=>{flag(true);flag(false);
+    gx.save();gx.translate(12-two*12,SYY+2);gx.rotate((-.12-k.wind*1.3-k.thr*1.1-k.R*.7-k.G*.2-k.Rg*(D?0:.35)-g*.12)*(1-two)+(U+.12)*two+(D?-.2*kn+1.2*lie-fl:0));
+    B('uparm',0,0,0,.150,FAR);gx.translate(0,UA);const u2=(.62-k.wind*.55-k.thr*.55-low*.2)*(1-two)*(1-lie)+(F-U-.05)*two;gx.rotate(u2);B('forearm',0,0,0,.155,FAR);gx.restore();});
+  coat(true);leg(-1,a2);leg(1,a1);coat(false);
+  body(()=>{
+    B('torso',0,0,k.push*k.hurt*.04,.190,1);
+    const head=()=>B('head',2+k.R*1,-32,-lean*.6+k.wind*.08+k.cut*.10+k.push*k.hurt*.16-k.R2*.26+k.G*.18+br*.015+(D?.35*kn-.30*lie+fl*.4:0),.150,1);
+    const arm=()=>{gx.save();gx.translate(SXX,SYY);gx.rotate(U);
+      gx.save();gx.translate(0,UA);gx.rotate(F-U);if(!D||D.held)B('club',FA,0,W-lean-F,.126,1);B('forearm',0,0,0,.155,1);
+      if(e.sw&&k.sT>k.WU-8&&k.sT<=k.WU){gx.save();gx.translate(FA,0);gx.rotate(W-lean-F);gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(k.WU-k.sT)/8;
+        const gl=gx.createRadialGradient(66,0,0,66,0,20);gl.addColorStop(0,'rgba(255,236,220,1)');gl.addColorStop(1,'rgba(235,50,40,0)');gx.fillStyle=gl;gx.fillRect(44,-22,44,44);gx.restore();}
+      gx.restore();B('uparm',0,0,0,.150,1);gx.restore();};
+    // on the shoulder the blade lies behind his head; once it leaves, it is in front
+    if(k.cut<.25&&low<.3&&!lie){arm();head();}else{head();arm();}
+  });
+  if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
+    _crescent(30,32,68,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,22,'255,214,204','rgb(190,30,30)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+  if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',42,38,e.an*.08,.32+q*.5,q*.95);}
 }
 // Storm Daimyo: a broad warlord with a ring of thunder drums on his back. He
 // stands behind a level spear. The drums are the tell: they spin up and light
