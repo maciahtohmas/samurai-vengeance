@@ -7095,7 +7095,7 @@ const BOSS_ATLAS_SRC = [
   ['boss2-parts.png','sprites/boss2-parts.png'],          // Shadow Twin
   ['boss3-parts.png','sprites/boss3-parts.png'],          // Blood Shogun
   ['bg/boss4-rig.webp','boss4-parts.png'],                // Jade Serpent: own rig, see BOSS_RIGS
-  ['boss5-parts.png','sprites/boss5-parts.png'],          // Storm Daimyo
+  ['bg/boss5-rig.webp','boss5-parts.png'],                // Storm Daimyo: own rig
   ['bg/boss6-rig.webp','boss6-parts.png'],                // Void Ronin: own rig
   ['bg/boss7-rig.webp','boss7-parts.png'],                // Ghost Emperor: own rig
   ['bg/boss8-rig.webp','boss8-parts.png'],                // Inferno Tengu: own rig
@@ -7115,6 +7115,16 @@ const BOSS_RIGS={
     forearm :[284,652,264, 99, .093,.485],
     guard   :[  0,794,150,124, .648,.266],   // shoulder plate, drawn over the arm
     uparm   :[154,794,107,164, .600,.161]}},
+  'bg/boss5-rig.webp':{draw:(e,k)=>_rigStorm(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.168,1),barY:-32,orb:.95,parts:{   // armored warlord, thunder drums on his back
+    club    :[  0,  0,772, 95, 0.429,0.456],
+    ring    :[  0, 99,372,370, 0.506,0.501],
+    head    :[376, 99,221,251, 0.611,0.866],
+    torso   :[  0,473,280,256, 0.579,0.742],
+    uparm   :[284,473,154,228, 0.626,0.195],
+    thigh   :[442,473,193,224, 0.517,0.139],
+    forearm :[  0,733,234,143, 0.149,0.437],
+    shin    :[238,733,143,196, 0.349,0.104],
+    orb     :[385,733,131,131, 0.502,0.489]}},
   'bg/boss6-rig.webp':{draw:(e,k)=>_rigVoid(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.141,1),barY:-24,orb:.95,parts:{   // hunched swordsman in a straw hat
     club    :[  0,  0,742, 56, 0.105,0.436],
     cloak   :[  0, 60,299,242, 0.846,0.099],
@@ -9297,6 +9307,54 @@ function _rigDeath(e,k){
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
     _crescent(30,28,66,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,18,'214,196,255','rgb(120,70,220)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',30,40,Math.sin(e.an*.06)*.2,.35+q*.5,q*.95);}
+}
+// Storm Daimyo: a broad warlord with a ring of thunder drums on his back. He
+// stands behind a level spear. The drums are the tell: they spin up and light
+// one by one before every swing and every throw.
+function _rigStorm(e,k){
+  const im=_bpartsImg,P2=im._rig.parts,B=(n,x,y,r,s,a)=>_blitF(im,P2[n],x,y,r,s,a),mix=(a,b,q)=>a+(b-a)*q;
+  const D=k.D,GY=110.5,L1=25,L2=28,mv=Math.abs(e.vx)>.1&&!D,lie=D?D.lie:0,kn=D?D.kn:0,fl=D?D.flop:0;
+  if(D)gx.translate(0,-D.y);
+  const Z=1.12;gx.translate(0,GY);gx.scale(Z,Z);gx.translate(0,-GY);
+  if(D)_deathApply(D,GY,15);
+  const low=Math.min(1,Math.max(e._kneel?1:0,k.kneelS*.65,kn)),HH=51,kd=low*24,g=mv?Math.sin(e.an*.10):0,br=Math.sin(e.an*.04)*(D?0:1);
+  const lg=d=>{
+    if(low>.03){const q=_kneelLeg(HH-kd,L1,L2,d>0?.85:.35);return [q[0],q[0]+q[1]];}
+    return [(d>0?-.38:.16)*(1-lie)+g*d*.32-(k.back*(1-k.cut)*.06+k.cut*.08+k.Rg*.10)*d*(D?0:1),(d>0?.02:.26)*(1-lie)+Math.max(0,-g*d)*.7+lie*.12];};
+  const a1=lg(1),a2=lg(-1),ln=a=>L1*Math.cos(a[0])+L2*Math.cos(a[1]);
+  const hy=GY-(low>.03?HH-kd:Math.max(ln(a1),ln(a2)));
+  const lean=.04+g*.03+(k.back*(1-k.cut)*-.20+k.cut*.26-k.wind*.12+k.thr*.16+k.push*k.hurt*.11-k.R2*.18+k.G*.10-k.knock*.26+k.Rg*.07)*(D?0:1)+low*.12+(D?D.lean:0);
+  const leg=(d,a)=>{gx.save();gx.translate(d>0?6:-6,hy);gx.rotate(a[0]);const al=d>0?1:FAR;
+    gx.save();gx.translate(0,L1);gx.rotate(a[1]-a[0]);B('shin',0,0,0,.165,al);gx.restore();B('thigh',0,0,.20,.165,al);gx.restore();};
+  const SXX=-15,SYY=-25,UA=23,FA=27,two=e.sw?Math.max(k.back,k.cut):0;
+  const armR=.10-k.back*2.65+k.cut*2.70+k.kneelS*.5-k.knock*2.3+k.hurt*.35-k.R*2.4+k.G*.2+(D?.4*kn-2.5*lie+fl:-k.Rg*.12*(1-k.back))+(mv?g*.08:br*.03);
+  const elR=.42-k.back*.30-k.cut*.15+k.hurt*.25-k.R*.2-lie*.4;
+  // the spear's own angle on screen: 0 is level ahead, minus is up
+  let W=mix(mix(.20,-2.55,k.back),.34,k.cut);
+  W=mix(W,-1.95,k.knock);W=mix(W,-1.35,k.R);W=mix(W,.05,low*(1-k.knock)*(1-lie))-k.hurt*.15;W=mix(W,.1,lie);
+  const wR=W-lean-armR-elR,hot=D?0:Math.max(k.wind,k.back*(1-k.cut),k.R*.9,k.thr*.5);
+  const body=f=>{gx.save();gx.translate(0,hy+1);gx.rotate(lean+fl*.06);gx.translate(0,br*.4);f();gx.restore();};
+  if(!D)e._drA=(e._drA||0)+(e.an-(e._drL??e.an))*(.006+hot*.11);e._drL=e.an;   // the ring turns faster as he charges, and never jumps back
+  body(()=>{gx.save();gx.translate(-9-lie*13,SYY-5+lie*14);gx.scale(1-lie*.62,1);gx.rotate(e._drA||0);B('ring',0,0,0,.245,1);
+    if(hot>.05){gx.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const o=Math.max(0,Math.min(1,hot*7-i));if(o<=0)continue;
+      const a=i*Math.PI/3-Math.PI/2,x=Math.cos(a)*36,y=Math.sin(a)*36,gl=gx.createRadialGradient(x,y,1,x,y,15);gl.addColorStop(0,'rgba(255,250,235,'+.8*o+')');gl.addColorStop(.4,'rgba(190,140,255,'+.45*o+')');gl.addColorStop(1,'rgba(150,80,240,0)');gx.fillStyle=gl;gx.fillRect(x-15,y-15,30,30);}}
+    gx.restore();
+    gx.save();gx.translate(13-two*13,SYY+2);gx.rotate((-.15-k.wind*1.25-k.thr*1.1-k.R*1.0-k.G*.2-k.Rg*(D?0:.35)-g*.10)*(1-two)+(armR+.12)*two+(D?-.2*kn+1.2*lie-fl:0));
+    B('uparm',0,0,-.30,.165,FAR);gx.translate(0,UA);gx.rotate((-.35-k.wind*.2+k.thr*.1)*(1-two)*(1-lie)+(elR-.05)*two);B('forearm',0,0,0,.160,FAR);gx.restore();});
+  leg(-1,a2);leg(1,a1);
+  body(()=>{
+    B('torso',0,0,k.push*k.hurt*.04,.190,1);
+    const head=()=>B('head',3+k.R*1,-29,-lean*.6+k.wind*.08+k.cut*.10+k.push*k.hurt*.16-k.R2*.28+k.G*.18+br*.015+(D?.35*kn-.30*lie+fl*.4:0),.158,1),over=armR<-1.0;   // a raised arm goes behind the crest
+    if(!over)head();
+    gx.save();gx.translate(SXX,SYY);gx.rotate(armR);
+    gx.save();gx.translate(0,UA);gx.rotate(elR);if(!D||D.held)B('club',FA,0,wR,.150,1);B('forearm',0,0,0,.160,1);
+    if(e.sw&&k.sT>k.WU-8&&k.sT<=k.WU){gx.save();gx.translate(FA,0);gx.rotate(wR);gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(k.WU-k.sT)/8;
+      const gl=gx.createRadialGradient(56,0,0,56,0,20);gl.addColorStop(0,'rgba(255,252,240,1)');gl.addColorStop(1,'rgba(168,100,247,0)');gx.fillStyle=gl;gx.fillRect(34,-22,44,44);gx.restore();}
+    gx.restore();B('uparm',0,0,-.30,.165,1);gx.restore();if(over)head();
+  });
+  if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
+    _crescent(30,32,68,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,20,'250,244,255','rgb(150,100,220)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+  if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',42,34,e.an*.08,.32+q*.5,q*.95);}
 }
 // Void Ronin: a lean, hunched swordsman under a huge straw hat. The long sword
 // trails low behind him; when it lifts over the hat, the cut is coming. He

@@ -108,9 +108,9 @@ More painted art (Dec 23): 8. warning arcs and slashes, done (bg/fx-slash.webp);
 All ten share one rig (BPARTS cells, thigh/shin barrels, coded grey hakama). Plan: a new ChatGPT parts sheet and its own rig per boss, one at a time. Hit box, timing and moves stay the same.
 - 10 Iron Oni: keep the build, repaint thighs and skirt.
 - 20 Shadow Twin: slim, fast, the player's dark mirror.
-- 30 Blood Shogun: tall general, huge shoulder guards, long war coat.
+- 30 Blood Shogun: tall general, huge shoulder guards, long war coat. NEXT, prompt in drafts/art-prompts/blood-shogun.md.
 - 40 Jade Serpent: snake from the waist down, no legs. DONE Dec 24: bg/boss4-rig.webp, BOSS_RIGS + _rigSerpent.
-- 50 Storm Daimyo: ring of thunder drums on his back. NEXT, prompt in drafts/art-prompts/storm-daimyo.md.
+- 50 Storm Daimyo: ring of thunder drums on his back. DONE Dec 25 (bg/boss5-rig.webp).
 - 60 Void Ronin: thin wanderer, straw hat, torn robe. DONE Dec 25 (bg/boss6-rig.webp).
 - 70 Ghost Emperor: crowned floating spirit with a glaive. DONE Dec 24: bg/boss7-rig.webp, _rigGhost.
 - 80 Inferno Tengu: wings, long nose, bird legs. DONE Dec 24: bg/boss8-rig.webp, _rigTengu.
