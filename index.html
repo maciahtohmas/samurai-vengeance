@@ -7092,7 +7092,7 @@ _loadAtlas(BPARTS_SRC,im=>{_bpartsImg=im;_bpartsReady=true;_bossAtlas[0]=im;},'b
 // slow connection gets the wrong costume rather than an invisible boss.
 const BOSS_ATLAS_SRC = [
   null,                                                   // 0 = Iron Oni, already loaded
-  ['boss2-parts.png','sprites/boss2-parts.png'],          // Shadow Twin
+  ['bg/boss2-rig.webp','boss2-parts.png'],                // Shadow Twin: own rig
   ['bg/boss3-rig.webp','boss3-parts.png'],                // Blood Shogun: own rig
   ['bg/boss4-rig.webp','boss4-parts.png'],                // Jade Serpent: own rig, see BOSS_RIGS
   ['bg/boss5-rig.webp','boss5-parts.png'],                // Storm Daimyo: own rig
@@ -7105,6 +7105,16 @@ const BOSS_ATLAS_SRC = [
 // Bosses with a body of their own. The sheet's file name picks the rig, so if
 // it fails to load the old sheet still draws on the shared body.
 const BOSS_RIGS={
+  'bg/boss2-rig.webp':{draw:(e,k)=>_rigTwin(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.121,1),barY:-20,orb:.8,parts:{   // slim barefoot swordsman, two swords
+    club    :[  0,  0,691, 72, 0.125,0.475],
+    scarf   :[  0, 76,367,185, 0.918,0.231],
+    head    :[371, 76,297,241, 0.685,0.918],
+    torso   :[  0,321,206,258, 0.510,0.688],
+    uparm   :[210,321,129,229, 0.642,0.134],
+    thigh   :[343,321,212,248, 0.708,0.087],
+    forearm :[  0,583,251,142, 0.167,0.398],
+    shin    :[255,583,143,223, 0.441,0.097],
+    orb     :[402,583,166,136, 0.581,0.515]}},
   'bg/boss3-rig.webp':{draw:(e,k)=>_rigBlood(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.142,1),barY:-36,orb:.95,parts:{   // tall general, war coat, banners
     club    :[  0,  0,770, 85, 0.119,0.468],
     banner  :[  0, 89,194,230, 0.731,0.956],
@@ -9317,6 +9327,54 @@ function _rigDeath(e,k){
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
     _crescent(30,28,66,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,18,'214,196,255','rgb(120,70,220)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',30,40,Math.sin(e.an*.06)*.2,.35+q*.5,q*.95);}
+}
+// Shadow Twin: the player's dark mirror. Slim, low and quick, with a sword in
+// each hand: one on guard in front, one trailing behind. When both go up
+// together, the double cut is coming.
+function _rigTwin(e,k){
+  const im=_bpartsImg,P2=im._rig.parts,B=(n,x,y,r,s,a)=>_blitF(im,P2[n],x,y,r,s,a),mix=(a,b,q)=>a+(b-a)*q;
+  const D=k.D,GY=110.5,L1=27,L2=30,mv=Math.abs(e.vx)>.1&&!D,lie=D?D.lie:0,kn=D?D.kn:0,fl=D?D.flop:0,t=e.an*.05*(k.p2?1.5:1);
+  if(D)gx.translate(0,-D.y);
+  const Z=1.15;gx.translate(0,GY);gx.scale(Z,Z);gx.translate(0,-GY);
+  if(D)_deathApply(D,GY,10);
+  const low=Math.min(1,Math.max(e._kneel?1:0,k.kneelS*.65,kn)),HH=53,kd=low*25,g=mv?Math.sin(e.an*.11):0,br=Math.sin(e.an*.05)*(D?0:1);
+  const lg=d=>{
+    if(low>.03){const q=_kneelLeg(HH-kd,L1,L2,d>0?.85:.35);return [q[0],q[0]+q[1]];}
+    return [(d>0?-.52:.20)*(1-lie)+g*d*.40-(k.back*(1-k.cut)*.06+k.cut*.12+k.Rg*.10)*d*(D?0:1),(d>0?.06:.48)*(1-lie)+Math.max(0,-g*d)*.75+lie*.12];};
+  const a1=lg(1),a2=lg(-1),ln=a=>L1*Math.cos(a[0])+L2*Math.cos(a[1]);
+  const hy=GY-(low>.03?HH-kd:Math.max(ln(a1),ln(a2)));
+  const lean=.13+g*.03+br*.012+(k.back*(1-k.cut)*-.22+k.cut*.24-k.wind*.12+k.thr*.18+k.push*k.hurt*.14-k.R2*.26+k.G*.12-k.knock*.34+k.Rg*.08)*(D?0:1)+low*.10+(D?D.lean-.10*lie:0);
+  const leg=(d,a)=>{gx.save();gx.translate(d>0?2:-3,hy);gx.rotate(a[0]);const al=d>0?1:FAR;
+    gx.save();gx.translate(0,L1);gx.rotate(a[1]-a[0]);B('shin',0,0,0,.155,al);gx.restore();B('thigh',0,0,.10,.150,al);gx.restore();};
+  // Each arm: upper arm, forearm and blade as angles of their own. Forearm and
+  // blade: 0 is level ahead, minus is up, -PI is straight back.
+  const pose=(r,b,c)=>r.map((v,i)=>mix(mix(v,b[i],k.back),c[i],k.cut)),to=(q,p,w)=>{for(let i=0;i<3;i++)q[i]=mix(q[i],p[i],w);};
+  const N=pose([.62,.62,-3.62],[-2.85,-1.80,-2.15],[-.15,.42,.42]),F=pose([-.62,-.30,-.98],[-2.05,-1.45,-1.75],[-.75,.12,.02]);
+  to(F,[.05,-1.0,-1.75],k.wind);to(F,[-1.35,-.05,.02],k.thr);
+  to(N,[-2.8,-1.75,-2.2],k.knock);to(F,[-1.9,-1.2,-1.5],k.knock);
+  to(N,[1.2,2.5,-3.7],k.R);to(F,[-1.5,-.35,-.6],k.R);
+  const kq=low*(1-k.knock)*(1-lie);to(N,[.35,.75,-3.45],kq);to(F,[-.35,.55,1.0],kq);
+  to(N,[-2.7,-1.25,.05],lie);to(F,[-2.55,-1.35,.05],lie);
+  const j=k.hurt*.22+fl;N[0]+=j+(mv?-g*.12:br*.03);N[1]+=k.hurt*.2+br*.03;N[2]+=k.hurt*.15+br*.03;F[0]+=j+(mv?g*.10:br*.03);F[1]+=k.hurt*.2-br*.03;F[2]+=k.hurt*.2-br*.04;
+  const UA=22,FA=24;
+  const arm=(q,x,y,al)=>{gx.save();gx.translate(x,y);gx.rotate(q[0]);gx.save();gx.translate(0,UA);gx.rotate(q[1]-q[0]);
+    if(!D||D.held)B('club',FA,-1,q[2]-lean-q[1],.105,al);B('forearm',0,0,.08,.128,al);
+    if(e.sw&&k.sT>k.WU-8&&k.sT<=k.WU){gx.save();gx.translate(FA,-1);gx.rotate(q[2]-lean-q[1]);gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(k.WU-k.sT)/8;
+      const gl=gx.createRadialGradient(58,0,0,58,0,16);gl.addColorStop(0,'rgba(250,240,255,1)');gl.addColorStop(1,'rgba(168,85,247,0)');gx.fillStyle=gl;gx.fillRect(40,-18,36,36);gx.restore();}
+    gx.restore();B('uparm',0,0,-.12,.122,al);gx.restore();};
+  const body=f=>{gx.save();gx.translate(0,hy+1);gx.rotate(lean+fl*.08);f();gx.restore();};
+  const blow=(mv?.30:0)+k.cut*.35+k.thr*.2-k.back*(1-k.cut)*.25+k.R*.3-k.knock*.3;
+  const scarf=far=>{const w=Math.sin(t*1.5-(far?1.4:0))*.09;let r=(far?-.62:-.36)-lean*.5+blow+w;r+=((far?-1.25:-1.5)-r)*lie;
+    gx.save();gx.translate(-4,-26);gx.rotate(r);gx.transform(1,w*.8,0,1,0,0);gx.scale(1,1-lie*.3);B('scarf',0,0,0,far?.165:.185,far?FAR:1);gx.restore();};
+  body(()=>{scarf(true);arm(F,8,-19,FAR);});
+  leg(-1,a2);leg(1,a1);
+  body(()=>{scarf(false);B('torso',0,0,k.push*k.hurt*.05,.168,1);
+    const head=()=>B('head',2+k.R*1,-25,-lean*.7+k.wind*.06+k.cut*.10+k.push*k.hurt*.18-k.R2*.24+k.G*.18+br*.015+(D?.32*kn-.28*lie+fl*.4:0),.135,1);
+    if(N[0]<-1){arm(N,-10,-18,1);head();}else{head();arm(N,-10,-18,1);}
+  });
+  if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
+    for(let i=0;i<2;i++)_crescent(28+i*5,38-i*9,64-i*12,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,14-i*4,'236,220,255','rgb(126,58,200)',(1-Math.max(0,q-.6)/.4)*(1-i*.35),.8,e.an,'boss',-1.9,1.1);}
+  if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',42,40,e.an*.03,.32+q*.5,q*.95);}
 }
 // Blood Shogun: a tall general in a long war coat, two torn banners on his back.
 // He carries the great blade on his shoulder. When it stands straight up over
