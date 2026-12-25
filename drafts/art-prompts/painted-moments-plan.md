@@ -11,8 +11,8 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 3 | Sparks: small hit, big hit, spray, landing dust, dash streak, gold coin | code-drawn star flash, line sparks, dots and coin | IN THE GAME Dec 24 (bg/fx-hits.webp) |
 | 4 | Big words: SECOND WIND, PHASE II, HE RISES!, FIRST KILL!, FALLEN, VANQUISHED | banner lettering | IN THE GAME Dec 24 (bg/words-big.webp) |
 | 5 | Numbers 0 to 9, minus and x | combo counter and damage numbers | IN THE GAME Dec 24 (bg/numbers.webp) |
-| 6 | Special move names: SIDE CUT!, RISING SLASH!, LUNGE!, KI PARRY, SAVED, BLOCKED, FLAME BLADE, KI NOT READY, HIT COMBO | the other typed hit words | ready, next |
-| 7 | Ki strike: burst, shockwave, lightning cut and the big kanji | code-drawn full screen Ki move | after 3 |
+| 6 | Special move names: SIDE CUT!, RISING SLASH!, LUNGE!, KI PARRY, SAVED, BLOCKED, FLAME BLADE, KI NOT READY, HIT COMBO | the other typed hit words | IN THE GAME Dec 24 (bg/words-moves.webp) |
+| 7 | Ki strike: burst, shockwave, lightning cut and the big kanji | code-drawn full screen Ki move | ready, next |
 | 8 | Flame Blade: flames along the sword and embers | code-drawn fire | after 3 |
 | 9 | Lunge streak, Phase II burst, danger flash on a weapon tip | code-drawn versions | after 3 |
 | 10 | Boss warnings: the nine move names and the "!" (Maciah asked Dec 24; make these right after the sparks) | typed warnings over the boss | IN THE GAME Dec 24 (bg/words-boss.webp) |
@@ -144,6 +144,22 @@ Left column: SIDE CUT! in bright gold, then RISING SLASH! in warm cream, then LU
 Right column: KI PARRY in white, then SAVED in white, then BLOCKED in pale steel gray, then KI NOT READY in pale steel gray
 
 Every letter has a thick black ink outline. Solid paint with crisp edges. No glow, haze or shadow on the green. No green or blue in the letters. No other words, pictures or labels.
+```
+
+## 7. Ki strike
+Attach ki-reference.jpg:
+
+```
+The attached picture shows two things: on the left, painted effects from my samurai game, and on the right, the Japanese character for spirit energy. Make a sheet of four new effects in the same hand-painted ink comic style as the left side: sharp brush strokes, torn edges, crisp ink outlines. They are for the strongest move in the game, when the samurai releases his spirit and cuts every enemy on the screen at once.
+
+One image, 1536x1024, on a perfectly flat, solid bright green background (#00FF00). Four separate effects, two on top and two below, each centered in its own equal area with wide empty space around it. Nothing touches another effect or the edge.
+
+TOP LEFT: SPIRIT BURST. A violent round burst of energy exploding from the center. A white-hot center, long uneven curved brush spikes in ivory and gold, and broken black ink splinters flying out.
+TOP RIGHT: SHOCKWAVE. One large, perfectly round ring seen from the front, like a circle painted with a single fast stroke of a wide dry brush. Ivory and gold with torn black ink edges and a few bristle lines. The inside of the ring is empty and shows the plain green background.
+BOTTOM LEFT: SPIRIT CUT. One long, thin, razor sharp sword cut running straight across from left to right. White-hot in the middle, gold at the edges, tapering to a fine point at both ends, with a few ink splinters breaking off it.
+BOTTOM RIGHT: The Japanese character from the right side of the attached picture, copied exactly, stroke for stroke, painted large in thick dry ivory brush strokes with a black ink outline and torn ends.
+
+White, ivory, gold and black only. No blue. Solid paint with crisp edges. No glow, haze or smoke fading onto the green. No other words, letters, numbers or labels. No people or weapons.
 ```
 
 Prompts for the rest come after these are in the game, so they match how those turn out.
