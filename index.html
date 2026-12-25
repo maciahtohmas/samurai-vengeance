@@ -367,6 +367,9 @@ canvas{
 @keyframes vsInR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes vsX{from{opacity:0;transform:scale(2.2)}to{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.vs-card,.vs-x{animation:none}}
+#bossIntro .bi-name.art{font-size:0;filter:drop-shadow(0 3px 10px rgba(0,0,0,.7));margin-left:auto;margin-right:auto;animation:vsX .4s .35s ease-out both}
+.bi-name.art canvas{position:static;display:block;width:auto!important;height:min(18vw,clamp(58px,17vh,92px))!important;margin:0 auto;max-width:92vw;object-fit:contain}
+@media (prefers-reduced-motion:reduce){.bi-name.art{animation:none}}
 /* Painted VS screen and button plates. html.uiart is set once the pictures are
    in, so a failed download leaves the plain version above. */
 .uiart .vs-row{gap:clamp(2px,1.6vw,18px)}
@@ -384,6 +387,7 @@ canvas{
 .uiart .rbtn.sec{border-image-source:url(bg/btn-dark.webp);color:rgba(255,240,214,.86)}
 @media (orientation:landscape) and (max-height:500px){
   .uiart .vs-card span{display:none}
+  #bossIntro .bi-name.art canvas{height:clamp(44px,14vh,58px)!important}
   .uiart #biBtns{flex-direction:row!important;justify-content:center}
   .uiart #lcScreen .rbtns{flex-direction:row;width:auto;justify-content:center}
   .uiart #lcScreen .rbtns .rbtn{width:226px}
@@ -2977,6 +2981,7 @@ function _vsSetup(bi,name){
   const img=document.getElementById('vsBossImg'),cv=document.getElementById('vsBossCv');
   document.getElementById('vsBossNm').textContent=String(name||'').toUpperCase();
   const art={0:'bg/vs-boss1.webp',1:'bg/vs-boss2.webp'}[bi];
+  const turn=_vsSetup.turn=(_vsSetup.turn||0)+1;   // a slow download for the last boss must not paint over this one
   cv.style.display='none';
   if(art){img.src=art;img.style.display='';}
   else{
@@ -2984,6 +2989,7 @@ function _vsSetup(bi,name){
     const c=cv.getContext('2d');c.clearRect(0,0,300,300);c.fillStyle='#120608';c.fillRect(0,0,300,300);
     let tries=0;
     (function paint(){
+      if(turn!==_vsSetup.turn)return;
       const atl=_bossAtlas[bi]||(tries>=40?_bossAtlas[0]:null);
       if(atl){
         const p=_bossParts(atl).head,s=Math.min(292/p[2],292/p[3]);
@@ -4485,7 +4491,7 @@ function initLevel(){
     const bi=_bn%BOSSES.length, bn=BOSSES[bi];
     useBossAtlas(bi);try{_cutWant('blades');_cutWant('aizumi');_cutWant('wind');_cutWant('boss'+bi);}catch(e){}
     document.getElementById('biStg').textContent=lvl;
-    document.getElementById('biName').textContent=bn[0].toUpperCase();
+    _bossNameArt(bn[0]);
     document.getElementById('biSub').textContent=bn[1];
     try{_vsSetup(bi,bn[0]);}catch(e){}
     const bHp=900+hpStage(lvl)*25;
@@ -7317,6 +7323,14 @@ const _pwt={img:null,ok:false};   // painted boss tips, English only
 const TIP_WORDS={'Jump the wave':[0,0,280,62],'He is behind you':[284,0,288,59],'Move off the marks':[0,66,297,61],'Parry the coil':[301,66,294,64],'Keep moving':[0,134,283,66],'Run or parry':[287,134,274,65],'Parry the ghosts':[0,204,281,62],'Dash through':[285,204,281,62],'Jump or parry':[0,270,286,64]};
 const _pwz={img:null,ok:false};   // painted big moments, English only
 const BIG_WORDS={'SECOND WIND':[0,0,336,182],'PHASE II':[340,0,362,137],'HE RISES!':[0,186,366,133],'FIRST KILL!':[370,186,358,129],'FALLEN':[0,323,363,147],'VANQUISHED':[367,323,362,138]};
+const _pnn={img:null,ok:false,onReady:()=>{const n=document.getElementById('biName');if(n&&n.dataset.n)_bossNameArt(n.dataset.n);}};   // painted boss names for the VS screen
+const NAME_ART={'Iron Oni':[0,0,348,99],'Void Ronin':[505,0,396,107],'Shadow Twin':[0,113,465,96],'Ghost Emperor':[505,113,469,96],'Blood Shogun':[0,215,470,98],'Inferno Tengu':[505,215,478,93],'Jade Serpent':[0,319,460,92],'Titan Samurai':[505,319,470,98],'Storm Daimyo':[0,423,461,96],'Death Itself':[505,423,470,94]};
+function _bossNameArt(n){
+  const el=document.getElementById('biName'),q=_pnn.ok&&!window._svLang&&NAME_ART[n];
+  el.dataset.n=n;el.classList.toggle('art',!!q);el.textContent=n.toUpperCase();
+  if(!q)return;
+  const c=document.createElement('canvas');c.width=q[2];c.height=q[3];c.getContext('2d').drawImage(_pnn.img,q[0],q[1],q[2],q[3],0,0,q[2],q[3]);el.appendChild(c);   // the word stays for screen readers
+}
 function _bigArt(g,t,x,y,w){const q=_pwz.ok&&!window._svLang&&BIG_WORDS[t];if(!q)return 0;const h=w*q[3]/q[2];g.drawImage(_pwz.img,q[0],q[1],q[2],q[3],x-w/2,y-h/2,w,h);return h;}
 const _pmv={img:null,ok:false};   // painted move names, English only
 const MOVE_WORDS={'HIT COMBO':[0,0,304,84],'Side Cut!':[308,0,310,84],'RISING SLASH!':[622,0,313,75],'LUNGE!':[0,88,277,78],'FLAME BLADE':[281,88,312,74],'KI PARRY':[597,88,290,91],'SAVED':[0,183,265,90],'BLOCKED':[269,183,291,84],'KI NOT READY':[564,183,296,78]};
@@ -7376,7 +7390,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pmv,'bg/words-moves.webp');one(_pki,'bg/fx-ki.webp');one(_pfl,'bg/fx-flame.webp');one(_pen,'bg/fx-energy.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
+  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pmv,'bg/words-moves.webp');one(_pki,'bg/fx-ki.webp');one(_pfl,'bg/fx-flame.webp');one(_pen,'bg/fx-energy.webp');one(_pnn,'bg/words-names.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
   for(const n of ['hp','ki','combo','boss','icons'])one({},'bg/hud-'+n+'.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};

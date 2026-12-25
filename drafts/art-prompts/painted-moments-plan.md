@@ -18,9 +18,10 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 10 | Boss warnings: the nine move names and the "!" (Maciah asked Dec 24; make these right after the sparks) | typed warnings over the boss | IN THE GAME Dec 24 (bg/words-boss.webp) |
 | 10b | Boss tips: the nine short lines that say how to answer a move | typed tips under the warning | IN THE GAME Dec 24 (bg/words-tips.webp) |
 | 11 | VS emblem, two portrait frames, two button plates | plain VS, thin boxes, flat buttons | IN THE GAME Dec 24 (bg/vs-frame-*.webp, vs-emblem.webp, btn-*.webp; the button plates are on every screen) |
-| 13 | Boss names (10) | plain red type on the VS screen | ready, next |
-| 14 | Grades S to D and PAUSED | plain type, the A is blue | after 13 |
-| 12 | New boss portraits matching the new bodies | old helmet icons | after the bosses |
+| 13 | Boss names (10) | plain red type on the VS screen | IN THE GAME Dec 24 (bg/words-names.webp) |
+| 14 | Grades S to D and PAUSED | plain type, the A is blue | after 12b |
+| 12a | VS portraits: Shadow Twin, Blood Shogun, Jade Serpent, Storm Daimyo, Void Ronin, Ghost Emperor | game heads on black | ready, next (Iron Oni now uses his cut-in painting) |
+| 12b | VS portraits: Inferno Tengu, Titan Samurai, Death Itself | game heads on black | after 12a |
 
 Japanese and Korean players keep the typed lettering, as TODOME already does. The typed words stay as the fallback if a picture fails to load.
 
@@ -244,6 +245,27 @@ TITAN SAMURAI
 DEATH ITSELF
 
 Spell every name exactly as written. Solid paint with crisp edges. No glow, haze or shadow on the green. No green in the paint. No pictures, no other words, numbers or labels.
+```
+
+## 12a. Six boss portraits
+Attach portraits-reference.jpg:
+
+```
+The top two pictures in the attached image are finished portraits from my samurai game. The six pictures below them are rough versions of six bosses. Repaint those six as finished portraits in exactly the same style as the top two: dramatic hand-painted dark fantasy ink comic art, strong black shadows, rim light, rich texture.
+
+One image, 1536x1024: a grid of six equal square portraits, three across and two down, each 512x512, edge to edge with no gaps, borders or frames. Each portrait is a close-up of the head and shoulders filling its square, turned slightly toward the LEFT, face clear and centered, glaring at the viewer's left. Each has its own dark painted background.
+
+TOP ROW, left to right:
+1. SHADOW TWIN: ignore his rough picture and design him new: a samurai who is a dark mirror of the hero in the first picture. The same lean face and loose black hair, but skin like black smoke, glowing violet eyes, a cruel half smile, violet mist behind him.
+2. BLOOD SHOGUN: a proud warlord in ornate crimson lacquer armor with a tall gold crest on his helmet, a snarling dark red half mask, burning red eyes, blood-red castle fire behind him.
+3. JADE SERPENT: a giant emerald cobra warrior, hood spread wide, golden slit eyes, fangs bared, jade armor plates on the shoulders, misty green moonlight behind.
+
+BOTTOM ROW, left to right:
+4. STORM DAIMYO: a stern lord in dark steel armor with a crescent horned helmet, white glowing eyes behind an iron mask, a wind-torn cloak, white and violet lightning behind him.
+5. VOID RONIN: a masterless swordsman in a wide torn straw hat, his face lost in pure black shadow with only two thin violet eyes showing, ragged dark scarf, a swirling black hole behind him.
+6. GHOST EMPEROR: a skull-faced dead emperor with long flowing white hair, a tall broken golden crown, pale glowing eyes, tattered royal robes, cold grey ghost mist behind him.
+
+No words, letters, numbers, labels, borders or frames.
 ```
 
 Prompts for the rest come after these are in the game, so they match how those turn out.
