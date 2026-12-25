@@ -110,8 +110,8 @@ All ten share one rig (BPARTS cells, thigh/shin barrels, coded grey hakama). Pla
 - 20 Shadow Twin: slim, fast, the player's dark mirror.
 - 30 Blood Shogun: tall general, huge shoulder guards, long war coat.
 - 40 Jade Serpent: snake from the waist down, no legs. DONE Dec 24: bg/boss4-rig.webp, BOSS_RIGS + _rigSerpent.
-- 50 Storm Daimyo: ring of thunder drums on his back.
-- 60 Void Ronin: thin wanderer, straw hat, torn robe.
+- 50 Storm Daimyo: ring of thunder drums on his back. NEXT, prompt in drafts/art-prompts/storm-daimyo.md.
+- 60 Void Ronin: thin wanderer, straw hat, torn robe. DONE Dec 25 (bg/boss6-rig.webp).
 - 70 Ghost Emperor: crowned floating spirit with a glaive. DONE Dec 24: bg/boss7-rig.webp, _rigGhost.
 - 80 Inferno Tengu: wings, long nose, bird legs. DONE Dec 24: bg/boss8-rig.webp, _rigTengu.
 - 90 Titan Samurai: giant, hunched, small head, huge arms. DONE Dec 24: bg/boss9-rig.webp, _rigTitan (drawn 1.2x, throws a boulder).

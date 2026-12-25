@@ -7143,7 +7143,7 @@ const BOSS_ATLAS_SRC = [
   ['boss3-parts.png','sprites/boss3-parts.png'],          // Blood Shogun
   ['bg/boss4-rig.webp','boss4-parts.png'],                // Jade Serpent: own rig, see BOSS_RIGS
   ['boss5-parts.png','sprites/boss5-parts.png'],          // Storm Daimyo
-  ['boss6-parts.png','sprites/boss6-parts.png'],          // Void Ronin
+  ['bg/boss6-rig.webp','boss6-parts.png'],                // Void Ronin: own rig
   ['bg/boss7-rig.webp','boss7-parts.png'],                // Ghost Emperor: own rig
   ['bg/boss8-rig.webp','boss8-parts.png'],                // Inferno Tengu: own rig
   ['bg/boss9-rig.webp','boss9-parts.png'],                // Titan Samurai: own rig
@@ -7162,6 +7162,16 @@ const BOSS_RIGS={
     forearm :[284,652,264, 99, .093,.485],
     guard   :[  0,794,150,124, .648,.266],   // shoulder plate, drawn over the arm
     uparm   :[154,794,107,164, .600,.161]}},
+  'bg/boss6-rig.webp':{draw:(e,k)=>_rigVoid(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.141,1),barY:-24,orb:.95,parts:{   // hunched swordsman in a straw hat
+    club    :[  0,  0,742, 56, 0.105,0.436],
+    cloak   :[  0, 60,299,242, 0.846,0.099],
+    head    :[303, 60,359,254, 0.527,0.634],
+    torso   :[  0,318,241,239, 0.691,0.714],
+    thigh   :[245,318,174,232, 0.372,0.085],
+    uparm   :[423,318,148,228, 0.508,0.079],
+    forearm :[  0,561,248,153, 0.143,0.200],
+    shin    :[252,561,127,200, 0.533,0.081],
+    orb     :[383,561,140,139, 0.504,0.504]}},
   'bg/boss7-rig.webp':{draw:(e,k)=>_rigGhost(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.158,1),barY:-26,orb:.75,parts:{   // crowned spirit in court robes, no legs, floats
     club    :[  0,  0,737, 83, 0.402,0.536],
     cloak   :[  0, 87,350,210, 0.887,0.106],
@@ -9334,6 +9344,53 @@ function _rigDeath(e,k){
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
     _crescent(30,28,66,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,18,'214,196,255','rgb(120,70,220)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',30,40,Math.sin(e.an*.06)*.2,.35+q*.5,q*.95);}
+}
+// Void Ronin: a lean, hunched swordsman under a huge straw hat. The long sword
+// trails low behind him; when it lifts over the hat, the cut is coming. He
+// throws with his free hand, so the sword only ever means a swing.
+function _rigVoid(e,k){
+  const im=_bpartsImg,P2=im._rig.parts,B=(n,x,y,r,s,a)=>_blitF(im,P2[n],x,y,r,s,a),mix=(a,b,q)=>a+(b-a)*q;
+  const D=k.D,GY=110.5,L1=26,L2=31,mv=Math.abs(e.vx)>.1&&!D,lie=D?D.lie:0,kn=D?D.kn:0,fl=D?D.flop:0,t=e.an*.045*(k.p2?1.5:1);
+  if(D)gx.translate(0,-D.y);
+  const Z=1.13;gx.translate(0,GY);gx.scale(Z,Z);gx.translate(0,-GY);
+  if(D)_deathApply(D,GY,11);
+  const low=Math.min(1,Math.max(e._kneel?1:0,k.kneelS*.65,kn)),HH=54,kd=low*27,g=mv?Math.sin(e.an*.10):0,br=Math.sin(e.an*.045)*(D?0:1);
+  const lg=d=>{
+    if(low>.03){const q=_kneelLeg(HH-kd,L1,L2,d>0?.85:.35);return [q[0],q[0]+q[1]];}
+    return [(d>0?-.42:.10)*(1-lie)+g*d*.36-(k.back*(1-k.cut)*.06+k.cut*.10+k.Rg*.10)*d*(D?0:1),(d>0?.08:.34)*(1-lie)+Math.max(0,-g*d)*.75+lie*.12];};
+  const a1=lg(1),a2=lg(-1),ln=a=>L1*Math.cos(a[0])+L2*Math.cos(a[1]);
+  const hy=GY-(low>.03?HH-kd:Math.max(ln(a1),ln(a2)));
+  const lean=.20+g*.03+br*.012+(k.back*(1-k.cut)*-.26+k.cut*.20-k.wind*.10+k.thr*.14+k.push*k.hurt*.14-k.R2*.28+k.G*.12-k.knock*.36+k.Rg*.08)*(D?0:1)+low*.10+(D?D.lean-.15*lie:0);
+  const leg=(d,a)=>{gx.save();gx.translate(d>0?2:-3,hy);gx.rotate(a[0]);const al=d>0?1:FAR;
+    gx.save();gx.translate(0,L1);gx.rotate(a[1]-a[0]);B('shin',0,0,0,.170,al);gx.restore();B('thigh',0,0,.36,.160,al);gx.restore();};
+  const SXX=-9,SYY=-20,UA=21,FA=28,two=e.sw?Math.max(k.back,k.cut):0;
+  const armR=.42-k.back*2.95+k.cut*2.75+k.kneelS*.3-k.knock*2.5+k.hurt*.3-k.R*2.6+k.G*.2+(D?.2*kn-2.3*lie+fl:-k.Rg*.12*(1-k.back))+(mv?g*.08:br*.03);
+  const elR=.80-k.back*.35-k.cut*.10+k.hurt*.25-k.R*.4-lie*.5;
+  // the sword's own angle on screen: PI is straight back, 3/2 PI is up, 2 PI is ahead
+  let W=mix(mix(2.80,3.75,k.back),6.42,k.cut);
+  W=mix(W,4.3,Math.max(k.knock,k.R));W=mix(W,3.02,low*(1-k.knock)*(1-lie))+k.hurt*.12;W=mix(W,3.3,lie);
+  const wR=W-lean-armR-elR;
+  const body=f=>{gx.save();gx.translate(0,hy+1);gx.rotate(lean+fl*.08);f();gx.restore();};
+  const blow=k.cut*.35+(mv?.14:0)+k.thr*.12-k.back*(1-k.cut)*.12-k.knock*.3;
+  const cloak=far=>{const w=Math.sin(t*1.3-(far?1.6:0))*.06;let r=.06-lean*.5+blow+k.R*.35+w+(far?.24:0);r+=(.95-r)*Math.min(1,low*(1-lie)*.4);r+=((far?-.72:-.92)-r)*lie;
+    gx.save();gx.translate(-3,SYY-4);gx.rotate(r);gx.scale(1-lie*.25,(1+w)*(1-low*.18*(1-lie)));B('cloak',0,0,0,far?.205:.215,far?FAR:1);gx.restore();};
+  body(()=>{cloak(true);cloak(false);
+    gx.save();gx.translate(8-two*9,SYY+1);gx.rotate((-.10-k.wind*1.15-k.thr*1.05-k.R*.8-k.G*.2-k.Rg*(D?0:.35)-g*.10)*(1-two)+(armR+.1)*two+(D?-.2*kn+1.2*lie-fl:0));
+    B('uparm',0,0,.20,.140,FAR);gx.translate(0,UA);gx.rotate((.55-k.wind*.35-k.thr*.55)*(1-two)*(1-lie)+(elR-.05)*two);B('forearm',0,0,0,.146,FAR);gx.restore();});
+  leg(-1,a2);leg(1,a1);
+  body(()=>{
+    B('torso',0,0,k.push*k.hurt*.05,.178,1);
+    const head=()=>B('head',-1+k.R*1,-25,-lean*.75+.05+k.wind*.08+k.cut*.10+k.push*k.hurt*.18-k.R2*.22+k.G*.20+br*.015+(D?.30*kn-.25*lie+fl*.4:0),.176,1),over=armR<-1.0;   // a raised arm goes behind the hat
+    if(!over)head();
+    gx.save();gx.translate(SXX,SYY);gx.rotate(armR);
+    gx.save();gx.translate(0,UA);gx.rotate(elR);if(!D||D.held)B('club',FA,1,wR,.125,1);B('forearm',0,0,0,.146,1);
+    if(e.sw&&k.sT>k.WU-8&&k.sT<=k.WU){gx.save();gx.translate(FA,1);gx.rotate(wR);gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(k.WU-k.sT)/8;
+      const gl=gx.createRadialGradient(68,0,0,68,0,20);gl.addColorStop(0,'rgba(250,240,255,1)');gl.addColorStop(1,'rgba(168,85,247,0)');gx.fillStyle=gl;gx.fillRect(46,-22,44,44);gx.restore();}
+    gx.restore();B('uparm',0,0,.20,.140,1);gx.restore();if(over)head();
+  });
+  if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
+    _crescent(30,34,68,-1.9+q*.4,-1.9+Math.min(1,q*1.6)*3.0,17,'236,220,255','rgb(126,58,200)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+  if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',38,46,e.an*.08,.32+q*.5,q*.95);}
 }
 // Ghost Emperor: a crowned spirit in court robes, no legs. Where Death hunches
 // and drifts, he hangs upright and still with the glaive held like a sceptre.
