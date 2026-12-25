@@ -10,6 +10,9 @@ const check=id=>p.evaluate(id=>{const o=document.getElementById(id),B=[...o.quer
   if(e.classList.contains('rbtn')){const g=document.createRange();g.selectNodeContents(e);const t=g.getBoundingClientRect();if(t.width>r.width-34)bad.push('text too wide: '+e.textContent.trim()+' '+Math.round(t.width)+'/'+Math.round(r.width));}}
  return {on:document.documentElement.classList.contains('uiart'),n:B.length,bad};},id);
 const say=(k,r)=>{const ok=r.on&&r.n&&!r.bad.length&&!errs.length;if(!ok)bad++;console.log(n,k,ok?'PASS':'FAIL',r.n,r.bad.join(' | '),errs.join());};
-await p.evaluate(()=>{enterGame('tap');highestLvl=100;startGame('normal',40);});await p.waitForTimeout(1300);await p.screenshot({path:`${out}/vs_${n}.png`});say('vs',await check('bossIntro'));
+await p.evaluate(()=>{enterGame('tap');highestLvl=100;startGame('normal',40);});await p.waitForTimeout(1300);await p.screenshot({path:`${out}/vs_${n}.png`});const c=await check('bossIntro');
+if(!lang)for(const L of [10,20,30,40,50,60,70,80,90,100]){const v=await p.evaluate(L=>{goMenu();startGame('normal',L);const e=document.querySelector('#biName canvas');return {L,n:document.getElementById('biName').dataset.n,w:e&&e.offsetWidth,h:e&&e.offsetHeight};},L);if(!v.w||v.w>w||v.h<24||v.h>120)c.bad.push('name '+JSON.stringify(v));if(L===70){await p.waitForTimeout(1200);await p.screenshot({path:`${out}/vs7_${n}.png`});}}
+else if(await p.evaluate(()=>!!document.querySelector('#biName canvas')))c.bad.push('English art in '+lang);
+say('vs',c);
 await p.evaluate(()=>{dismissBoss();});await p.waitForTimeout(500);await p.evaluate(()=>doPause());await p.waitForTimeout(500);await p.screenshot({path:`${out}/pz_${n}.png`});say('pause',await check('pauseScreen'));
 await p.close();}));console.log(bad?'FAIL':'ALL PASS');await b.close();srv.close();process.exit(bad?1:0);});
