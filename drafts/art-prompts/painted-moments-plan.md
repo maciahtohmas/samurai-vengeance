@@ -12,8 +12,8 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 4 | Big words: SECOND WIND, PHASE II, HE RISES!, FIRST KILL!, FALLEN, VANQUISHED | banner lettering | IN THE GAME Dec 24 (bg/words-big.webp) |
 | 5 | Numbers 0 to 9, minus and x | combo counter and damage numbers | IN THE GAME Dec 24 (bg/numbers.webp) |
 | 6 | Special move names: SIDE CUT!, RISING SLASH!, LUNGE!, KI PARRY, SAVED, BLOCKED, FLAME BLADE, KI NOT READY, HIT COMBO | the other typed hit words | IN THE GAME Dec 24 (bg/words-moves.webp) |
-| 7 | Ki strike: burst, shockwave, lightning cut and the big kanji | code-drawn full screen Ki move | ready, next |
-| 8 | Flame Blade: flames along the sword and embers | code-drawn fire | after 3 |
+| 7 | Ki strike: burst, shockwave, lightning cut and the big kanji | code-drawn full screen Ki move | IN THE GAME Dec 24 (bg/fx-ki.webp) |
+| 8 | Flame Blade: flames along the sword and embers | code-drawn fire | ready, next |
 | 9 | Lunge streak, Phase II burst, danger flash on a weapon tip | code-drawn versions | after 3 |
 | 10 | Boss warnings: the nine move names and the "!" (Maciah asked Dec 24; make these right after the sparks) | typed warnings over the boss | IN THE GAME Dec 24 (bg/words-boss.webp) |
 | 10b | Boss tips: the nine short lines that say how to answer a move | typed tips under the warning | IN THE GAME Dec 24 (bg/words-tips.webp) |
@@ -160,6 +160,21 @@ BOTTOM LEFT: SPIRIT CUT. One long, thin, razor sharp sword cut running straight 
 BOTTOM RIGHT: The Japanese character from the right side of the attached picture, copied exactly, stroke for stroke, painted large in thick dry ivory brush strokes with a black ink outline and torn ends.
 
 White, ivory, gold and black only. No blue. Solid paint with crisp edges. No glow, haze or smoke fading onto the green. No other words, letters, numbers or labels. No people or weapons.
+```
+
+## 8. Flame Blade
+Attach flame-reference.jpg:
+
+```
+The attached picture shows painted fire from my samurai game. Make a sheet of six new flames in exactly the same hand-painted style and colors: crisp edges, licking tongues, white-hot and yellow at the heart, orange, then deep red at the tips.
+
+One image, 1536x1024, on a perfectly flat, solid bright green background (#00FF00). Six separate flames in two columns and three rows, each with wide empty space around it. Nothing touches another flame or the edge.
+
+ROWS 1 AND 2: four frames of the same SWORD FIRE, for fire burning along a sword blade that lies flat. Do not draw the sword. Each one is a long, low, horizontal strip of fire, about five times as wide as it is tall, all four the same length. The bottom edge is straight and white-hot, where the fire sits on the steel. Tongues of flame rise from it and lean toward the LEFT, as if the sword is moving right. The fire is tallest near the left end and narrows to a thin point at the right end. The shape of the tongues is different in each frame, so they flicker when played one after another.
+
+ROW 3: two frames of BODY FIRE, for an enemy who is burning. Each one is a loose upright cluster of separate flame tongues, about as wide as it is tall, with gaps between the tongues so the enemy can be seen through it, and a few embers above.
+
+Solid paint with crisp edges. No glow, haze or smoke fading onto the green. No words, letters, numbers or labels. No sword, people or ground.
 ```
 
 Prompts for the rest come after these are in the game, so they match how those turn out.
