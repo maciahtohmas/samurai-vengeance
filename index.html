@@ -4227,10 +4227,10 @@ function doSpc(){
     enemies.forEach(e=>{
       _kiT.push({x:e.x+e.w/2,y:e.y+e.h/2,h:e.h,boss:!!e.isBoss});
       e.hp-=500+dmgLvl*80;e.hurtT=9;e.barT=150;e.hurtDir=(e.x+e.w/2)<(P.x+P.w/2)?-1:1;
-      spawnP(e.x+e.w/2,e.y+e.h/2,'#60a5fa',32);
-      // Blue finisher slash arc on each enemy hit
+      spawnP(e.x+e.w/2,e.y+e.h/2,'#ffc95e',32);
+      // Gold finisher slash arc on each enemy hit
       slashes.push({x:e.x+e.w/2,y:e.y+e.h/3,r:0,maxR:90,life:18,maxLife:18,
-        angle:Math.random()*Math.PI*2,color:'100,180,255',glow:'#44aaff'});
+        angle:Math.random()*Math.PI*2,color:'255,214,120',glow:'#ffb020'});
       if(e.hp<=0)dropCoins(e);
     });
     enemies=_reap(enemies);
@@ -4249,9 +4249,43 @@ function doSpc(){
 // through each enemy as the wave reaches it, then the 気 fades out.
 let _kiFX=null;
 const KI_MS=1350;
+// The same beats with the painted sheet: light is drawn in and coils on him,
+// it bursts, the ring runs across the screen and cuts whoever it reaches.
+function _drawKiArt(g,W,H,K,t){
+  const GATHER=260,WAVE=520,R=Math.hypot(Math.max(K.x,W-K.x),Math.max(K.y,H-K.y)),m=Math.min(W,H);
+  const put=(k,x,y,w,rot,a,part)=>{   // part: how much of the piece is showing, left to right
+    if(a<=0||w<2)return;const q=KI_ART[k],h=w*q[3]/q[2],f=part===undefined?1:part;
+    g.save();g.globalAlpha=Math.min(1,a);g.translate(x,y);if(rot)g.rotate(rot);
+    g.drawImage(_pki.img,q[0],q[1],Math.max(1,q[2]*f),q[3],-w/2,-h/2,w*f,h);g.restore();};
+  g.save();g.shadowBlur=0;
+  const dk=t<GATHER?t/GATHER:t<GATHER+WAVE?1:Math.max(0,1-(t-GATHER-WAVE)/500);
+  g.globalAlpha=1;g.fillStyle=`rgba(10,5,4,${.62*dk})`;g.fillRect(0,0,W,H);
+  if(t<GATHER){
+    const k=t/GATHER,e=k*k;
+    put('ring',K.x,K.y,m*(1.1-.95*e),-2.4*e,.25+.75*k);
+    put('burst',K.x,K.y,m*(.06+.2*k),.5*k,k);
+  }else{
+    const u=t-GATHER,w=Math.min(1,u/WAVE),ease=1-Math.pow(1-w,3),r=R*1.05*ease;
+    const fade=Math.max(0,1-Math.max(0,u-300)/340);   // gone before the bodies fall
+    const pop=1+.5*Math.pow(1-Math.min(1,u/140),2);
+    put('ki',W/2,H*.46,m*.62*pop,0,Math.min(1,u/60)*fade*.92);
+    if(w<1)put('ring',K.x,K.y,r*2.1,.9*ease,1.6*(1-w)+.1);
+    put('burst',K.x,K.y,m*(.35+.75*Math.min(1,u/170))*Math.max(0,1-Math.max(0,u-190)/200),.12+u*.0012,1);
+    K.tg.forEach((e,i)=>{
+      const d=Math.hypot(e.x-K.x,e.y-K.y);if(d>r)return;
+      const since=u-WAVE*(1-Math.cbrt(1-Math.min(1,d/(R*1.05))));
+      const L=(e.boss?2.1:1.5)*Math.max(80,e.h*1.4),ang=-.95+((i*53)%7)/7*.5;
+      put('cut',e.x,e.y,L,ang,1-Math.max(0,since-300)/320,Math.min(1,.15+since/80));
+    });
+    const fl=1-u/110;
+    if(fl>0){g.globalAlpha=.75*fl;g.fillStyle='#fff3d0';g.fillRect(0,0,W,H);}
+  }
+  g.restore();
+}
 function _drawKiFX(g,W,H){
   const K=_kiFX,t=performance.now()-K.t0;
   if(t>KI_MS){_kiFX=null;return;}
+  if(_pki.ok){_drawKiArt(g,W,H,K,t);return;}
   const lowFx=typeof _lowFx!=='undefined'&&_lowFx;
   const R=Math.hypot(Math.max(K.x,W-K.x),Math.max(K.y,H-K.y));
   const GATHER=260,WAVE=520;
@@ -7242,6 +7276,8 @@ const BIG_WORDS={'SECOND WIND':[0,0,336,182],'PHASE II':[340,0,362,137],'HE RISE
 function _bigArt(g,t,x,y,w){const q=_pwz.ok&&!window._svLang&&BIG_WORDS[t];if(!q)return 0;const h=w*q[3]/q[2];g.drawImage(_pwz.img,q[0],q[1],q[2],q[3],x-w/2,y-h/2,w,h);return h;}
 const _pmv={img:null,ok:false};   // painted move names, English only
 const MOVE_WORDS={'HIT COMBO':[0,0,304,84],'Side Cut!':[308,0,310,84],'RISING SLASH!':[622,0,313,75],'LUNGE!':[0,88,277,78],'FLAME BLADE':[281,88,312,74],'KI PARRY':[597,88,290,91],'SAVED':[0,183,265,90],'BLOCKED':[269,183,291,84],'KI NOT READY':[564,183,296,78]};
+const _pki={img:null,ok:false};   // painted Ki strike
+const KI_ART={burst:[0,0,560,395],ring:[564,0,480,480],cut:[0,484,620,124],ki:[714,484,330,272]};
 const _pnm={img:null,ok:false};   // painted numbers, white so each use can tint them
 const NUM_ART={'0':[0,80],'1':[83,56],'2':[142,86],'3':[231,78],'4':[312,83],'5':[398,79],'6':[480,74],'7':[557,75],'8':[635,77],'9':[715,69],'x':[787,72],'-':[862,80]},_numTints=new Map();
 function _numSheet(c){
@@ -7289,7 +7325,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pmv,'bg/words-moves.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
+  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pmv,'bg/words-moves.webp');one(_pki,'bg/fx-ki.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
   for(const n of ['hp','ki','combo','boss','icons'])one({},'bg/hud-'+n+'.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
