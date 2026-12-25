@@ -8,7 +8,7 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 |---|---|---|---|
 | 1 | Second Wind picture: Aizumi forcing himself up off one knee | plain gold SECOND WIND banner | IN THE GAME Dec 24 (bg/cutin-wind.webp) |
 | 2 | Hit words: FINISHER!, PARRY!, PERFECT!, PUNISH!, STAGGERED!, SHIELD BROKEN! | small typed words over each hit | IN THE GAME Dec 24 (bg/words-hit.webp) |
-| 3 | Sparks: small hit, big hit, spray, landing dust, dash streak, gold coin | code-drawn star flash, line sparks, dots and coin | ready |
+| 3 | Sparks: small hit, big hit, spray, landing dust, dash streak, gold coin | code-drawn star flash, line sparks, dots and coin | IN THE GAME Dec 24 (bg/fx-hits.webp) |
 | 4 | Big words: SECOND WIND, PHASE II, HE RISES!, FIRST KILL!, FALLEN, VANQUISHED | banner lettering | ready |
 | 5 | Numbers 0 to 9, minus and x | combo counter and damage numbers | after 2 |
 | 6 | Special move names: SIDE CUT!, RISING SLASH!, LUNGE!, KI PARRY, SAVED, BLOCKED | the other typed hit words | after 2 |

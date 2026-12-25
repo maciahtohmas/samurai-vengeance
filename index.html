@@ -2552,7 +2552,7 @@ function _impactFX(x,y,o){
   }
   _fxs.push({t:performance.now(),x,y,str,sparks:sp,color:o.color||'#fde68a',core:o.core||'#fff',
     flash:o.flash||0,flashColor:o.flashColor||'#fff',zoom:o.zoom||0,zoomMs:o.zoomMs||200,dur:o.dur||340,ring:o.ring!==false,
-    slash:o.slash,star:!!o.star,art:o.art,dir:o.dir,rot:Math.random()*.8-.4});
+    slash:o.slash,star:!!o.star,burst:o.burst,art:o.art,dir:o.dir,rot:Math.random()*.8-.4});
   if(_fxs.length>14)_fxs.shift();
 }
 // Painted parry pieces (bg/fx-parry.webp, 3x2 cells of 288). s is the size of
@@ -3024,7 +3024,7 @@ function _bossGrade(){
 }
 function _bossFinisher(e){
   _pStop=Math.max(_pStop,32);shake(26);
-  _impactFX(e.x+e.w/2,e.y+e.h*.45,{str:2.2,sparks:12,flash:.55,zoom:.08,zoomMs:520,dur:700});
+  _impactFX(e.x+e.w/2,e.y+e.h*.45,{str:2.2,burst:'big',sparks:12,flash:.55,zoom:.08,zoomMs:520,dur:700});
   _finishHold=performance.now()+1400;
   try{sfx.bossDown();}catch(err){}
 }
@@ -3274,7 +3274,8 @@ function _corpseFX(e,sl){
   if(t>L&&!e._dHit){e._dHit=1;try{sfx.land(e.isBoss?1:.35);if(e.isBoss){zz('thud',1);shake(13);}}catch(err){}}
   // dust kicked up along the body where it lands
   const ld=(t-L)/520;
-  if(ld>0&&ld<1){
+  if(ld>0&&ld<1&&_phx.ok){const ez=1-(1-ld)*(1-ld);gx.globalAlpha=.85*Math.min(1,(1-ld)*1.5);_hxArt('dust',mx,fy+3,len*(1.5+.8*ez),0,false,(e.isBoss?.8:.62)*(1-.35*ld));gx.globalAlpha=1;}
+  else if(ld>0&&ld<1){
     gx.fillStyle='#8f8676';const n=lowFx?5:11,ez=1-(1-ld)*(1-ld);
     for(let i=0;i<n;i++){
       const a=i/(n-1)*2-1,sx=a*len*1.05+a*ez*(16+rnd()*12)*big,r=(3+ez*8+rnd()*3)*big;
@@ -3868,7 +3869,7 @@ function _shieldBlocked(e,move){
     if(CFG.sfx){try{noise(.12,.25,900);tone(180,'square',.08,.2,.002);}catch(err){}}
     _buzz([25,20,40]);
     const sx=e.x+e.w/2+e.face*16,sy=e.y+e.h/2;
-    spawnP(sx,sy,'#8a6a45',22);spawnP(sx,sy,'#cbd5e1',10);_clashSparks(sx,sy,-e.face,14);
+    spawnP(sx,sy,'#8a6a45',22);spawnP(sx,sy,'#cbd5e1',10);_clashSparks(sx,sy,-e.face,14);if(_phx.ok)_impactFX(sx,sy,{str:1,burst:'big',sparks:0,dur:300});
     addFloat(e.x+e.w/2,e.y-10,'SHIELD BROKEN!','#fbbf24');
     try{_countOnce('shield_break_'+lvl,'fight',{k:'shield'});}catch(err){}
     return;
@@ -4008,7 +4009,7 @@ function doJump(){if(_fin)return;if(_todome){_todomeInput('jump');return;}
   // Pressed just before landing with no jumps left: jump the moment you land.
   if(gState==='playing'&&!paused&&(P.jumps<=0||(tStop>0&&tStop<=12))){_jmpBuf=BUF_FRAMES;return;}
   if(gState==='playing'&&P.jumps>0&&tStop<=0&&!paused){_jmpBuf=0;P.vy=P.jp;P.gnd=false;P.jumps--;P.jT=0;P.jCut=_jumpHeld();sfx.jump();spawnP(P.x+P.w/2,P.y+P.h,P.jumps===1?'#4a5568':'#e2e8f0',5);}}
-function doDash(){if(_todome||_fin)return;if(gState==='playing'&&P.dashCD<=0&&tStop<=0&&!paused){P.dash=true;P.dashT=8+dshLvl*2;P.dashCD=42;P.inv=P.dashT+6;sfx.dash();shake(4);spawnP(P.x+P.w/2,P.y+P.h/2,'rgba(255,255,255,.6)',7);}}
+function doDash(){if(_todome||_fin)return;if(gState==='playing'&&P.dashCD<=0&&tStop<=0&&!paused){P.dash=true;P.dashT=8+dshLvl*2;P.dashCD=42;P.inv=P.dashT+6;sfx.dash();shake(4);if(!_phx.ok)spawnP(P.x+P.w/2,P.y+P.h/2,'rgba(255,255,255,.6)',7);}}
 // ── Parry payoff ──────────────────────────────────────────────────────────
 // PUNISH_FRAMES is deliberately shorter than the combo window so the window
 // reads as a distinct opportunity you can miss, not a free permanent upgrade.
@@ -5314,7 +5315,7 @@ function _hopTick(e){
     if(h.t>=h.T){
       e.x=h.tx;e.y=h.ty;e.patMin=h.lo;e.patMax=Math.max(h.lo,h.hi);
       e.hop=null;e.gnd=true;e.face=P.x>e.x?1:-1;e.landT=HOP_LAND;
-      _dust(e.x+e.w/2,e.y+e.h-2,1);_dust(e.x+e.w/2,e.y+e.h-2,-1);
+      if(_phx.ok)_puff(e.x+e.w/2,e.y+e.h+4,74);else{_dust(e.x+e.w/2,e.y+e.h-2,1);_dust(e.x+e.w/2,e.y+e.h-2,-1);}
     }
     return true;
   }
@@ -6398,6 +6399,9 @@ function drawGame(){
   coinEs.forEach(c=>{
     if(c.done)return;
     gx.save();
+    if(_phx.ok){   // spins as it flies; never fully edge-on, so it doesn't blink out
+      const q=HIT_ART.coin,sp=Math.cos(gt*.16+c.x*.05);gx.translate(c.x,c.y);gx.scale(Math.sign(sp||1)*Math.max(.22,Math.abs(sp)),1);
+      gx.drawImage(_phx.img,q[0],q[1],q[2],q[3],-8.5,-8.3,17,16.6);gx.restore();return;}
     const cg=gx.createRadialGradient(c.x-2,c.y-2,0,c.x,c.y,7);
     cg.addColorStop(0,'#fffde0');cg.addColorStop(.4,'#fbbf24');cg.addColorStop(.8,'#d97706');cg.addColorStop(1,'#92400e');
     gx.fillStyle=cg;gx.shadowBlur=12;gx.shadowColor='rgba(251,191,36,.8)';
@@ -6528,11 +6532,13 @@ function drawGame(){
   // premium trail is separate and only for premium players).
   if(P.dash&&P.hp>0){const f=P.face||1,bx=P.x+P.w/2-f*8,u=1-P.dashT/Math.max(1,_dashT0);
     gx.save();gx.lineCap='round';
-    for(let i=0;i<4;i++){const y=P.y+P.h*(.22+i*.2),L=(26+((i*37+Math.floor(gt))%5)*9)*(1-u*.4);
+    if(_phx.ok){gx.globalAlpha=.8*(1-u*.6);_hxArt('dash',bx+f*10,P.y+P.h*.5,122*(.6+.4*Math.min(1,u*3)),0,f<0,1.1);}
+    else for(let i=0;i<4;i++){const y=P.y+P.h*(.22+i*.2),L=(26+((i*37+Math.floor(gt))%5)*9)*(1-u*.4);
       const g=gx.createLinearGradient(bx,0,bx-f*L,0);g.addColorStop(0,'rgba(210,225,255,.42)');g.addColorStop(1,'rgba(210,225,255,0)');
       gx.strokeStyle=g;gx.lineWidth=i===1||i===2?2:1.2;gx.beginPath();gx.moveTo(bx,y);gx.lineTo(bx-f*L,y);gx.stroke();}
     gx.restore();}
 
+  _drawPuffs();
   // PLAYER
   _finDrawWorld();
   if(corpses.length)_litAll(()=>{
@@ -6641,7 +6647,13 @@ function drawGame(){
           const w=(90+45*f.str)*(.5+.6*e);gx.globalAlpha=1-k;_paArt(gx,5,f.x+(f.dir||1)*w*.42,f.y,w,0,f.dir<0);}
         gx.globalAlpha=1;
       }
-      if(f.ring&&_ppa.ok){
+      const bst=_phx.ok&&(f.burst||(f.star?(f.str>.8?'big':'small'):''));
+      if(bst){   // blade bites: a painted burst, and sparks thrown off it
+        const pop=.55+.45*Math.min(1,k*6),w=(bst==='big'?108*Math.max(1,f.str*.95):58)*pop;
+        if(f.star){const v=(bst==='big'?104:72)*(.55+.6*e);gx.globalAlpha=Math.min(1,(1-k)*1.6);_hxArt('spray',f.x,f.y,v,(f.dir||1)*f.rot*.8,f.dir<0);}
+        if(k<.75){gx.globalAlpha=Math.min(1,(1-k/.75)*1.8);_hxArt(bst,f.x,f.y,w,f.rot);}
+        gx.globalAlpha=1;
+      }else if(f.ring&&_ppa.ok){
         gx.globalAlpha=Math.min(1,(1-k)*1.3);_paArt(gx,3,f.x,f.y,(8+62*f.str*e)*2.7,f.rot+k*.5,0,f.color==='#fde68a'||f.color==='#fbbf24'?'':f.color);
       }else if(f.ring){
         gx.globalAlpha=(1-k)*.9;gx.strokeStyle=f.color;gx.lineWidth=5*(1-k)*Math.min(f.str,1.6)+1.5;
@@ -6650,8 +6662,8 @@ function drawGame(){
         gx.shadowBlur=0;gx.globalAlpha=(1-k)*.8;gx.strokeStyle=f.core;gx.lineWidth=2.5;
         gx.beginPath();gx.arc(f.x,f.y,4+34*f.str*e,0,Math.PI*2);gx.stroke();
       }
-      const painted=_ppa.ok&&f.star;
-      if(painted){   // a normal hit: painted sparks thrown off the blade
+      const painted=bst||_ppa.ok&&f.star;
+      if(painted&&!bst){   // a normal hit: painted sparks thrown off the blade
         const w=(74+62*f.str)*(.5+.6*e);gx.globalAlpha=Math.min(1,(1-k)*1.5);
         _paArt(gx,5,f.x+(f.dir||1)*w*.34,f.y,w,(f.dir||1)*f.rot,f.dir<0);gx.globalAlpha=1;
       }
@@ -6659,7 +6671,7 @@ function drawGame(){
       // they read as light, not paint.
       if(f.slash!==undefined||f.star){
         gx.save();gx.globalCompositeOperation='lighter';
-        if(f.slash!==undefined&&age<150){
+        if(!bst&&f.slash!==undefined&&age<150){
           const q=age/150,L=(46+34*f.str)*(.6+.4*Math.min(1,q*4)),T=(5+5*f.str)*(1-q);
           gx.translate(f.x,f.y);gx.rotate(f.slash);
           for(const [w,c,al] of [[2.4,f.color,.45],[1,'#ffffff',1]]){
@@ -7184,6 +7196,21 @@ const _pbt={img:null,ok:false,onReady:()=>document.documentElement.classList.add
 const _ptd={img:null,ok:false};   // TODOME: slash, title, burst, cut, sun, 斬
 const _pbl={img:null,ok:false};   // blood: painted splashes, see BLOOD
 const _ppa={img:null,ok:false};   // parry: guard ring, ring breaking, clash, gold ring, perfect, sparks
+const _phx={img:null,ok:false};   // painted hit bursts, sparks, dust, dash streak, coin
+const HIT_ART={big:[0,0,348,307,.472,.531],small:[352,0,196,190,.471,.545],spray:[0,311,235,226,.040,.671],dust:[239,311,280,116,.5,.938],dash:[0,541,340,77,.955,.521],coin:[344,541,96,93,.5,.5]};
+// One piece with its anchor (burst centre, dust floor, streak nose) at x,y; w is its width on screen.
+function _hxArt(n,x,y,w,rot,flip,sy){
+  const q=HIT_ART[n],h=w*q[3]/q[2];gx.save();gx.translate(x,y);if(rot)gx.rotate(rot);gx.scale(flip?-1:1,sy||1);
+  gx.drawImage(_phx.img,q[0],q[1],q[2],q[3],-w*q[4],-h*q[5],w,h);gx.restore();
+}
+// Dust thrown up where somebody lands.
+let _puffs=[];
+function _puff(x,y,w){if(_phx.ok){_puffs.push({x,y,w,t:0});if(_puffs.length>8)_puffs.shift();}}
+function _drawPuffs(){
+  if(!_puffs.length)return;
+  _puffs.forEach(p=>{const k=p.t++/20,e=1-(1-k)*(1-k);gx.globalAlpha=k<.3?.9:.9*(1-(k-.3)/.7);_hxArt('dust',p.x,p.y+2,p.w*(.5+.6*e),0,false,1-.35*k);});
+  gx.globalAlpha=1;_puffs=_puffs.filter(p=>p.t<20);
+}
 const _pwd={img:null,ok:false};   // painted hit words, English only
 const HIT_WORDS={'FINISHER!':[0,0,369,146],'PARRY!':[373,0,343,144],'PERFECT!':[0,150,376,148],'PUNISH!':[380,150,353,154],'STAGGERED!':[0,308,393,124],'SHIELD BROKEN!':[397,308,330,172]};
 const _pss={img:null,ok:false};   // six painted brush arcs: warn, now, light, heavy, ninja, boss
@@ -7201,7 +7228,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
+  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
   for(const n of ['hp','ki','combo','boss','icons'])one({},'bg/hud-'+n+'.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
@@ -7559,7 +7586,7 @@ function drawPlayer(){
 
   // ══ MOTION RIG ══
   // Landing isn't exposed by the physics, so detect the transition here.
-  if(P.gnd&&!_wasGnd)_landT=9;
+  if(P.gnd&&!_wasGnd){_landT=9;_puff(P.x+P.w/2,P.y+P.h+4,74);}
   _wasGnd=P.gnd;
   if(_landT>0)_landT--;
   // Smoothed trailing value — cloth and hair should lag the body, not
