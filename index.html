@@ -6608,8 +6608,14 @@ function drawGame(){
   if(tStop>0){gx.fillStyle=`rgba(80,120,255,${(tStop/75)*.14})`;gx.fillRect(0,0,W,H);}
 
   // Float numbers
+  {const w=floats.find(f=>f.next&&f.maxLife-f.life>=WORD_TURN);if(w){const n=w.next;floats=floats.filter(f=>f!==w);if(P.punishT>0)addFloat(n.x,n.y,n.v,n.c);}}
   floats.forEach(f=>{
     const prog=1-f.life/f.maxLife;const fy=f.y-prog*60;
+    const q=f.word&&_pwd.ok&&!window._svLang&&HIT_WORDS[f.text];
+    if(q){   // painted: slams in big, settles, drifts up a little
+      const a=f.maxLife-f.life,z=.29*(1+.55*Math.pow(1-Math.min(1,a/7),2)),w=q[2]*z,h=q[3]*z,x=Math.max(w/2+4,Math.min(VW-w/2-4,f.x));
+      gx.shadowBlur=0;gx.globalAlpha=Math.min(f.life/16,1,(a+1)/3);gx.drawImage(_pwd.img,q[0],q[1],q[2],q[3],x-w/2,Math.max(h/2+4,f.y-6-prog*26)-h/2,w,h);f.life--;return;
+    }
     gx.globalAlpha=Math.min(f.life/18,1);gx.fillStyle=f.color;
     gx.font=`700 ${f.size||17}px Cinzel,serif`;gx.textAlign='center';
     gx.shadowBlur=10;gx.shadowColor=f.color;
@@ -7178,6 +7184,8 @@ const _pbt={img:null,ok:false,onReady:()=>document.documentElement.classList.add
 const _ptd={img:null,ok:false};   // TODOME: slash, title, burst, cut, sun, 斬
 const _pbl={img:null,ok:false};   // blood: painted splashes, see BLOOD
 const _ppa={img:null,ok:false};   // parry: guard ring, ring breaking, clash, gold ring, perfect, sparks
+const _pwd={img:null,ok:false};   // painted hit words, English only
+const HIT_WORDS={'FINISHER!':[0,0,369,146],'PARRY!':[373,0,343,144],'PERFECT!':[0,150,376,148],'PUNISH!':[380,150,353,154],'STAGGERED!':[0,308,393,124],'SHIELD BROKEN!':[397,308,330,172]};
 const _pss={img:null,ok:false};   // six painted brush arcs: warn, now, light, heavy, ninja, boss
 const _pbr={img:null,ok:false};   // Blood Rain: sword, burst, cracked ground on one sheet
 // Painted tengu: two frames of the same crow-demon, wings up and wings down,
@@ -7193,7 +7201,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
+  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
   for(const n of ['hp','ki','combo','boss','icons'])one({},'bg/hud-'+n+'.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
@@ -10336,7 +10344,7 @@ function _parryBits(x,y,n){spawnP(x,y,'#e6eefc',Math.ceil(n*(_ppa.ok?.4:1)));}
 // an unreadable pile on top of the fight. Now a new callout replaces the old
 // one unless the old one outranks it and has not had time to be read yet.
 // Damage numbers stay, but at most three at once, fanned out sideways.
-const _FLOAT_RANK={'PHASE II':6,'SAVED':6,'FINISHER!':5,'PUNISH!':4,'KI PARRY':4,'PARRY!':3,'Side Cut!':2,'BLOCKED':2,'KI NOT READY':2};
+const _FLOAT_RANK={'PHASE II':6,'SAVED':6,'FINISHER!':5,'SHIELD BROKEN!':5,'PERFECT!':4,'STAGGERED!':4,'PUNISH!':4,'KI PARRY':4,'PARRY!':3,'Side Cut!':2,'BLOCKED':2,'KI NOT READY':2};
 function _floatRank(t){return _FLOAT_RANK[t]||(/COIN$/.test(t)?1:2);}
 const _BL={pl:'150,185,255,.55',en:'255,90,70,.30',boss:'255,60,50,.42',lamp:'255,170,80,.55',fog:'200,210,235,.10'},_blC={};
 // ═══ STAGE LIGHT ON THE FIGHTERS ═══
@@ -10565,12 +10573,16 @@ function _drawFog(ctx,W,H,haze){
   });
   ctx.restore();
 }
+const WORD_TURN=20;
 function addFloat(x,y,v,c){
   const text=typeof v==='number'?(v>0?'+'+v:String(v)):v;
   const word=typeof v==='string'&&!/^[-+]?\d+$/.test(v);
   if(word){
     const r=_floatRank(text);
     const cur=floats.find(f=>f.word);
+    // PUNISH! follows every parry on the same frame, so PARRY!, PERFECT! and
+    // STAGGERED! were never seen. It waits its turn now.
+    if(text==='PUNISH!'&&cur&&/^(PARRY|PERFECT|STAGGERED)!$/.test(cur.text)&&cur.maxLife-cur.life<WORD_TURN){cur.next={x,y,v,c};return;}
     if(cur&&cur.rank>r&&cur.maxLife-cur.life<22)return;
     floats=floats.filter(f=>!f.word);
     floats.push({x,y:y-8,text,color:c,life:62,maxLife:62,size:r>=4?17:14,word:true,rank:r});
