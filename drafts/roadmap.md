@@ -106,7 +106,7 @@ More painted art (Dec 23): 8. warning arcs and slashes, done (bg/fx-slash.webp);
 ## Boss bodies (Dec 24): Maciah finds them blocky and wants different structures
 
 All ten share one rig (BPARTS cells, thigh/shin barrels, coded grey hakama). Plan: a new ChatGPT parts sheet and its own rig per boss, one at a time. Hit box, timing and moves stay the same.
-- 10 Iron Oni: keep the build (broad, iron club), full repaint. NEXT, prompt in drafts/art-prompts/iron-oni.md.
+- 10 Iron Oni: huge ogre, spiked iron club in both hands. DONE Dec 25 (bg/boss1-rig.webp, _rigOni). All ten bosses now have their own body.
 - 20 Shadow Twin: slim, fast, the player's dark mirror, two short swords. DONE Dec 25 (bg/boss2-rig.webp).
 - 30 Blood Shogun: tall general, huge shoulder guards, long war coat. DONE Dec 25 (bg/boss3-rig.webp).
 - 40 Jade Serpent: snake from the waist down, no legs. DONE Dec 24: bg/boss4-rig.webp, BOSS_RIGS + _rigSerpent.
