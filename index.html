@@ -5523,12 +5523,12 @@ function _drawBossMsg(){
   const m=_bossMsg;
   if(m){
     if(m.life--<=0||m.e.hp<=0||!enemies.includes(m.e))_bossMsg=null;
-    else{gx.globalAlpha=Math.min(1,m.life/14);const x=m.e.x+m.e.w/2,y=Math.max(VW>VH?146/WZ:m.tip?46:26,m.e.y-(m.tip?60:40));   // sideways, keep clear of the boss bar
-      m.box={x:Math.max(80,Math.min(VW-80,x)),w:165,top:y-32,bot:y+(m.tip?36:14)};
+    else if(m._ok!==false){gx.globalAlpha=Math.min(1,m.life/14);const x=m._x===undefined?m.e.x+m.e.w/2:m._x,y=m._y===undefined?m.e.y-54:m._y+(m.tip?-1:9);
       const a=m.max-m.life;if(!art(m.n,x,y-9,.52*(1+.4*Math.pow(1-Math.min(1,a/7),2))))say(m.n,x,y,20,m.c);if(m.tip&&!art(m.tip,x,y+20,.46,1))say(m.tip,x,y+20,16,'#fde68a');}
   }
-  for(const e of enemies)if(e.isBoss&&e.hp>0&&e.sw&&!e.sig&&!(e.stun>0)){
-    const WU=e.phase===2?26:36;if(e.swT>=WU-SW_CUE&&e.swT<=WU+4){gx.globalAlpha=1;if(_bossMsg&&_bossMsg.e===e)_bossMsg=null;/* the swing is now; the old warning goes */const X=e.x+e.w/2+e.face*46;if(!art('!',X,e.y+2,.56*(1+.5*Math.max(0,1-(e.swT-WU+SW_CUE)/6))))say('!',X-e.face*6,e.y+14,34,'#ff5a4a');}}
+  for(const e of enemies)if(e.isBoss&&_swingCue(e)){   // over his head, clear of the blades
+    const WU=e.phase===2?26:36,X=e.x+e.w/2;gx.globalAlpha=1;if(_bossMsg&&_bossMsg.e===e)_bossMsg=null;   // the swing is now; the old warning goes
+    if(!art('!',X,Math.max(30,e.y-34),.56*(1+.5*Math.max(0,1-(e.swT-WU+SW_CUE)/6))))say('!',X,Math.max(40,e.y-18),34,'#ff5a4a');}
   gx.restore();
 }
 // Frames before the end of a boss's wind-up that the "!" and its sound come.
@@ -6751,7 +6751,7 @@ function drawGame(){
   {const w=floats.find(f=>f.next&&f.maxLife-f.life>=WORD_TURN);if(w){const n=w.next;floats=floats.filter(f=>f!==w);if(P.punishT>0)addFloat(n.x,n.y,n.v,n.c);}}
   _layFloats();
   floats.forEach(f=>{
-    const a=f.maxLife-f.life,x=f._x,y=f._y;gx.shadowBlur=0;
+    const a=f.maxLife-f.life,x=f._x,y=f._y;gx.shadowBlur=0;if(!f._ok){f.life--;return;}
     if(f._art){   // painted: slams in big, settles, drifts up a little
       const [im,q]=f._art,k=1+.55*Math.pow(1-Math.min(1,a/7),2),w=f._w*k,h=f._wh*k,yy=y+(f._h-f._wh)/2;
       gx.globalAlpha=Math.min(f.life/16,1,(a+1)/3);gx.drawImage(im,q[0],q[1],q[2],q[3],x-w/2,yy-h/2,w,h);
@@ -10714,31 +10714,62 @@ function _drawFog(ctx,W,H,haze){
   ctx.restore();
 }
 const WORD_TURN=20;
-// Everything that pops up in a fight gets its own space: the newest number
-// sits lowest, older ones ride above it, and the word goes on top. The boss's
-// warning and the boss bar are a ceiling; the whole stack stays under them.
+// Nothing that pops up may hide the fight. The fighters, and the gap between
+// them where the blades meet, are off limits, and so are the bars and the combo
+// counter. Each word or number looks for the nearest open space, most
+// important first, and keeps it while it stays open. No room: it isn't drawn.
+let _layObs=[];
+function _spotFree(x,y,w,h,obs){
+  if(x-w/2<3||x+w/2>VW-3||y-h/2<3)return false;
+  for(const o of obs)if(x+w/2>o.l&&x-w/2<o.r&&y+h/2>o.t&&y-h/2<o.b)return false;
+  return true;
+}
+function _spot(f,w,h,x0,y0,obs){
+  // drifts with its own slow rise, then steps aside only if something is there
+  if(f._px===undefined){f._px=Math.max(w/2+4,Math.min(VW-w/2-4,x0));f._py=Math.max(h/2+4,y0);}
+  f._ok=true;
+  if(!_spotFree(f._px,f._py,w,h,obs)){
+    let best=1e9,bx=0,by=0;
+    for(let dy=-196;dy<=182;dy+=14)for(let dx=-300;dx<=300;dx+=20){
+      const c=Math.abs(dx)*.8+Math.abs(dy)+(dy>0?20:0);if(c>=best)continue;
+      if(_spotFree(f._px+dx,f._py+dy,w,h,obs)){best=c;bx=dx;by=dy;}
+    }
+    if(best<1e9){f._px+=bx;f._py+=by;}else f._ok=false;
+  }
+  const first=f._x===undefined;f._x=first?f._px:f._x+(f._px-f._x)*.8;f._y=first?f._py:f._y+(f._py-f._y)*.8;
+  if(f._ok)obs.push({l:f._px-w/2,r:f._px+w/2,t:f._py-h/2,b:f._py+h/2});
+}
 function _layFloats(){
-  const items=floats.filter(f=>!f.word).reverse().concat(floats.filter(f=>f.word)),placed=[];
-  const gap=(p,x,w)=>Math.abs(p.x-x)<(p.w+w)/2-3;
-  items.forEach(f=>{
-    const prog=1-f.life/f.maxLife,en=!window._svLang;let y;
-    f._art=null;f._num=false;
+  const obs=[],box=(q,px,pt)=>({l:q.x-px,r:q.x+q.w+px,t:q.y-pt,b:q.y+q.h+4}),me=box(P,12,10);obs.push(me);
+  enemies.forEach(e=>{
+    if(e.hp<=0)return;const o=box(e,e.isBoss?20:10,16);obs.push(o);
+    const l=Math.min(o.r,me.r),q=Math.max(o.l,me.l);   // the gap where the blades meet
+    if(q>l&&q-l<110&&Math.abs((e.y+e.h)-(P.y+P.h))<70)obs.push({l,r:q,t:Math.max(o.t,me.t),b:Math.max(o.b,me.b)});
+  });
+  const land=VW>VH,boss=enemies.find(e=>e.isBoss&&e.hp>0);
+  if(land){obs.push({l:0,r:VW,t:-99,b:28/WZ});if(boss)obs.push({l:VW/2-138/WZ,r:VW/2+138/WZ,t:0,b:96/WZ});if(combo>=3)obs.push({l:VW-175/WZ,r:VW,t:0,b:150/WZ});}
+  else obs.push({l:0,r:225/WZ,t:-99,b:(boss?195:140)/WZ},{l:VW-130/WZ,r:VW,t:-99,b:(combo>=3?160:60)/WZ});
+  _layObs=obs.slice();
+  if(boss&&_swingCue(boss))obs.push({l:boss.x+boss.w/2-22,r:boss.x+boss.w/2+22,t:boss.y-62,b:boss.y-4});
+  const m=_bossMsg;
+  if(m&&m.e.hp>0){
+    const en=_pwb.ok&&!window._svLang,w=en&&BOSS_WORDS[m.n]?Math.max(BOSS_WORDS[m.n][2]*.52,m.tip?140:0):170,h=m.tip?68:48;
+    _spot(m,w,h,m.e.x+m.e.w/2,m.e.y-20-h/2,obs);
+  }
+  floats.filter(f=>f.word).concat(floats.filter(f=>!f.word).reverse()).forEach(f=>{
+    const en=!window._svLang;f._art=null;f._num=false;
     if(f.word){
       const mv=en&&_pmv.ok&&MOVE_WORDS[f.text.replace(/ \d\/\d$/,'')],big=en&&_pwz.ok&&BIG_WORDS[f.text],hit=en&&_pwd.ok&&HIT_WORDS[f.text],q=big||mv||hit;
       if(q){const z=big?.44:mv?.33:.29;f._art=[big?_pwz.img:mv?_pmv.img:_pwd.img,q];f._w=q[2]*z;f._wh=q[3]*z;f._h=f._wh*(mv&&_pnm.ok&&/\d$/.test(f.text)?1.8:1);}
-      y=f.y-6-prog*26;
-    }else{f._num=_pnm.ok&&/^-?\d+$/.test(f.text);y=f.y-5-prog*60;if(f._num){f._h=f.color==='#fff0c4'?27:21;f._w=_drawNum(null,f.text,0,0,f._h);}}
+    }else if(_pnm.ok&&/^-?\d+$/.test(f.text)){f._num=true;f._h=f.color==='#fff0c4'?27:21;f._w=_drawNum(null,f.text,0,0,f._h);}
     if(!f._art&&!f._num){const c=/[^\x00-\xff]/.test(f.text)?1:.72;f._h=(f.size||17)*1.25;f._w=f.text.length*(f.size||17)*c;}
-    const right=combo>=3&&VW>VH&&y<165/WZ?185/WZ:4;   // sideways, leave the combo counter its corner
-    f._x=Math.max(f._w/2+4,Math.min(VW-f._w/2-right,f.x));
-    const base=y;
-    placed.sort((a,b)=>b.y-a.y).forEach(p=>{if(gap(p,f._x,f._w)&&Math.abs(p.y-y)<(p.h+f._h)/2)y=p.y-(p.h+f._h)/2-1;});
-    placed.push({f,x:f._x,w:f._w,h:f._h,y,base});
+    if(f._py!==undefined)f._py=Math.max(f._h/2+4,f._py-.35);
+    _spot(f,f._w,f._h,f.x,f.y-12-f._h/2,obs);
   });
-  const m=_bossMsg&&_bossMsg.life>0&&_bossMsg.box,bar=VW>VH&&enemies.some(e=>e.isBoss)?{x:VW/2,w:236/WZ,bot:96/WZ}:null,hud=VW>VH?28/WZ:4;
-  let down=0;
-  placed.forEach(p=>{let top=hud;if(bar&&gap(bar,p.x,p.w))top=Math.max(top,bar.bot);if(m&&gap(m,p.x,p.w)&&p.y+p.h/2>m.top)top=Math.max(top,m.bot);down=Math.max(down,top-(p.y-p.h/2));});
-  placed.forEach(p=>{const o=p.y+down-p.base,f=p.f;f._oy=f._oy===undefined?o:f._oy+(o-f._oy)*.8;f._y=p.base+f._oy;});
+}
+function _swingCue(e){
+  if(!(e.hp>0&&e.sw&&!e.sig&&!(e.stun>0)))return false;
+  const WU=e.phase===2?26:36;return e.swT>=WU-SW_CUE&&e.swT<=WU+4;
 }
 function addFloat(x,y,v,c){
   const text=typeof v==='number'?(v>0?'+'+v:String(v)):v;
@@ -10755,7 +10786,7 @@ function addFloat(x,y,v,c){
     return;
   }
   const nums=floats.filter(f=>!f.word);
-  if(nums.length>=3)floats.splice(floats.indexOf(nums[0]),1);
+  if(nums.length>=2)floats.splice(floats.indexOf(nums[0]),1);
   const off=(nums.length%3-1)*14;
   floats.push({x:x+off,y,text,color:c,life:55,maxLife:55,size:15});
 }
