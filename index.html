@@ -200,6 +200,7 @@ canvas{
 .combo-x{font-family:'Cinzel Decorative',serif;font-size:clamp(28px,6vw,48px);line-height:1;background:linear-gradient(180deg,#fff8e0,#fbbf24,#d97706);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px rgba(251,191,36,.8));}
 #combo #comboC{position:static;inset:auto;height:clamp(38px,8vw,60px)!important;width:auto!important;display:block;margin-left:auto;transform-origin:100% 50%}
 .combo-x.art{position:absolute;opacity:0}
+.combo-label.art.art{font-size:0;letter-spacing:0;height:clamp(18px,3.6vw,28px);aspect-ratio:304/84;margin-left:auto;background:url(bg/words-moves.webp) 0 0/309.2% auto no-repeat}
 .combo-label{font-size:clamp(12px,1.8vw,12px);letter-spacing:.6em;color:rgba(251,191,36,.6);text-transform:uppercase;margin-top:2px;}
 
 /* ── PAUSE BTN ── */
@@ -6675,10 +6676,16 @@ function drawGame(){
   {const w=floats.find(f=>f.next&&f.maxLife-f.life>=WORD_TURN);if(w){const n=w.next;floats=floats.filter(f=>f!==w);if(P.punishT>0)addFloat(n.x,n.y,n.v,n.c);}}
   floats.forEach(f=>{
     const prog=1-f.life/f.maxLife;const fy=f.y-prog*60;
-    const big=f.word&&_pwz.ok&&BIG_WORDS[f.text],q=!window._svLang&&(big||f.word&&_pwd.ok&&HIT_WORDS[f.text]);
+    const big=f.word&&_pwz.ok&&BIG_WORDS[f.text],mv=f.word&&_pmv.ok&&MOVE_WORDS[f.text.replace(/ \d\/\d$/,'')],q=!window._svLang&&(big||mv||f.word&&_pwd.ok&&HIT_WORDS[f.text]);
     if(q){   // painted: slams in big, settles, drifts up a little
-      const a=f.maxLife-f.life,z=(big?.44:.29)*(1+.55*Math.pow(1-Math.min(1,a/7),2)),w=q[2]*z,h=q[3]*z,x=Math.max(w/2+4,Math.min(VW-w/2-4,f.x));
-      gx.shadowBlur=0;gx.globalAlpha=Math.min(f.life/16,1,(a+1)/3);gx.drawImage(big?_pwz.img:_pwd.img,q[0],q[1],q[2],q[3],x-w/2,Math.max(h/2+4,f.y-6-prog*26)-h/2,w,h);f.life--;return;
+      const a=f.maxLife-f.life,z=(big?.44:mv?.33:.29)*(1+.55*Math.pow(1-Math.min(1,a/7),2)),w=q[2]*z,h=q[3]*z,x=Math.max(w/2+4,Math.min(VW-w/2-4,f.x));
+      gx.shadowBlur=0;gx.globalAlpha=Math.min(f.life/16,1,(a+1)/3);const y=Math.max(h/2+4,f.y-6-prog*26);
+      gx.drawImage(big?_pwz.img:mv?_pmv.img:_pwd.img,q[0],q[1],q[2],q[3],x-w/2,y-h/2,w,h);
+      if(mv&&_pnm.ok&&/\d$/.test(f.text)){   // BLOCKED 1/3: the slash is the minus sign, tilted
+        const d=f.text.slice(-3),X=x,Y=y-h*.92,H=h*.72;_drawNum(gx,d[0],X-H*.9,Y,H,f.color);_drawNum(gx,d[2],X+H*.9,Y,H,f.color);
+        gx.save();gx.translate(X,Y);gx.rotate(-.8);_drawNum(gx,'-',0,0,H*1.9,f.color);gx.restore();
+      }
+      f.life--;return;
     }
     if(!f.word&&_pnm.ok&&/^-?\d+$/.test(f.text)){   // painted damage
       const a=f.maxLife-f.life,h=(f.color==='#fff0c4'?27:21)*(1+.5*Math.pow(1-Math.min(1,a/6),2));
@@ -7280,6 +7287,8 @@ const TIP_WORDS={'Jump the wave':[0,0,280,62],'He is behind you':[284,0,288,59],
 const _pwz={img:null,ok:false};   // painted big moments, English only
 const BIG_WORDS={'SECOND WIND':[0,0,336,182],'PHASE II':[340,0,362,137],'HE RISES!':[0,186,366,133],'FIRST KILL!':[370,186,358,129],'FALLEN':[0,323,363,147],'VANQUISHED':[367,323,362,138]};
 function _bigArt(g,t,x,y,w){const q=_pwz.ok&&!window._svLang&&BIG_WORDS[t];if(!q)return 0;const h=w*q[3]/q[2];g.drawImage(_pwz.img,q[0],q[1],q[2],q[3],x-w/2,y-h/2,w,h);return h;}
+const _pmv={img:null,ok:false};   // painted move names, English only
+const MOVE_WORDS={'HIT COMBO':[0,0,304,84],'Side Cut!':[308,0,310,84],'RISING SLASH!':[622,0,313,75],'LUNGE!':[0,88,277,78],'FLAME BLADE':[281,88,312,74],'KI PARRY':[597,88,290,91],'SAVED':[0,183,265,90],'BLOCKED':[269,183,291,84],'KI NOT READY':[564,183,296,78]};
 const _pnm={img:null,ok:false};   // painted numbers, white so each use can tint them
 const NUM_ART={'0':[0,80],'1':[83,56],'2':[142,86],'3':[231,78],'4':[312,83],'5':[398,79],'6':[480,74],'7':[557,75],'8':[635,77],'9':[715,69],'x':[787,72],'-':[862,80]},_numTints=new Map();
 function _numSheet(c){
@@ -7304,7 +7313,7 @@ let _comboShown=0;
 function _comboArt(){
   const el=document.getElementById('comboX');if(!_pnm.ok||combo===_comboShown)return;
   let cv=document.getElementById('comboC');
-  if(!cv){cv=document.createElement('canvas');cv.id='comboC';el.before(cv);el.classList.add('art');}
+  if(!cv){cv=document.createElement('canvas');cv.id='comboC';el.before(cv);el.classList.add('art');if(_pmv.ok&&!window._svLang)el.nextElementSibling.classList.add('art');}
   const str='x'+combo,W=Math.ceil(_drawNum(null,str,0,0,120,'gold'))+16;
   cv.width=W;cv.height=132;_drawNum(cv.getContext('2d'),str,W/2,66,120,'gold');
   if(combo>_comboShown&&cv.animate&&CFG.shake)cv.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:130,easing:'ease-out'});
@@ -7327,7 +7336,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
+  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pmv,'bg/words-moves.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
   for(const n of ['hp','ki','combo','boss','icons'])one({},'bg/hud-'+n+'.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
