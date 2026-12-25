@@ -20,8 +20,8 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 11 | VS emblem, two portrait frames, two button plates | plain VS, thin boxes, flat buttons | IN THE GAME Dec 24 (bg/vs-frame-*.webp, vs-emblem.webp, btn-*.webp; the button plates are on every screen) |
 | 13 | Boss names (10) | plain red type on the VS screen | IN THE GAME Dec 24 (bg/words-names.webp) |
 | 14 | Grades S to D and PAUSED | plain type, the A is blue | after 12b |
-| 12a | VS portraits: Shadow Twin, Blood Shogun, Jade Serpent, Storm Daimyo, Void Ronin, Ghost Emperor | game heads on black | ready, next (Iron Oni now uses his cut-in painting) |
-| 12b | VS portraits: Inferno Tengu, Titan Samurai, Death Itself | game heads on black | after 12a |
+| 12a | VS portraits: Shadow Twin, Blood Shogun, Jade Serpent, Storm Daimyo, Void Ronin, Ghost Emperor | game heads on black | IN THE GAME Dec 24 (bg/vs-boss2 to 7.webp; Iron Oni uses his cut-in painting) |
+| 12b | VS portraits: Inferno Tengu, Titan Samurai, Death Itself, and Aizumi with open eyes | game heads on black | ready, next |
 
 Japanese and Korean players keep the typed lettering, as TODOME already does. The typed words stay as the fallback if a picture fails to load.
 
@@ -264,6 +264,25 @@ BOTTOM ROW, left to right:
 4. STORM DAIMYO: a stern lord in dark steel armor with a crescent horned helmet, white glowing eyes behind an iron mask, a wind-torn cloak, white and violet lightning behind him.
 5. VOID RONIN: a masterless swordsman in a wide torn straw hat, his face lost in pure black shadow with only two thin violet eyes showing, ragged dark scarf, a swirling black hole behind him.
 6. GHOST EMPEROR: a skull-faced dead emperor with long flowing white hair, a tall broken golden crown, pale glowing eyes, tattered royal robes, cold grey ghost mist behind him.
+
+No words, letters, numbers, labels, borders or frames.
+```
+
+## 12b. Last portraits
+Attach portraits2-reference.jpg:
+
+```
+The top row of the attached image shows three finished portraits from my samurai game. The bottom row shows rough versions of three bosses: a tengu, a giant and a skeleton. Make four new finished portraits in exactly the same style as the top row: dramatic hand-painted dark fantasy ink comic art, strong black shadows, rim light, rich texture.
+
+One image, 1024x1024: a grid of four equal square portraits, two across and two down, each 512x512, edge to edge with no gaps, borders or frames. Each portrait is a close-up of the head and shoulders filling its square, with the face clear and centered. Each has its own dark painted background.
+
+TOP ROW, left to right:
+1. INFERNO TENGU, facing LEFT: a demon with a blood red face, a very long red nose, furious glowing orange eyes, a wild mane of black and burning feathers, black feathered shoulders, a storm of embers and orange fire behind him.
+2. TITAN SAMURAI, facing LEFT: a huge ancient warrior with a thick grey beard, a scarred weathered face, a cracked stone-colored helmet with one broken horn, massive battered shoulder armor, cold pale eyes, a stormy mountain and falling rocks behind him.
+
+BOTTOM ROW, left to right:
+3. DEATH ITSELF, facing LEFT: a skull inside a torn black hood with a broken war helmet over it, glowing violet eyes, ragged black cloth drifting like smoke, a huge pale moon and black crows behind him.
+4. THE HERO, facing RIGHT: the same man as the first picture in the top row, with the same face, scars, short beard, tied black hair and indigo robe, but now his eyes are open and locked on his enemy, jaw set, ready to fight, with warm golden light on his face and a few drifting cherry blossom petals behind him.
 
 No words, letters, numbers, labels, borders or frames.
 ```

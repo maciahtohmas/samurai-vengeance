@@ -2977,10 +2977,12 @@ function _specialMove(){
   return null;
 }
 // VS screen
+// Painted portraits; a boss without one shows its game head. Full names, because the build scripts look for them.
+const VS_ART=['bg/vs-boss1.webp','bg/vs-boss2.webp','bg/vs-boss3.webp','bg/vs-boss4.webp','bg/vs-boss5.webp','bg/vs-boss6.webp','bg/vs-boss7.webp'];
 function _vsSetup(bi,name){
   const img=document.getElementById('vsBossImg'),cv=document.getElementById('vsBossCv');
   document.getElementById('vsBossNm').textContent=String(name||'').toUpperCase();
-  const art={0:'bg/vs-boss1.webp',1:'bg/vs-boss2.webp'}[bi];
+  const art=VS_ART[bi];
   const turn=_vsSetup.turn=(_vsSetup.turn||0)+1;   // a slow download for the last boss must not paint over this one
   cv.style.display='none';
   if(art){img.src=art;img.style.display='';}
@@ -12876,7 +12878,7 @@ const _CODEX_KEY='sv5_codex_seen',_codexPics={};
 function _codexOpen(bi){const g=_gradesGet();return g[bi]!=null||(highestLvl||1)>(bi+1)*10;}
 function _codexPic(bi,cb){
   if(_codexPics[bi])return cb(_codexPics[bi]);
-  const art={0:'bg/vs-boss1.webp',1:'bg/vs-boss2.webp'}[bi];
+  const art=VS_ART[bi];
   if(art){_codexPics[bi]=art;return cb(art);}
   const paint=atl=>{try{const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d');
     x.fillStyle='#120608';x.fillRect(0,0,300,300);
