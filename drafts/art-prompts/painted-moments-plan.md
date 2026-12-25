@@ -9,8 +9,8 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 1 | Second Wind picture: Aizumi forcing himself up off one knee | plain gold SECOND WIND banner | IN THE GAME Dec 24 (bg/cutin-wind.webp) |
 | 2 | Hit words: FINISHER!, PARRY!, PERFECT!, PUNISH!, STAGGERED!, SHIELD BROKEN! | small typed words over each hit | IN THE GAME Dec 24 (bg/words-hit.webp) |
 | 3 | Sparks: small hit, big hit, spray, landing dust, dash streak, gold coin | code-drawn star flash, line sparks, dots and coin | IN THE GAME Dec 24 (bg/fx-hits.webp) |
-| 4 | Big words: SECOND WIND, PHASE II, HE RISES!, FIRST KILL!, FALLEN, VANQUISHED | banner lettering | ready |
-| 5 | Numbers 0 to 9, minus and x | combo counter and damage numbers | after 2 |
+| 4 | Big words: SECOND WIND, PHASE II, HE RISES!, FIRST KILL!, FALLEN, VANQUISHED | banner lettering | IN THE GAME Dec 24 (bg/words-big.webp) |
+| 5 | Numbers 0 to 9, minus and x | combo counter and damage numbers | ready, next |
 | 6 | Special move names: SIDE CUT!, RISING SLASH!, LUNGE!, KI PARRY, SAVED, BLOCKED | the other typed hit words | after 2 |
 | 7 | Ki strike: burst, shockwave, lightning cut and the big kanji | code-drawn full screen Ki move | after 3 |
 | 8 | Flame Blade: flames along the sword and embers | code-drawn fire | after 3 |
@@ -115,6 +115,21 @@ Left column: JUMP THE WAVE, then HE IS BEHIND YOU, then MOVE OFF THE MARKS, then
 Right column: RUN OR PARRY, then PARRY THE GHOSTS, then DASH THROUGH, then JUMP OR PARRY
 
 All of them in warm cream with a thick black ink outline. Solid paint with crisp edges. No glow, haze or shadow on the green. No green in the letters. No other words, pictures or labels.
+```
+
+## 5. Numbers
+Attach lettering-reference.jpg:
+
+```
+The attached picture shows the brush lettering for the word TODOME! in my samurai game. Make a set of numbers in the same hand-painted style, but simpler and bolder, because they appear small on a phone: thick strokes, clear shapes, slightly rough brush edges, no splatters, slightly slanted.
+
+One image, 1536x1024, on a perfectly flat, solid bright green background (#00FF00). Twelve separate pieces in four columns and three rows, each centered in its own equal square with wide empty space around it. Nothing touches another piece or the edge. All the numbers are exactly the same height and the same thickness:
+
+Row 1: 0, 1, 2, 3
+Row 2: 4, 5, 6, 7
+Row 3: 8, 9, a multiply sign shaped like a small x, and a minus sign
+
+All of them in plain warm white with a thick black ink outline. The holes inside 0, 4, 6, 8 and 9 are filled with black ink, not green. Solid paint with crisp edges. No glow, haze or shadow on the green. No other numbers, words, pictures or labels.
 ```
 
 Prompts for the rest come after these are in the game, so they match how those turn out.

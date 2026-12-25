@@ -324,6 +324,9 @@ canvas{
 
 /* ── RESULTS ── */
 .rtitle{font-family:'Cinzel Decorative',serif;font-size:clamp(22px,8vw,60px);text-align:center;letter-spacing:.06em;margin-bottom:clamp(10px,3vh,22px);}
+#lcTitle.art{font-size:0;letter-spacing:0;width:min(74vw,330px,56vh);aspect-ratio:362/138;margin-inline:auto;background:url(bg/words-big.webp) 85.75% 97.29%/218.23% auto no-repeat;filter:none;}
+.go-ttl.art{width:min(74vw,330px);aspect-ratio:363/147;padding:0;background:url(bg/words-big.webp) 0 100%/217.63% auto no-repeat}
+.go-ttl.art::before,.go-ttl.art span{display:none}
 .rtitle.defeat{color:#ef4444;filter:drop-shadow(0 0 25px rgba(239,68,68,.5));}
 .rtitle.victory{background:linear-gradient(180deg,#fff8e0,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 25px rgba(251,191,36,.4));}
 .rstats{text-align:center;color:rgba(255,255,255,.4);font-size:clamp(12px,2.2vw,12px);letter-spacing:.2em;margin-bottom:clamp(14px,3.5vh,26px);}
@@ -2802,6 +2805,7 @@ function _todomeEnd(ok){
   } else {
     e._todomeFailed=true;e.hp=Math.max(1,Math.round(e.maxHp*.12));
     try{_clipAbort();}catch(err){}
+    e.sigT=Math.max(e.sigT||0,62);   // HE RISES! is read before he names his next move
     addFloat(e.x+e.w/2,e.y-30,'HE RISES!','#ef4444');
     P.vx=P.x<e.x?-12:12;P.vy=-6;shake(18);
     try{_count('fight',{k:'todome_fail'});}catch(err){}
@@ -2862,9 +2866,10 @@ function _drawCutin(g,W,H){
       let gr=g.createLinearGradient(ix,0,ix+fw,0);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(ix-2,cy-bh/2,fw+2,bh);
       gr=g.createLinearGradient(ix+iw,0,ix+iw-fw,0);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(ix+iw-fw,cy-bh/2,fw+2,bh);}
     if(o.say&&t>140){   // words on the dark side of the picture; stacked, so they stay big on a phone
-      const q=ease((t-140)/160),x=Math.min(W*.765,W/2+im.width*s/z*.275),mw=Math.min(W-x-8,im.width*s/z*.2)*2,L=window._svLang?[o.say[0]]:o.say[0].split(' '),n=L.length;
+      const q=ease((t-140)/160),x=Math.min(W*.765,W/2+im.width*s/z*.275),mw=Math.min(W-x-8,im.width*s/z*.2)*2,L=window._svLang?[o.say[0]]:o.say[0].split(' '),n=L.length,A=_pwz.ok&&!window._svLang;
       g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.globalAlpha=q;const sz=bf*.21*(1+.5*(1-q));
-      L.forEach((w,i)=>{const y=cy+(i-(n-1)/2)*bf*.23-bf*.07;_fitFont(g,'900 #px "Cinzel Decorative","Cinzel",Georgia,serif',Math.round(sz),w,mw);
+      if(A)_bigArt(g,o.say[0],x,cy-bf*.08,Math.min(mw*1.12,bf*.98)*(1+.35*(1-q)));
+      else L.forEach((w,i)=>{const y=cy+(i-(n-1)/2)*bf*.23-bf*.07;_fitFont(g,'900 #px "Cinzel Decorative","Cinzel",Georgia,serif',Math.round(sz),w,mw);
         g.lineWidth=6;g.strokeStyle='#000';g.strokeText(w,x,y);g.fillStyle='#ffd166';g.fillText(w,x,y);});
       _fitFont(g,'700 #px "Cinzel",Georgia,serif',Math.round(Math.max(13,bf*.085)),o.say[1],mw);
       g.lineWidth=4;g.strokeText(o.say[1],x,cy+bf*(n>1?.24:.14));g.fillStyle='#fdf0cf';g.fillText(o.say[1],x,cy+bf*(n>1?.24:.14));g.globalAlpha=1;}
@@ -2930,9 +2935,10 @@ function _drawFight(){
     const inA=Math.min(1,B.t/8),out=B.t>75?Math.max(0,1-(B.t-75)/20):1,sc=1+Math.max(0,1-B.t/8)*.6;
     g.save();g.globalAlpha=out;g.translate(W/2,H*.3);g.scale(sc,sc);g.textAlign='center';g.textBaseline='middle';
     g.fillStyle=`rgba(0,0,0,${.45*inA})`;g.fillRect(-W,-H*.09,W*2,H*.2);
+    if(!_bigArt(g,B.text,0,-H*.012,Math.min(W*.8,H*.45))){
     _fitFont(g,'900 #px "Cinzel Decorative","Cinzel",Georgia,serif',Math.round(H*.1),B.text,W*.88);
     g.lineWidth=6;g.strokeStyle='#000';g.strokeText(B.text,0,0);
-    g.fillStyle='#fbbf24';g.shadowColor='#ffb020';g.shadowBlur=22;g.fillText(B.text,0,0);g.shadowBlur=0;
+    g.fillStyle='#fbbf24';g.shadowColor='#ffb020';g.shadowBlur=22;g.fillText(B.text,0,0);g.shadowBlur=0;}
     if(B.sub){_fitFont(g,'700 #px "Cinzel",Georgia,serif',Math.round(H*.04),B.sub,W*.9);g.fillStyle='#fde68a';g.fillText(B.sub,0,H*.075);}
     g.restore();
     if(B.t>95)_banner=null;
@@ -5133,7 +5139,7 @@ function update(){
     try{_assistCleared();}catch(e){}
     if(lvl===1&&_hintsSafe){_tutMarkDone();_hintsSafe=false;}
     try{_returnLine();_a2hsMaybe();}catch(e){}
-    document.getElementById('lcTitle').textContent=lvl%10===0?'BOSS VANQUISHED':'ENEMIES VANQUISHED';
+    {const T=document.getElementById('lcTitle');T.textContent=lvl%10===0?'BOSS VANQUISHED':'ENEMIES VANQUISHED';T.classList.toggle('art',_pwz.ok&&!window._svLang);}
     document.getElementById('lcStats').textContent=`Stage ${lvl} · ${lvlCoins} Coins · Best Combo ×${maxCombo}`;
     try{_bossGrade();}catch(e){}
     try{_clearStats();}catch(e){}
@@ -5543,7 +5549,7 @@ function _sigStart(e,cfg){
   const S=SIGS[id];
   // The first two times a player meets a move, say how to answer it. Combat
   // words share one slot and wipe each other, so a warning gets its own.
-  _sigTips[id]=(_sigTips[id]||0)+1;
+  _sigTips[id]=(_sigTips[id]||0)+1;floats=floats.filter(f=>!BIG_WORDS[f.text]);
   _bossMsg={e,n:S.n,c:S.c,tip:_sigTips[id]<=2?S.tip:'',life:S.tell+50,max:S.tell+50};
   try{sfx.special();}catch(err){}
 }
@@ -6667,10 +6673,10 @@ function drawGame(){
   {const w=floats.find(f=>f.next&&f.maxLife-f.life>=WORD_TURN);if(w){const n=w.next;floats=floats.filter(f=>f!==w);if(P.punishT>0)addFloat(n.x,n.y,n.v,n.c);}}
   floats.forEach(f=>{
     const prog=1-f.life/f.maxLife;const fy=f.y-prog*60;
-    const q=f.word&&_pwd.ok&&!window._svLang&&HIT_WORDS[f.text];
+    const big=f.word&&_pwz.ok&&BIG_WORDS[f.text],q=!window._svLang&&(big||f.word&&_pwd.ok&&HIT_WORDS[f.text]);
     if(q){   // painted: slams in big, settles, drifts up a little
-      const a=f.maxLife-f.life,z=.29*(1+.55*Math.pow(1-Math.min(1,a/7),2)),w=q[2]*z,h=q[3]*z,x=Math.max(w/2+4,Math.min(VW-w/2-4,f.x));
-      gx.shadowBlur=0;gx.globalAlpha=Math.min(f.life/16,1,(a+1)/3);gx.drawImage(_pwd.img,q[0],q[1],q[2],q[3],x-w/2,Math.max(h/2+4,f.y-6-prog*26)-h/2,w,h);f.life--;return;
+      const a=f.maxLife-f.life,z=(big?.44:.29)*(1+.55*Math.pow(1-Math.min(1,a/7),2)),w=q[2]*z,h=q[3]*z,x=Math.max(w/2+4,Math.min(VW-w/2-4,f.x));
+      gx.shadowBlur=0;gx.globalAlpha=Math.min(f.life/16,1,(a+1)/3);gx.drawImage(big?_pwz.img:_pwd.img,q[0],q[1],q[2],q[3],x-w/2,Math.max(h/2+4,f.y-6-prog*26)-h/2,w,h);f.life--;return;
     }
     gx.globalAlpha=Math.min(f.life/18,1);gx.fillStyle=f.color;
     gx.font=`700 ${f.size||17}px Cinzel,serif`;gx.textAlign='center';
@@ -7265,6 +7271,9 @@ const _pwb={img:null,ok:false};   // painted boss warnings, English only
 const BOSS_WORDS={'GROUND SLAM':[0,0,316,86],'SHADOW STEP':[320,0,320,79],'BLOOD RAIN':[0,90,320,85],'SERPENT COIL':[324,90,326,78],'THUNDER BLADES':[0,179,329,76],'VOID PULL':[333,179,301,85],'ROYAL GHOSTS':[0,268,330,77],'FIRE MARCH':[334,268,311,86],'TITAN CHARGE':[0,358,354,92],'!':[358,358,70,103]};
 const _pwt={img:null,ok:false};   // painted boss tips, English only
 const TIP_WORDS={'Jump the wave':[0,0,280,62],'He is behind you':[284,0,288,59],'Move off the marks':[0,66,297,61],'Parry the coil':[301,66,294,64],'Keep moving':[0,134,283,66],'Run or parry':[287,134,274,65],'Parry the ghosts':[0,204,281,62],'Dash through':[285,204,281,62],'Jump or parry':[0,270,286,64]};
+const _pwz={img:null,ok:false};   // painted big moments, English only
+const BIG_WORDS={'SECOND WIND':[0,0,336,182],'PHASE II':[340,0,362,137],'HE RISES!':[0,186,366,133],'FIRST KILL!':[370,186,358,129],'FALLEN':[0,323,363,147],'VANQUISHED':[367,323,362,138]};
+function _bigArt(g,t,x,y,w){const q=_pwz.ok&&!window._svLang&&BIG_WORDS[t];if(!q)return 0;const h=w*q[3]/q[2];g.drawImage(_pwz.img,q[0],q[1],q[2],q[3],x-w/2,y-h/2,w,h);return h;}
 const _pwd={img:null,ok:false};   // painted hit words, English only
 const HIT_WORDS={'FINISHER!':[0,0,369,146],'PARRY!':[373,0,343,144],'PERFECT!':[0,150,376,148],'PUNISH!':[380,150,353,154],'STAGGERED!':[0,308,393,124],'SHIELD BROKEN!':[397,308,330,172]};
 const _pss={img:null,ok:false};   // six painted brush arcs: warn, now, light, heavy, ninja, boss
@@ -7282,7 +7291,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
+  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
   for(const n of ['hp','ki','combo','boss','icons'])one({},'bg/hud-'+n+'.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
@@ -10054,7 +10063,7 @@ function _goPlate(){
   const k=_goShape();_goWant(k);
   const on=!!(k&&_goImgs[k].ok);
   const g=document.getElementById('goScreen');
-  if(g){g.classList.toggle('plate',on);g.classList.toggle('tall',on&&k==='u');}
+  if(g){g.querySelector('.go-ttl').classList.toggle('art',_pwz.ok&&!window._svLang);g.classList.toggle('plate',on);g.classList.toggle('tall',on&&k==='u');}
   return on?k:'';
 }
 addEventListener('resize',()=>{const g=document.getElementById('goScreen');if(g&&g.classList.contains('active'))try{_goFill();}catch(e){}});
