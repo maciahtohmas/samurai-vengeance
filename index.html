@@ -4233,11 +4233,27 @@ function _flameTick(){
 }
 // Fire along the blade. drawPlayer records the blade's two ends in device
 // pixels; drawing here in device space keeps it on the steel at any zoom.
+function _drawBurning(){
+  if(!_pfl.ok)return;const t=performance.now()/1000;
+  enemies.forEach((e,i)=>{
+    if(!(e.burnF>0)||e.hp<=0)return;
+    // smaller on a boss, so his feet and swing can still be read
+    const a=Math.min(1,e.burnF/25)*(e.isBoss?.78:.88),f=Math.floor(t*9+i)%4,q=FLAME_ART.b[f&1],h=e.h*(e.isBoss?.6:.85)*(1+.06*Math.sin(t*17+i)),w=h*q[2]/q[3];
+    gx.save();gx.globalAlpha=a;gx.shadowBlur=0;gx.translate(e.x+e.w/2,e.y+e.h+2);if(f>1)gx.scale(-1,1);
+    gx.drawImage(_pfl.img,q[0],q[1],q[2],q[3],-w/2,-h,w,h);gx.restore();
+  });
+}
 function _drawFlameBlade(){
   if(_flameF<=0||!P._bladeDev)return;
   const [x0,y0,x1,y1]=P._bladeDev,t=performance.now()/1000;
   const fade=Math.min(1,_flameF/60),lowFx=typeof _lowFx!=='undefined'&&_lowFx;
   const L=Math.hypot(x1-x0,y1-y0),n=lowFx?7:13,base=L/6;
+  if(_pfl.ok){   // painted: sits on the steel, tall by the guard, thin at the tip, always licking upward
+    const q=FLAME_ART.s[Math.floor(t*11)%4],k=.55+.45*fade,h=L*q[3]/q[2]*2*k*(1+.07*Math.sin(t*23));
+    gx.save();gx.setTransform(1,0,0,1,0,0);gx.shadowBlur=0;gx.globalAlpha=Math.min(1,fade*1.4);
+    gx.translate(x0,y0);gx.rotate(Math.atan2(y1-y0,x1-x0));if(x1<x0)gx.scale(1,-1);
+    gx.drawImage(_pfl.img,q[0],q[1],q[2],q[3],-L*.04,-h*.95,L*1.1,h);gx.restore();return;
+  }
   gx.save();gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='lighter';
   for(let i=0;i<n;i++){
     const u=i/(n-1),x=x0+(x1-x0)*u,y=y0+(y1-y0)*u;
@@ -5554,11 +5570,12 @@ function _drawBossMsg(){
   const m=_bossMsg;
   if(m){
     if(m.life--<=0||m.e.hp<=0||!enemies.includes(m.e))_bossMsg=null;
-    else{gx.globalAlpha=Math.min(1,m.life/14);const x=m.e.x+m.e.w/2,y=Math.max(VW>VH?122/WZ:m.tip?46:26,m.e.y-(m.tip?60:40));   // sideways, keep clear of the boss bar
+    else{gx.globalAlpha=Math.min(1,m.life/14);const x=m.e.x+m.e.w/2,y=Math.max(VW>VH?146/WZ:m.tip?46:26,m.e.y-(m.tip?60:40));   // sideways, keep clear of the boss bar
+      m.box={x:Math.max(80,Math.min(VW-80,x)),w:165,top:y-32,bot:y+(m.tip?36:14)};
       const a=m.max-m.life;if(!art(m.n,x,y-9,.52*(1+.4*Math.pow(1-Math.min(1,a/7),2))))say(m.n,x,y,20,m.c);if(m.tip&&!art(m.tip,x,y+20,.46,1))say(m.tip,x,y+20,16,'#fde68a');}
   }
   for(const e of enemies)if(e.isBoss&&e.hp>0&&e.sw&&!e.sig&&!(e.stun>0)){
-    const WU=e.phase===2?26:36;if(e.swT>=WU-SW_CUE&&e.swT<=WU+4){gx.globalAlpha=1;const X=e.x+e.w/2+e.face*46;if(!art('!',X,e.y+2,.56*(1+.5*Math.max(0,1-(e.swT-WU+SW_CUE)/6))))say('!',X-e.face*6,e.y+14,34,'#ff5a4a');}}
+    const WU=e.phase===2?26:36;if(e.swT>=WU-SW_CUE&&e.swT<=WU+4){gx.globalAlpha=1;if(_bossMsg&&_bossMsg.e===e)_bossMsg=null;/* the swing is now; the old warning goes */const X=e.x+e.w/2+e.face*46;if(!art('!',X,e.y+2,.56*(1+.5*Math.max(0,1-(e.swT-WU+SW_CUE)/6))))say('!',X-e.face*6,e.y+14,34,'#ff5a4a');}}
   gx.restore();
 }
 // Frames before the end of a boss's wind-up that the "!" and its sound come.
@@ -6641,7 +6658,7 @@ function drawGame(){
     drawPlayer();
     enemies.forEach(e=>e.isBoss?drawBoss(e):drawEnemy(e));
   },()=>{
-    _drawFlameBlade();_drawHitBlood();
+    _drawBurning();_drawFlameBlade();_drawHitBlood();
     // Hit flash: the same figure drawn again, added on top, so only its own
     // pixels light up white-hot for a few frames. Works on every browser
     // (canvas filters do not on older Safari).
@@ -6705,33 +6722,6 @@ function drawGame(){
 
   // Time-stop distortion
   if(tStop>0){gx.fillStyle=`rgba(80,120,255,${(tStop/75)*.14})`;gx.fillRect(0,0,W,H);}
-
-  // Float numbers
-  {const w=floats.find(f=>f.next&&f.maxLife-f.life>=WORD_TURN);if(w){const n=w.next;floats=floats.filter(f=>f!==w);if(P.punishT>0)addFloat(n.x,n.y,n.v,n.c);}}
-  floats.forEach(f=>{
-    const prog=1-f.life/f.maxLife;const fy=f.y-prog*60;
-    const big=f.word&&_pwz.ok&&BIG_WORDS[f.text],mv=f.word&&_pmv.ok&&MOVE_WORDS[f.text.replace(/ \d\/\d$/,'')],q=!window._svLang&&(big||mv||f.word&&_pwd.ok&&HIT_WORDS[f.text]);
-    if(q){   // painted: slams in big, settles, drifts up a little
-      const a=f.maxLife-f.life,z=(big?.44:mv?.33:.29)*(1+.55*Math.pow(1-Math.min(1,a/7),2)),w=q[2]*z,h=q[3]*z,x=Math.max(w/2+4,Math.min(VW-w/2-4,f.x));
-      gx.shadowBlur=0;gx.globalAlpha=Math.min(f.life/16,1,(a+1)/3);const y=Math.max(h/2+4,f.y-6-prog*26);
-      gx.drawImage(big?_pwz.img:mv?_pmv.img:_pwd.img,q[0],q[1],q[2],q[3],x-w/2,y-h/2,w,h);
-      if(mv&&_pnm.ok&&/\d$/.test(f.text)){   // BLOCKED 1/3: the slash is the minus sign, tilted
-        const d=f.text.slice(-3),X=x,Y=y-h*.92,H=h*.72;_drawNum(gx,d[0],X-H*.9,Y,H,f.color);_drawNum(gx,d[2],X+H*.9,Y,H,f.color);
-        gx.save();gx.translate(X,Y);gx.rotate(-.8);_drawNum(gx,'-',0,0,H*1.9,f.color);gx.restore();
-      }
-      f.life--;return;
-    }
-    if(!f.word&&_pnm.ok&&/^-?\d+$/.test(f.text)){   // painted damage
-      const a=f.maxLife-f.life,h=(f.color==='#fff0c4'?27:21)*(1+.5*Math.pow(1-Math.min(1,a/6),2));
-      gx.shadowBlur=0;gx.globalAlpha=Math.min(f.life/18,1);_drawNum(gx,f.text,f.x,fy-5,h,f.color);f.life--;return;
-    }
-    gx.globalAlpha=Math.min(f.life/18,1);gx.fillStyle=f.color;
-    gx.font=`700 ${f.size||17}px Cinzel,serif`;gx.textAlign='center';
-    gx.shadowBlur=10;gx.shadowColor=f.color;
-    gx.fillText(f.text,f.x,fy);f.life--;
-  });
-  _drawBossMsg();
-  gx.globalAlpha=1;gx.shadowBlur=0;gx.textAlign='left';
 
   // Undo the screen-shake translate. Must restore the DPR scale, not the
   // identity — resetting to 1 here would silently un-scale every frame
@@ -6803,6 +6793,30 @@ function drawGame(){
       gx.restore();
     });
   }
+  // Drawn after the sparks, so the words stay readable
+  // Float numbers
+  {const w=floats.find(f=>f.next&&f.maxLife-f.life>=WORD_TURN);if(w){const n=w.next;floats=floats.filter(f=>f!==w);if(P.punishT>0)addFloat(n.x,n.y,n.v,n.c);}}
+  _layFloats();
+  floats.forEach(f=>{
+    const a=f.maxLife-f.life,x=f._x,y=f._y;gx.shadowBlur=0;
+    if(f._art){   // painted: slams in big, settles, drifts up a little
+      const [im,q]=f._art,k=1+.55*Math.pow(1-Math.min(1,a/7),2),w=f._w*k,h=f._wh*k,yy=y+(f._h-f._wh)/2;
+      gx.globalAlpha=Math.min(f.life/16,1,(a+1)/3);gx.drawImage(im,q[0],q[1],q[2],q[3],x-w/2,yy-h/2,w,h);
+      if(f._h>f._wh){   // BLOCKED 1/3: the slash is the minus sign, tilted
+        const d=f.text.slice(-3),Y=yy-f._wh*.92,H=f._wh*.72;_drawNum(gx,d[0],x-H*.9,Y,H,f.color);_drawNum(gx,d[2],x+H*.9,Y,H,f.color);
+        gx.save();gx.translate(x,Y);gx.rotate(-.8);_drawNum(gx,'-',0,0,H*1.9,f.color);gx.restore();
+      }
+    }else if(f._num){
+      gx.globalAlpha=Math.min(f.life/18,1);_drawNum(gx,f.text,x,y,f._h*(1+.3*Math.pow(1-Math.min(1,a/6),2)),f.color);
+    }else{
+      gx.globalAlpha=Math.min(f.life/18,1);gx.fillStyle=f.color;
+      gx.font=`700 ${f.size||17}px Cinzel,serif`;gx.textAlign='center';
+      gx.shadowBlur=10;gx.shadowColor=f.color;gx.fillText(f.text,x,y+f._h*.3);
+    }
+    f.life--;
+  });
+  _drawBossMsg();
+  gx.globalAlpha=1;gx.shadowBlur=0;gx.textAlign='left';
   gx.setTransform(DPR*WZ,0,0,DPR*WZ,0,0);
 }
 
@@ -7325,6 +7339,8 @@ const _pmv={img:null,ok:false};   // painted move names, English only
 const MOVE_WORDS={'HIT COMBO':[0,0,304,84],'Side Cut!':[308,0,310,84],'RISING SLASH!':[622,0,313,75],'LUNGE!':[0,88,277,78],'FLAME BLADE':[281,88,312,74],'KI PARRY':[597,88,290,91],'SAVED':[0,183,265,90],'BLOCKED':[269,183,291,84],'KI NOT READY':[564,183,296,78]};
 const _pki={img:null,ok:false};   // painted Ki strike
 const KI_ART={burst:[0,0,560,395],ring:[564,0,480,480],cut:[0,484,620,124],ki:[714,484,330,272]};
+const _pfl={img:null,ok:false};   // painted Flame Blade: four sword frames, two for a burning enemy
+const FLAME_ART={s:[[0,0,360,108],[364,0,360,109],[0,112,360,103],[364,112,360,98]],b:[[730,0,135,160],[730,170,141,160]]};
 const _pnm={img:null,ok:false};   // painted numbers, white so each use can tint them
 const NUM_ART={'0':[0,80],'1':[83,56],'2':[142,86],'3':[231,78],'4':[312,83],'5':[398,79],'6':[480,74],'7':[557,75],'8':[635,77],'9':[715,69],'x':[787,72],'-':[862,80]},_numTints=new Map();
 function _numSheet(c){
@@ -7372,7 +7388,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pmv,'bg/words-moves.webp');one(_pki,'bg/fx-ki.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
+  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pmv,'bg/words-moves.webp');one(_pki,'bg/fx-ki.webp');one(_pfl,'bg/fx-flame.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
   for(const n of ['hp','ki','combo','boss','icons'])one({},'bg/hud-'+n+'.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};
@@ -10751,6 +10767,32 @@ function _drawFog(ctx,W,H,haze){
   ctx.restore();
 }
 const WORD_TURN=20;
+// Everything that pops up in a fight gets its own space: the newest number
+// sits lowest, older ones ride above it, and the word goes on top. The boss's
+// warning and the boss bar are a ceiling; the whole stack stays under them.
+function _layFloats(){
+  const items=floats.filter(f=>!f.word).reverse().concat(floats.filter(f=>f.word)),placed=[];
+  const gap=(p,x,w)=>Math.abs(p.x-x)<(p.w+w)/2-3;
+  items.forEach(f=>{
+    const prog=1-f.life/f.maxLife,en=!window._svLang;let y;
+    f._art=null;f._num=false;
+    if(f.word){
+      const mv=en&&_pmv.ok&&MOVE_WORDS[f.text.replace(/ \d\/\d$/,'')],big=en&&_pwz.ok&&BIG_WORDS[f.text],hit=en&&_pwd.ok&&HIT_WORDS[f.text],q=big||mv||hit;
+      if(q){const z=big?.44:mv?.33:.29;f._art=[big?_pwz.img:mv?_pmv.img:_pwd.img,q];f._w=q[2]*z;f._wh=q[3]*z;f._h=f._wh*(mv&&_pnm.ok&&/\d$/.test(f.text)?1.8:1);}
+      y=f.y-6-prog*26;
+    }else{f._num=_pnm.ok&&/^-?\d+$/.test(f.text);y=f.y-5-prog*60;if(f._num){f._h=f.color==='#fff0c4'?27:21;f._w=_drawNum(null,f.text,0,0,f._h);}}
+    if(!f._art&&!f._num){const c=/[^\x00-\xff]/.test(f.text)?1:.72;f._h=(f.size||17)*1.25;f._w=f.text.length*(f.size||17)*c;}
+    const right=combo>=3&&VW>VH&&y<165/WZ?185/WZ:4;   // sideways, leave the combo counter its corner
+    f._x=Math.max(f._w/2+4,Math.min(VW-f._w/2-right,f.x));
+    const base=y;
+    placed.sort((a,b)=>b.y-a.y).forEach(p=>{if(gap(p,f._x,f._w)&&Math.abs(p.y-y)<(p.h+f._h)/2)y=p.y-(p.h+f._h)/2-1;});
+    placed.push({f,x:f._x,w:f._w,h:f._h,y,base});
+  });
+  const m=_bossMsg&&_bossMsg.life>0&&_bossMsg.box,bar=VW>VH&&enemies.some(e=>e.isBoss)?{x:VW/2,w:236/WZ,bot:96/WZ}:null,hud=VW>VH?28/WZ:4;
+  let down=0;
+  placed.forEach(p=>{let top=hud;if(bar&&gap(bar,p.x,p.w))top=Math.max(top,bar.bot);if(m&&gap(m,p.x,p.w)&&p.y+p.h/2>m.top)top=Math.max(top,m.bot);down=Math.max(down,top-(p.y-p.h/2));});
+  placed.forEach(p=>{const o=p.y+down-p.base,f=p.f;f._oy=f._oy===undefined?o:f._oy+(o-f._oy)*.8;f._y=p.base+f._oy;});
+}
 function addFloat(x,y,v,c){
   const text=typeof v==='number'?(v>0?'+'+v:String(v)):v;
   const word=typeof v==='string'&&!/^[-+]?\d+$/.test(v);

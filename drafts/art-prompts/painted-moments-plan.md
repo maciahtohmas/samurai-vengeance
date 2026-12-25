@@ -13,8 +13,8 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 5 | Numbers 0 to 9, minus and x | combo counter and damage numbers | IN THE GAME Dec 24 (bg/numbers.webp) |
 | 6 | Special move names: SIDE CUT!, RISING SLASH!, LUNGE!, KI PARRY, SAVED, BLOCKED, FLAME BLADE, KI NOT READY, HIT COMBO | the other typed hit words | IN THE GAME Dec 24 (bg/words-moves.webp) |
 | 7 | Ki strike: burst, shockwave, lightning cut and the big kanji | code-drawn full screen Ki move | IN THE GAME Dec 24 (bg/fx-ki.webp) |
-| 8 | Flame Blade: flames along the sword and embers | code-drawn fire | ready, next |
-| 9 | Lunge streak, Phase II burst, danger flash on a weapon tip | code-drawn versions | after 3 |
+| 8 | Flame Blade: flames along the sword and embers | code-drawn fire | IN THE GAME Dec 24 (bg/fx-flame.webp) |
+| 9 | Lunge streak, Phase II burst, danger flash on a weapon tip, and the plain round boss shots (Shadow Twin, Blood Shogun, Storm Daimyo, Void Ronin) | code-drawn versions | ready, next |
 | 10 | Boss warnings: the nine move names and the "!" (Maciah asked Dec 24; make these right after the sparks) | typed warnings over the boss | IN THE GAME Dec 24 (bg/words-boss.webp) |
 | 10b | Boss tips: the nine short lines that say how to answer a move | typed tips under the warning | IN THE GAME Dec 24 (bg/words-tips.webp) |
 | 11 | VS emblem and two portrait frames | plain VS and thin boxes | after 4 |
@@ -175,6 +175,28 @@ ROWS 1 AND 2: four frames of the same SWORD FIRE, for fire burning along a sword
 ROW 3: two frames of BODY FIRE, for an enemy who is burning. Each one is a loose upright cluster of separate flame tongues, about as wide as it is tall, with gaps between the tongues so the enemy can be seen through it, and a few embers above.
 
 Solid paint with crisp edges. No glow, haze or smoke fading onto the green. No words, letters, numbers or labels. No sword, people or ground.
+```
+
+## 9. Last effects and boss shots
+Attach energy-reference.jpg:
+
+```
+The attached picture shows painted effects from my samurai game. Make a sheet of seven new effects in the same hand-painted ink comic style: sharp brush strokes, torn edges, crisp ink outlines.
+
+One image, 1536x1024, on a perfectly flat, solid bright green background (#00FF00). Seven separate pieces with wide empty space around each one. Nothing touches another piece or the edge.
+
+TOP ROW, three pieces:
+1. LUNGE: a long, thin, straight sword thrust streak pointing RIGHT. A needle-sharp white-hot tip on the right, gold along its length, breaking into dry brush lines on the left.
+2. RAGE BURST: a violent round burst of deep red and black energy exploding from the center, with a bright red-orange heart, long uneven jagged spikes and black ink splinters flying out.
+3. WARNING GLINT: a sharp four-pointed star flash of light on steel, with a long vertical and a long horizontal point, white-hot in the middle and warm gold at the tips.
+
+BOTTOM ROW, four round energy balls, all the same size, each one swirling so it looks alive when it spins:
+4. SHADOW: a ball of black and violet smoke-like brush strokes with a bright violet rim and a glowing violet eye of light in the middle.
+5. BLOOD: a churning ball of dark red blood with bright red highlights and a few droplets flying off its edge.
+6. STORM: a ball of crackling white and pale violet lightning with jagged bolts breaking out of its edge.
+7. VOID: a pure black hole in the center, surrounded by a bright, thin, torn ring of violet and white energy being pulled inward.
+
+Solid paint with crisp edges. No glow, haze or smoke fading onto the green. No green in the paint. No words, letters, numbers or labels. No people or weapons.
 ```
 
 Prompts for the rest come after these are in the game, so they match how those turn out.
