@@ -17,7 +17,9 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 9 | Lunge streak, Phase II burst, danger flash on a weapon tip, and the plain round boss shots (Shadow Twin, Blood Shogun, Storm Daimyo, Void Ronin) | code-drawn versions | IN THE GAME Dec 24 (bg/fx-energy.webp) |
 | 10 | Boss warnings: the nine move names and the "!" (Maciah asked Dec 24; make these right after the sparks) | typed warnings over the boss | IN THE GAME Dec 24 (bg/words-boss.webp) |
 | 10b | Boss tips: the nine short lines that say how to answer a move | typed tips under the warning | IN THE GAME Dec 24 (bg/words-tips.webp) |
-| 11 | VS emblem, two portrait frames, two button plates | plain VS, thin boxes, flat buttons | ready, next |
+| 11 | VS emblem, two portrait frames, two button plates | plain VS, thin boxes, flat buttons | IN THE GAME Dec 24 (bg/vs-frame-*.webp, vs-emblem.webp, btn-*.webp; the button plates are on every screen) |
+| 13 | Boss names (10) | plain red type on the VS screen | ready, next |
+| 14 | Grades S to D and PAUSED | plain type, the A is blue | after 13 |
 | 12 | New boss portraits matching the new bodies | old helmet icons | after the bosses |
 
 Japanese and Korean players keep the typed lettering, as TODOME already does. The typed words stay as the fallback if a picture fails to load.
@@ -217,6 +219,31 @@ BOTTOM ROW, two wide button plates, each about five times wider than it is tall,
 5. DARK PLATE: the same shape in dark iron with thin dull gold trim. The middle is smooth and completely blank.
 
 The frame borders are about one tenth as thick as the frame is wide, with straight inner edges. Solid paint with crisp edges. No glow, haze or shadow on the green. No green in the paint. No other words, numbers or labels. No people.
+```
+
+## 13. Boss names
+Attach lettering-reference.jpg:
+
+```
+The attached picture shows painted lettering from my samurai game. Make a new sheet in exactly the same lettering style: bold slashed brush letters, torn edges, thick black ink outline.
+
+One image, 1536x1024, on a perfectly flat, solid bright green background (#00FF00). Ten separate names in two columns and five rows, all the same letter height, each name on ONE line, with wide empty space around each one. Nothing touches another name or the edge. All letters are fiery red with darker blood red brush texture inside.
+
+LEFT COLUMN, top to bottom:
+IRON ONI
+SHADOW TWIN
+BLOOD SHOGUN
+JADE SERPENT
+STORM DAIMYO
+
+RIGHT COLUMN, top to bottom:
+VOID RONIN
+GHOST EMPEROR
+INFERNO TENGU
+TITAN SAMURAI
+DEATH ITSELF
+
+Spell every name exactly as written. Solid paint with crisp edges. No glow, haze or shadow on the green. No green in the paint. No pictures, no other words, numbers or labels.
 ```
 
 Prompts for the rest come after these are in the game, so they match how those turn out.

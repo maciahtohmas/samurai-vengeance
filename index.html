@@ -367,6 +367,27 @@ canvas{
 @keyframes vsInR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes vsX{from{opacity:0;transform:scale(2.2)}to{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.vs-card,.vs-x{animation:none}}
+/* Painted VS screen and button plates. html.uiart is set once the pictures are
+   in, so a failed download leaves the plain version above. */
+.uiart .vs-row{gap:clamp(2px,1.6vw,18px)}
+.uiart .vs-pic{position:relative;width:min(33vw,clamp(112px,31vh,164px));aspect-ratio:360/410;filter:drop-shadow(0 6px 16px rgba(0,0,0,.65))}
+.uiart .vs-pic::after{content:'';position:absolute;inset:0;background:url(bg/vs-frame-hero.webp) center/100% 100% no-repeat}
+.uiart .vs-card.r .vs-pic{aspect-ratio:360/399}
+.uiart .vs-card.r .vs-pic::after{background-image:url(bg/vs-frame-boss.webp)}
+.uiart .vs-pic img,.uiart .vs-pic canvas{position:absolute;left:13.5%;top:19.5%;width:72.5%;height:62.5%;border:0;border-radius:0;box-shadow:none}
+.uiart .vs-card.r .vs-pic img,.uiart .vs-card.r .vs-pic canvas{left:17%;top:24.5%;width:66%;height:60%}
+.uiart .vs-x{width:min(23vw,clamp(84px,24vh,124px));aspect-ratio:340/323;background:url(bg/vs-emblem.webp) center/contain no-repeat;font-size:0;text-shadow:none}
+.uiart .rbtn.pri,.uiart .rbtn.sec{background:none;box-shadow:none;border:1px solid transparent;border-image:url(bg/btn-red.webp) 0 92 fill/0 27px stretch;color:#fff3da;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.7)}
+.uiart .rbtn.pri,.uiart .rbtn.sec{padding-left:30px;padding-right:30px;letter-spacing:.13em}
+.uiart #starterP .rbtn,.uiart #seasonP .rbtn{letter-spacing:.06em}
+.uiart #tutP .rbtn{padding-left:9px;padding-right:9px}
+.uiart .rbtn.sec{border-image-source:url(bg/btn-dark.webp);color:rgba(255,240,214,.86)}
+@media (orientation:landscape) and (max-height:500px){
+  .uiart .vs-card span{display:none}
+  .uiart #biBtns{flex-direction:row!important;justify-content:center}
+  .uiart #lcScreen .rbtns{flex-direction:row;width:auto;justify-content:center}
+  .uiart #lcScreen .rbtns .rbtn{width:226px}
+}
 #lcGrade{font:900 clamp(40px,9vh,72px)/1 'Cinzel Decorative','Cinzel',serif;margin:2px 0 8px;display:none;text-shadow:0 0 22px currentColor}
 .bi-story{font-family:Georgia,'Noto Serif JP',serif;font-style:italic;font-size:clamp(13px,2.6vw,17px);line-height:1.45;color:rgba(255,236,200,.85);max-width:min(440px,86vw);text-align:center;margin:0 auto 22px;}
 /* The boss's story line stands in for the tip, so the screen never gets too tall. */
@@ -1904,18 +1925,18 @@ canvas{
   <div class="ov-content">
     <div class="bi-stage">Stage <span id="biStg">10</span> — Boss Encounter</div>
     <div class="vs-row">
-      <div class="vs-card"><img src="bg/vs-aizumi.webp" alt="Aizumi" width="150" height="150"><span>AIZUMI</span></div>
+      <div class="vs-card"><div class="vs-pic"><img src="bg/vs-aizumi.webp" alt="Aizumi" width="150" height="150"></div><span>AIZUMI</span></div>
       <div class="vs-x">VS</div>
-      <div class="vs-card r"><img id="vsBossImg" alt="" width="150" height="150" style="display:none"><canvas id="vsBossCv" width="300" height="300"></canvas><span id="vsBossNm">BOSS</span></div>
+      <div class="vs-card r"><div class="vs-pic"><img id="vsBossImg" alt="" width="150" height="150" style="display:none"><canvas id="vsBossCv" width="300" height="300"></canvas></div><span id="vsBossNm">BOSS</span></div>
     </div>
     <div class="bi-name" id="biName">IRON ONI</div>
     <div class="bi-sub" id="biSub">Guardian of the First Gate</div>
     <div class="vs-meta" id="vsMeta"></div>
     <div class="bi-story" id="biStory" style="display:none"></div>
     <div class="bi-hp"><div class="bi-hp-fill"></div></div>
-    <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
-      <button class="rbtn pri" onclick="dismissBoss()" style="width:190px">Begin Battle</button>
-      <button class="rbtn sec" onclick="goMenu()" style="width:190px">Return to Menu</button>
+    <div id="biBtns" style="display:flex;flex-direction:column;gap:10px;align-items:center">
+      <button class="rbtn pri" onclick="dismissBoss()" style="width:226px">Begin Battle</button>
+      <button class="rbtn sec" onclick="goMenu()" style="width:226px">Return to Menu</button>
     </div>
   </div>
 </div>
@@ -2965,10 +2986,10 @@ function _vsSetup(bi,name){
     (function paint(){
       const atl=_bossAtlas[bi]||(tries>=40?_bossAtlas[0]:null);
       if(atl){
-        const p=_bossParts(atl).head,s=Math.min(240/p[2],240/p[3]);
+        const p=_bossParts(atl).head,s=Math.min(292/p[2],292/p[3]);
         const rg=c.createRadialGradient(150,160,10,150,160,170);rg.addColorStop(0,'rgba(160,20,20,.55)');rg.addColorStop(1,'rgba(0,0,0,0)');
         c.fillStyle=rg;c.fillRect(0,0,300,300);
-        c.drawImage(atl,p[0],p[1],p[2],p[3],150-p[2]*s/2,160-p[3]*s/2,p[2]*s,p[3]*s);
+        c.drawImage(atl,p[0],p[1],p[2],p[3],150-p[2]*s/2,150-p[3]*s/2,p[2]*s,p[3]*s);
         try{img.src=cv.toDataURL('image/png');img.style.display='';}catch(e){}
       } else {tries++;setTimeout(paint,100);}
     })();
@@ -7349,7 +7370,9 @@ const _ptg={img:null,ok:false};
 // the splash or menu. They used to start downloading the first time a stage
 // drew them, so on a phone connection the spikes, tengu and backdrops popped
 // in late and the first frame that used each one stuttered while it decoded.
+let _uiArt=[];
 function _preloadArt(){
+  if(!_uiArt.length){let n=0;_uiArt=['vs-frame-hero','vs-frame-boss','vs-emblem','btn-red','btn-dark'].map(f=>{const i=new Image();i.onload=()=>{if(++n===5)document.documentElement.classList.add('uiart');};i.src='bg/'+f+'.webp';return i;});}
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
