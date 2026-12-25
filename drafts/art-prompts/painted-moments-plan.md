@@ -287,4 +287,24 @@ BOTTOM ROW, left to right:
 No words, letters, numbers, labels, borders or frames.
 ```
 
+## 14. Grades and PAUSED
+Attach lettering-reference.jpg:
+
+```
+Use the attached image as the style guide for the lettering: jagged, slashed brush letters with torn edges, rough paint texture and a few flecks of paint.
+
+Paint five separate pieces in exactly that lettering style on one image, 1536x1024, on a perfectly flat solid pure green background (#00FF00), with no gradient, shadow or glow on the green.
+
+TOP HALF: four huge single capital letters in one row, evenly spaced with wide green gaps between them, all the same height, each with a thick black brushed outline:
+1. The letter S in blazing gold with white-hot highlights and small gold flecks. This is the best grade, so make it the most impressive.
+2. The letter A in bright blood red.
+3. The letter B in burnt orange bronze.
+4. The letter C in worn grey steel.
+
+BOTTOM HALF: one word, large and centered, with a thick black brushed outline:
+5. PAUSED in warm ivory white with thin red edges.
+
+Spell PAUSED exactly. Nothing may touch or overlap, and nothing may be cut off by the edges of the image. No green or blue in the letters. No other words, letters, frames, circles or background scenery.
+```
+
 Prompts for the rest come after these are in the game, so they match how those turn out.
