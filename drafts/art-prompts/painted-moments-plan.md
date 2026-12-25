@@ -14,10 +14,10 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 6 | Special move names: SIDE CUT!, RISING SLASH!, LUNGE!, KI PARRY, SAVED, BLOCKED, FLAME BLADE, KI NOT READY, HIT COMBO | the other typed hit words | IN THE GAME Dec 24 (bg/words-moves.webp) |
 | 7 | Ki strike: burst, shockwave, lightning cut and the big kanji | code-drawn full screen Ki move | IN THE GAME Dec 24 (bg/fx-ki.webp) |
 | 8 | Flame Blade: flames along the sword and embers | code-drawn fire | IN THE GAME Dec 24 (bg/fx-flame.webp) |
-| 9 | Lunge streak, Phase II burst, danger flash on a weapon tip, and the plain round boss shots (Shadow Twin, Blood Shogun, Storm Daimyo, Void Ronin) | code-drawn versions | ready, next |
+| 9 | Lunge streak, Phase II burst, danger flash on a weapon tip, and the plain round boss shots (Shadow Twin, Blood Shogun, Storm Daimyo, Void Ronin) | code-drawn versions | IN THE GAME Dec 24 (bg/fx-energy.webp) |
 | 10 | Boss warnings: the nine move names and the "!" (Maciah asked Dec 24; make these right after the sparks) | typed warnings over the boss | IN THE GAME Dec 24 (bg/words-boss.webp) |
 | 10b | Boss tips: the nine short lines that say how to answer a move | typed tips under the warning | IN THE GAME Dec 24 (bg/words-tips.webp) |
-| 11 | VS emblem and two portrait frames | plain VS and thin boxes | after 4 |
+| 11 | VS emblem, two portrait frames, two button plates | plain VS, thin boxes, flat buttons | ready, next |
 | 12 | New boss portraits matching the new bodies | old helmet icons | after the bosses |
 
 Japanese and Korean players keep the typed lettering, as TODOME already does. The typed words stay as the fallback if a picture fails to load.
@@ -197,6 +197,26 @@ BOTTOM ROW, four round energy balls, all the same size, each one swirling so it 
 7. VOID: a pure black hole in the center, surrounded by a bright, thin, torn ring of violet and white energy being pulled inward.
 
 Solid paint with crisp edges. No glow, haze or smoke fading onto the green. No green in the paint. No words, letters, numbers or labels. No people or weapons.
+```
+
+## 11. VS screen
+Attach vs-reference.jpg:
+
+```
+The attached picture shows painted pieces from my samurai game: the boss health bar, the lettering, the round buttons, and the plain screen shown before a boss fight. Make a sheet of five new pieces for that screen, painted in the same style as the health bar and round buttons: dark aged iron, worn gold trim, red silk cord, crisp ink outlines.
+
+One image, 1536x1024, on a perfectly flat, solid bright green background (#00FF00). Five separate pieces with wide empty space around each one. Nothing touches another piece or the edge.
+
+TOP ROW, three pieces:
+1. HERO FRAME: a perfectly square picture frame of aged gold and dark iron, with a small cherry blossom crest at the top center and red cord knots at the two bottom corners. The inside of the frame is an empty square of flat bright green.
+2. The letters "VS" as a bold slashed brush-lettering emblem in fiery gold with a thick black ink edge, and two crossed katana behind the letters. The only letters in the whole image are V and S.
+3. BOSS FRAME: the same size and square shape as the hero frame, but black iron and deep red, with small oni horns and a tiny red oni mask at the top center and jagged spikes at the corners. The inside is an empty square of flat bright green.
+
+BOTTOM ROW, two wide button plates, each about five times wider than it is tall, both the same size:
+4. RED PLATE: a glowing deep red lacquer plate with worn gold trim and a pointed gold cap at each end. The middle is smooth and completely blank.
+5. DARK PLATE: the same shape in dark iron with thin dull gold trim. The middle is smooth and completely blank.
+
+The frame borders are about one tenth as thick as the frame is wide, with straight inner edges. Solid paint with crisp edges. No glow, haze or shadow on the green. No green in the paint. No other words, numbers or labels. No people.
 ```
 
 Prompts for the rest come after these are in the game, so they match how those turn out.
