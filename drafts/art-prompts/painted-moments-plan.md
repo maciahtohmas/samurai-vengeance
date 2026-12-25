@@ -6,7 +6,7 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 
 | # | Image | What it replaces | Prompt |
 |---|---|---|---|
-| 1 | Second Wind picture: Aizumi forcing himself up off one knee | plain gold SECOND WIND banner | ready |
+| 1 | Second Wind picture: Aizumi forcing himself up off one knee | plain gold SECOND WIND banner | IN THE GAME Dec 24 (bg/cutin-wind.webp) |
 | 2 | Hit words: FINISHER!, PARRY!, PERFECT!, PUNISH!, STAGGERED!, SHIELD BROKEN! | small typed words over each hit | ready |
 | 3 | Sparks: small hit, big hit, spray, landing dust, dash streak, gold coin | code-drawn star flash, line sparks, dots and coin | ready |
 | 4 | Big words: SECOND WIND, PHASE II, HE RISES!, FIRST KILL!, FALLEN, VANQUISHED | banner lettering | ready |
