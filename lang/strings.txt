@@ -131,7 +131,7 @@ Close ×|閉じる ×|닫기 ×
 Back|戻る|뒤로
 ⚡ Daily Challenges|⚡ デイリーチャレンジ|⚡ 일일 도전
 New challenges every day at midnight|毎日0時に更新|매일 자정에 새로운 도전
-Complete all 3 for a 🎁 50 coin bonus|3つ全部達成で🎁50コイン|3개를 모두 완료하면 🎁 50코인 보너스
+🎁 Complete all 3 for a 50 coin bonus|3つ全部達成で🎁50コイン|3개를 모두 완료하면 🎁 50코인 보너스
 Skip tutorial|チュートリアルをスキップ|튜토리얼 건너뛰기
 Got it|わかった|알겠다
 Vitality|体力|체력
