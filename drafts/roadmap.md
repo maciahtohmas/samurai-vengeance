@@ -135,5 +135,5 @@ The blue (player) and red (enemy) glows behind fighters are gone; _rimAll draws 
 - Season Pass: consent tick box before checkout, renewal text on the Stripe page, Cancel Season Pass button.
 - Terms rewritten in terms.html and in the game (keep both the same; drafts/tests/season-legal.js checks). Dated 4 January 2027: change the date if the release moves.
 - Flashing lights warning on the opening screen. Screen Shake off now also turns off full-screen flashes.
-- TO DO before release: Maciah turns on the Stripe customer portal login link (cancel at the end of the paid month). Paste the link into SEASON_MANAGE_URL in index.html. Until then the button opens a ready-written email.
+- Done Dec 26: Stripe customer portal is on (cancels at the end of the paid month) and linked in SEASON_MANAGE_URL.
 - TO DO: the in-game news note for the release should say the terms changed.

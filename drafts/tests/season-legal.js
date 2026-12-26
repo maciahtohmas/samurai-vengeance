@@ -11,6 +11,7 @@ await Promise.all([['port',390,844],['se',320,568],['land',844,390],['desk',1280
  if(n==='port'){await p.evaluate(()=>buySeasonPass());await p.waitForTimeout(200);ok('no checkout without the tick',posts===0);
   await p.click('#seasonOk');await p.evaluate(()=>buySeasonPass());await p.waitForTimeout(300);ok('checkout after the tick',posts===1);
   const on=await p.evaluate(()=>{closeP('seasonP');_hasSeason=true;localStorage.setItem('sv5_season',JSON.stringify({expiry:Date.now()+9e8}));openP('seasonP');return [getComputedStyle(seasonAgree).display,seasonCancelBtn.offsetWidth>0,seasonBuyBtn.disabled].join();});ok('subscriber sees cancel, not buy ('+on+')',on==='none,true,true');
+  const go=await p.evaluate(()=>{let u='';window.open=x=>{u=x;};seasonCancelBtn.click();return u;});ok('cancel opens Stripe '+go,go.startsWith('https://billing.stripe.com/p/login/'));
   const g=await p.evaluate(()=>termsP.querySelector('.legal-text').innerText.replace(/\s+/g,' '));await p.goto(U+'/terms');const w2=await p.evaluate(()=>document.querySelector('.wrap').innerText.replace(/\s+/g,' '));
   const parts=g.split(/ (?=\d+\. )/).slice(1).map(x=>x.replace(/^\d+\. [^:]+: /,''));ok('website and in-game terms match ('+parts.length+' sections)',parts.length===12&&parts.every(x=>w2.includes(x.trim())));await p.screenshot({path:O+'/sl-terms.png'});}
  ok(n+' no errors '+errs.join(';'),!errs.length);await c.close();}));
