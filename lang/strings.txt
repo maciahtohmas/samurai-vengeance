@@ -501,3 +501,10 @@ Camera shake and bright flashes|画面の揺れと強い光|화면 흔들림과 
 I agree to pay $1.99 today and $1.99 every month until I cancel. I can cancel online at any time.|今日$1.99、その後は解約するまで毎月$1.99を支払うことに同意します。いつでもオンラインで解約できます。|오늘 $1.99, 이후 해지할 때까지 매달 $1.99를 결제하는 데 동의합니다. 언제든지 온라인으로 해지할 수 있습니다.
 Cancel Season Pass|シーズンパスを解約|시즌 패스 해지
 Tick the box first to agree to the monthly payment.|先にチェックを入れて毎月の支払いに同意してください。|먼저 체크하여 월 결제에 동의해 주세요.
+Click|クリック|클릭
+Right click|右クリック|우클릭
+Special|奥義|필살기
+Left click / Space / Z|左クリック / Space / Z|좌클릭 / Space / Z
+Right click / Q / E|右クリック / Q / E|우클릭 / Q / E
+Close one!|危ない！|아슬아슬했다!
+just before a hit lands.|攻撃が当たる直前に。|공격이 닿기 직전에.

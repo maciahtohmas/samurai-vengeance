@@ -146,3 +146,4 @@ The blue (player) and red (enemy) glows behind fighters are gone; _rimAll draws 
 - What a computer player sees: phone buttons over the bottom of the screen, a small key hint, clicking the scene does nothing, and no attack hint in the first 16 seconds if they stand still.
 - Day 1 return: 0 of 32 first-time visitors.
 - Proposed fix: on computers hide the phone buttons, show the keys in one clear row, and let a mouse click attack.
+- BUILT Dec 26 (goes out in the January release): left click attacks (and turns toward the cursor when standing still), right click parries, phone buttons hidden on computers, one key row until each key has been used twice, Special key shown when Ki is ready. Phones unchanged. Check "Left during stage 1" and "On a keyboard" a week after release.
