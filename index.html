@@ -749,6 +749,19 @@ canvas{
 #hintPill kbd{font:700 11px/1 ui-monospace,monospace;padding:2px 5px;border-radius:3px;background:rgba(232,184,74,.18);border:1px solid rgba(232,184,74,.5);color:#fbbf24}
 #hintPill::after{content:'';position:absolute;left:calc(50% + var(--ax,0px));bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgba(232,184,74,.75)}
 #hintPill.free::after{display:none}
+/* Computer controls. The phone buttons keep their space (visibility, not
+   display) because the ground line is measured from them, so stages play the
+   same; the key row sits in that space instead. */
+.pcmode #tc,.pcmode #tc *{visibility:hidden !important;pointer-events:none !important;}
+.pcmode #hud,.pcmode #c,.pcmode #fg{-webkit-user-select:none;user-select:none;}
+#pcKeys{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + var(--gdprLift,0px) + 26px);transform:translateX(-50%);z-index:30;pointer-events:none;display:none;
+  gap:10px 20px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw;padding:11px 20px;border-radius:10px;
+  background:rgba(12,8,4,.82);border:1px solid rgba(232,184,74,.5);color:#f6e7c3;font:600 15px/1.2 Georgia,serif;box-sizing:border-box;}
+#pcKeys.on{display:flex;}
+#pcKeys>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+#pcKeys>span[hidden]{display:none;}
+#pcKeys kbd{font:700 13px/1 ui-monospace,monospace;padding:4px 7px;border-radius:4px;background:rgba(232,184,74,.18);border:1px solid rgba(232,184,74,.6);color:#fbbf24;}
+#pcKeys .pk-ki{color:#ffe2a0;}
 @keyframes hintPop{from{opacity:0;transform:translate(-50%,-80%)}to{opacity:1;transform:translate(-50%,-100%)}}
 @media (prefers-reduced-motion:reduce){#hintPill.on{animation:none}}
 @keyframes tutGlow{0%,100%{box-shadow:0 0 0 2px rgba(251,191,36,.55);}50%{box-shadow:0 0 18px 6px rgba(251,191,36,.45),0 0 0 2px rgba(251,191,36,.95);}}
@@ -1462,9 +1475,9 @@ canvas{
       <table style="width:100%;border-collapse:collapse;font-size:12px;">
         <tr><td style="padding:5px 4px;color:rgba(255,255,255,.4);width:40%;">Move</td><td style="padding:5px 4px;color:#fff;">Arrow Keys / A D</td></tr>
         <tr style="background:rgba(255,255,255,.03);"><td style="padding:5px 4px;color:rgba(255,255,255,.4);">Jump / Double Jump</td><td style="padding:5px 4px;color:#fff;">↑ / W &nbsp;(tap twice)</td></tr>
-        <tr><td style="padding:5px 4px;color:rgba(255,255,255,.4);">Attack</td><td style="padding:5px 4px;color:#fff;">Space / Z</td></tr>
+        <tr><td style="padding:5px 4px;color:rgba(255,255,255,.4);">Attack</td><td style="padding:5px 4px;color:#fff;">Left click / Space / Z</td></tr>
         <tr style="background:rgba(255,255,255,.03);"><td style="padding:5px 4px;color:rgba(255,255,255,.4);">Dash</td><td style="padding:5px 4px;color:#fff;">Shift / L</td></tr>
-        <tr><td style="padding:5px 4px;color:rgba(255,255,255,.4);">Parry</td><td style="padding:5px 4px;color:#fff;">Q / E &nbsp;(tap)</td></tr>
+        <tr><td style="padding:5px 4px;color:rgba(255,255,255,.4);">Parry</td><td style="padding:5px 4px;color:#fff;">Right click / Q / E</td></tr>
         <tr style="background:rgba(255,255,255,.03);"><td style="padding:5px 4px;color:rgba(255,255,255,.4);">Ki Special</td><td style="padding:5px 4px;color:#fff;">X &nbsp;(when bar is full)</td></tr>
         <tr><td style="padding:5px 4px;color:rgba(255,255,255,.4);">Drop through</td><td style="padding:5px 4px;color:#fff;">Hold S / ↓</td></tr>
         <tr style="background:rgba(255,255,255,.03);"><td style="padding:5px 4px;color:rgba(255,255,255,.4);">Pause</td><td style="padding:5px 4px;color:#fff;">Escape</td></tr>
@@ -1628,6 +1641,7 @@ canvas{
 <!-- ══ GDPR CONSENT BANNER ══ -->
 <!-- Tutorial coach: one instruction at a time, see _checkTutorialPrompt -->
 <div id="hintPill" role="status" aria-live="polite"></div>
+<div id="pcKeys" aria-hidden="true"><span data-k="move"><kbd>A</kbd><kbd>D</kbd> <b>Move</b></span><span data-k="jump"><kbd>W</kbd> <b>Jump</b></span><span data-k="atk"><kbd>Click</kbd> <b>Attack</b></span><span data-k="parry"><kbd>Right click</kbd> <b>Parry</b></span><span data-k="dash"><kbd>Shift</kbd> <b>Dash</b></span><span data-k="ki" class="pk-ki" hidden><kbd>X</kbd> <b>Special</b></span></div>
 <div id="tutCoach" role="status" aria-live="polite">
   <div class="tc-step" id="tutCoachStep">Step 1 of 6</div>
   <div class="tc-txt" id="tutCoachTxt"></div>
@@ -2746,7 +2760,7 @@ function _tdIcon(g,k,x,y,r,col){
   const s=r*(k==='atk'?1.5:1.1)/24;g.save();g.translate(x-12*s,y-12*s);g.scale(s,s);g.fillStyle=col;
   P2.forEach((p,i)=>{g.globalAlpha=i?.5:1;g.fill(p);});g.restore();
 }
-const TD_KEYS={atk:'Z',parry:'Q',jump:'↑'};
+const TD_KEYS={atk:'Z',parry:'Q',jump:'↑'},TD_MOUSE={atk:'Click',parry:'R click',jump:'W'};
 const TD_BTN={atk:'bAtk',parry:'bParry',jump:'bJump'};
 function _todomeStart(e){
   P.parry=false;P.parryT=0;   // or the guard ring freezes on screen through the finisher
@@ -3132,7 +3146,7 @@ function _drawFight(){
         g.fillStyle=done?'rgba(232,184,74,.95)':'rgba(10,8,12,.85)';g.fill();}
       g.lineWidth=cur&&live?4:2;g.strokeStyle=miss?'#ef4444':cur&&live?`rgba(255,215,120,${.6+.4*Math.sin(T.a*.35)})`:'rgba(232,184,74,.55)';if(!_pbt.ok||miss||cur&&live)g.stroke();
       _tdIcon(g,T.seq[i],x,y,r,done?'#1a0f02':'#f6e7c3');
-      if(_tutInput!=='touch'){g.font='700 '+Math.round(r*.5)+'px ui-monospace,monospace';g.fillStyle='rgba(255,236,200,.75)';g.fillText(TD_KEYS[T.seq[i]],x,y+r+14);}
+      if(_tutInput!=='touch'){g.font='700 '+Math.round(r*.5)+'px ui-monospace,monospace';g.fillStyle='rgba(255,236,200,.75)';g.fillText((_pc&&_pcMouse?TD_MOUSE:TD_KEYS)[T.seq[i]],x,y+r+14);}
     }
     // Get ready, then GO!, then the time bar.
     if(T.ready>0||T.a-(T.first?90:60)<25){
@@ -3687,6 +3701,62 @@ window.addEventListener('keyup',e=>{
   keys[e.code]=false;
   if(e.code==='KeyQ'||e.code==='KeyE')_parryHeld=false;
 });
+// ── COMPUTER CONTROLS ──
+// Every player who quit stage 1 in the week of Dec 20 was on a computer: the
+// big phone buttons looked clickable and a mouse did nothing. Now left click
+// attacks, right click parries, the phone buttons are hidden, and one row
+// names the keys until each has been used twice.
+const _pcFine=!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches);
+let _pc=false,_pcMouse=true,_pcUsed={},_pcSig='';
+try{_pcUsed=JSON.parse(localStorage.getItem('sv5_pckeys')||'{}')||{};}catch(e){}
+function _setPC(on){
+  on=!!on&&_pcFine;if(on===_pc)return;
+  _pc=on;document.documentElement.classList.toggle('pcmode',on);_pcSig='';_pcRow();
+}
+function _pcUse(k){
+  if(!_pc||gState!=='playing'||paused||(_pcUsed[k]||0)>=2)return;
+  _pcUsed[k]=(_pcUsed[k]||0)+1;
+  try{localStorage.setItem('sv5_pckeys',JSON.stringify(_pcUsed));}catch(e){}
+}
+function _pcRow(){
+  const el=document.getElementById('pcKeys');if(!el)return;
+  // The step-by-step tutorial and the finishing blow show their own keys.
+  const live=_pc&&gState==='playing'&&!paused&&!_tutActive&&!_todome&&!_fin;
+  const ki=live&&(P.focus>=P.maxFocus||_techReady());
+  const show=k=>k==='ki'?ki:(_pcUsed[k]||0)<2;
+  const chips=[...el.children],sig=live?chips.map(c=>show(c.dataset.k)?1:0).join(''):'';
+  if(sig===_pcSig)return;_pcSig=sig;
+  chips.forEach(c=>{c.hidden=!show(c.dataset.k);});
+  el.classList.toggle('on',sig.includes('1'));
+}
+const _pcUI='button,a,input,select,textarea,label,[onclick],[role="button"],.ov,.tb';
+addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse')return;
+  _setPC(true);
+  if(gState!=='playing'||paused||(e.button!==0&&e.button!==2))return;
+  if(e.target&&e.target.closest&&e.target.closest(_pcUI))return;
+  _pcMouse=true;
+  if(e.button===0){
+    // Swing toward the cursor when standing still; while running, the held
+    // direction decides, the same as on the keyboard.
+    const L=keys.ArrowLeft||keys.KeyA,R=keys.ArrowRight||keys.KeyD,dx=e.clientX/WZ-(P.x+P.w/2);
+    if(!L&&!R&&!P.atk&&!P.dash&&!_todome&&!_fin&&Math.abs(dx)>P.w)P.face=dx>0?1:-1;
+    _pcUse('atk');doAtk();
+  }else{_pcUse('parry');doParry();}
+});
+// Right click is parry during a fight, so the browser menu must not open.
+addEventListener('contextmenu',e=>{
+  if(_pc&&gState==='playing'&&!paused&&!(e.target&&e.target.closest&&e.target.closest(_pcUI)))e.preventDefault();
+});
+addEventListener('touchstart',()=>_setPC(false),{passive:true});
+addEventListener('keydown',e=>{
+  _setPC(true);if(e.repeat)return;
+  const k={ArrowLeft:'move',ArrowRight:'move',KeyA:'move',KeyD:'move',ArrowUp:'jump',KeyW:'jump',Space:'atk',KeyZ:'atk',KeyQ:'parry',KeyE:'parry',ShiftLeft:'dash',ShiftRight:'dash',KeyL:'dash'}[e.code];
+  if(k==='atk'||k==='parry')_pcMouse=false;
+  if(k)_pcUse(k);
+});
+setTimeout(()=>_setPC(true),0);   // after gState, P and the rest exist
+setInterval(()=>{try{_pcRow();}catch(e){}},150);
 // Game controller support (standard mapping: Xbox, PlayStation, Switch Pro).
 // Polled on its own animation frame once a pad connects. Buttons call the same
 // actions as the keyboard, and the stick and d-pad drive the same movement
@@ -5529,7 +5599,7 @@ function update(){
     P.hp=1;P.inv=Math.max(P.inv,90);P.vy=Math.min(P.vy,-4);
     addFloat(P.x+P.w/2,P.y-10,'SAVED','#60a5fa');
     _tutSavedT=240;_tutLastHtml='';
-    if(!_tutActive)_hintFlash(_tutInput==='touch'?'Close one! Tap the shield just before a hit lands.':'Close one! Press <kbd>Q</kbd> just before a hit lands.','bParry',200);
+    if(!_tutActive)_hintFlash(_tutInput==='touch'?'Close one! Tap the shield just before a hit lands.':'Close one! <kbd>Right click</kbd> or <kbd>Q</kbd> just before a hit lands.','bParry',200);
     if(!_tutSavedSent){_tutSavedSent=true;_count('tut',{k:'saved'});}
     updateHUD();
   }
@@ -11646,9 +11716,9 @@ function _tickStats(){
 // ════════════════════════════════════
 const SLIDES=[
   {icon:'<i class="kb kb-left"></i><i class="kb kb-right"></i>',title:'Movement',desc:'Run left and right. Double-jump to reach platforms. Hold S or Down to drop through platforms.',keys:['A D / ← →  Move','W / ↑  Jump','S / ↓  Drop Through']},
-  {icon:'<i class="kb kb-atk"></i>',title:'Attack & Combo',desc:'Slash nearby enemies. Chain hits to build your Combo multiplier — higher combos deal more damage and fill Ki faster.',keys:['Z / Space  Attack']},
+  {icon:'<i class="kb kb-atk"></i>',title:'Attack & Combo',desc:'Slash nearby enemies. Chain hits to build your Combo multiplier — higher combos deal more damage and fill Ki faster.',keys:['Left click / Space / Z  Attack']},
   {icon:'<i class="kb kb-dash"></i>',title:'Dash',desc:'Dash forward — you\'re fully invincible during a dash. Use it to close distance or dodge through projectiles.',keys:['Shift / L  Dash']},
-  {icon:'<i class="kb kb-parry"></i>',title:'Parry',desc:'Activate Parry just before an enemy attack or projectile hits. A parry cancels the hit or destroys the arrow, adds to your combo, and makes your next swing a double-damage finisher.',keys:['Q / E  Parry']},
+  {icon:'<i class="kb kb-parry"></i>',title:'Parry',desc:'Activate Parry just before an enemy attack or projectile hits. A parry cancels the hit or destroys the arrow, adds to your combo, and makes your next swing a double-damage finisher.',keys:['Right click / Q / E  Parry']},
   {icon:'<i class="kb kb-ki"></i>',title:'Ki Special',desc:'Fill the Ki bar by landing attacks. When full, unleash a time-freeze special that devastates all enemies on screen.',keys:['X  Special']},
   {icon:'🏹',title:'Enemy Types',desc:'⚔ Grunts patrol and melee. 🏹 Archers fire arrows you can parry or dash through. 🛡 Shield Warriors block from the front: get behind them or parry. 🦅 Tengu dive from above.',keys:[]},
   {icon:'👹',title:'Bosses',desc:'Every 10th stage is a Boss. They enter Phase II at 50% HP, firing triple shots and moving faster. Your Ki carries over between stages, so you can arrive with a full bar.',keys:[]},
@@ -12914,10 +12984,10 @@ const TUT_STEPS=[
   // step without ever swinging the sword (stats, Nov 28: moved 1, jumped 0),
   // so a training ninja now walks straight at them on the ground.
   {id:'attack', btn:['bAtk'],
-   text:_T('Here comes one. Attack with <kbd>Space</kbd> or <kbd>Z</kbd>.',
+   text:_T('Here comes one. Attack with <kbd>Click</kbd> or <kbd>Space</kbd>.',
            '<i class="kb kb-atk"></i> Here comes one. Tap the big gold button to attack.'),
    begin:()=>{_tutSpawnTrainee();return {k:ST.kills};}, done:b=>ST.kills>b.k,
-   hint:t=>t>60*6?_T('Face him and press <kbd>Space</kbd> or <kbd>Z</kbd> again and again.','Keep tapping the big gold button when he is close.')():''},
+   hint:t=>t>60*6?_T('Face him, then <kbd>Click</kbd> or press <kbd>Space</kbd> again and again.','Keep tapping the big gold button when he is close.')():''},
   {id:'jump', btn:['bJump'], calm:true,
    text:_T('Jump with <kbd>&uarr;</kbd> or <kbd>W</kbd>. Press it again in the air to jump higher.',
            '<i class="kb kb-jump"></i> Tap jump. Tap it again in the air to jump higher.'),
@@ -12930,7 +13000,7 @@ const TUT_STEPS=[
   // A parry only grants a Punish when it actually connects, so that is the
   // test. ST.parries counts button presses and would pass on a whiff.
   {id:'parry', btn:['bParry'], arrows:true,
-   text:_T('An arrow is coming. Press <kbd>Q</kbd> or <kbd>E</kbd> just before it reaches you to parry it.',
+   text:_T('An arrow is coming. <kbd>Right click</kbd> or press <kbd>Q</kbd> just before it reaches you to parry it.',
            '<i class="kb kb-parry"></i> An arrow is coming. Tap the shield just before it reaches you. It turns gold when the timing is right.'),
    begin:()=>({}), done:()=>P.punishT>0,
    hint:()=>_tutHint},
@@ -13051,14 +13121,14 @@ const HINTS=[
    text:()=>_K('Move with <kbd>&larr;</kbd> <kbd>&rarr;</kbd> or <kbd>A</kbd> <kbd>D</kbd>','Hold to move'),
    when:()=>_hintFirstStageT>20&&_hintFirstStageT<60*4, done:b=>Math.abs(P.x-b.x)>70, start:()=>({x:P.x}), life:60*6},
   {id:'parry',btn:'bParry',max:3,slow:34,urgent:true,
-   text:()=>_K('Parry now! <kbd>Q</kbd> or <kbd>E</kbd>','Parry now!'),
+   text:()=>_K('Parry now! <kbd>Right click</kbd> or <kbd>Q</kbd>','Parry now!'),
    // Not before the first swing: the hardest move was the first lesson.
    when:()=>_attackTaught()&&_incoming(), done:()=>P.punishT>0, start:()=>({}), life:60*2},
   {id:'punish',btn:'bAtk',max:2,urgent:true,
-   text:()=>_K('Swing now: double damage! <kbd>Space</kbd>','Swing now: double damage!'),
+   text:()=>_K('Swing now: double damage! <kbd>Click</kbd>','Swing now: double damage!'),
    when:()=>P.punishT>0, done:()=>P.atk||!(P.punishT>0), start:()=>({}), life:50},
   {id:'attack',btn:'bAtk',max:2,urgent:true,
-   text:()=>_K('Attack with <kbd>Space</kbd> or <kbd>Z</kbd>','Tap to attack'),
+   text:()=>_K('Attack with <kbd>Click</kbd> or <kbd>Space</kbd>','Tap to attack'),
    when:()=>!!_near(150,50), done:()=>_hintTrainee&&_hintTrainee.trainee?_hintTrainee.hp<=0:P.atk, start:()=>({}), life:60*7},
   {id:'jump',btn:'bJump',max:2,
    text:()=>_K('Jump with <kbd>&uarr;</kbd> or <kbd>W</kbd>, twice to double jump','Tap twice to double jump'),
@@ -13078,7 +13148,9 @@ function _hintPlace(btnId){
     // Keep the arrow pointing at the button even when the pill is pushed in.
     el.style.setProperty('--ax',Math.round(r.left+r.width/2-cx)+'px');
   }
-  else{el.classList.add('free');el.style.left='50%';el.style.top=Math.round(innerHeight*.62)+'px';}
+  else{el.classList.add('free');el.style.left='50%';
+    // On a computer it sits just under the ground line, clear of the fighters.
+    el.style.top=Math.round(_pc?innerHeight-42-bottomUIBand()+24+(el.offsetHeight||32):innerHeight*.62)+'px';}
 }
 function _hintShow(html,btnId){
   const el=document.getElementById('hintPill');if(!el)return;
