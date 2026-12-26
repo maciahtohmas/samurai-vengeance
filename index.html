@@ -278,9 +278,6 @@ canvas{
   #splashTitle .sub,#splashTitle .rule{display:none;}
 }
 /* Attract loop: a real boss fight plays faintly behind the menu. */
-#menuVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;pointer-events:none;filter:saturate(.85) blur(.6px);}
-#menuVid.on{opacity:1;}
-#menu.vid .ov-bg{background:radial-gradient(ellipse at 50% 42%,rgba(20,2,8,.42),rgba(0,0,10,.85) 85%);}
 #menu{overflow-y:auto;}@keyframes rotateSlow{to{transform:translate(-50%,-50%) rotate(360deg);}}
 .title-jp{font-family:'Noto Serif JP',serif;font-weight:300;font-size:clamp(12px,1.8vw,12px);letter-spacing:.8em;color:rgba(220,180,80,.5);margin-bottom:10px;}
 .title-en{font-family:'Cinzel Decorative',serif;font-size:clamp(24px,7vw,62px);line-height:.88;text-align:center;background:linear-gradient(180deg,#fff5cc 0%,#e8c840 30%,#c9952a 65%,#6b4a0a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(220,150,40,.4));}
@@ -794,9 +791,6 @@ canvas{
 #menu{overflow-y:auto;overflow-x:hidden;justify-content:flex-start;padding:clamp(10px,3vh,28px) 0;}
 #menu>.ov-content{margin-top:auto;margin-bottom:auto;flex-shrink:0;}
 #menu .ov-content{max-width:min(560px,100vw);gap:clamp(10px,2.2vh,20px);}
-.menu-mandala{position:absolute;width:min(55vw,380px);height:min(55vw,380px);
-  top:50%;left:50%;transform:translate(-50%,-50%);opacity:.05;
-  animation:rotateSlow 60s linear infinite;pointer-events:none;}
 .menu-hero{display:flex;flex-direction:column;align-items:center;width:100%;}
 .menu-panel{display:flex;flex-direction:column;align-items:center;width:100%;
   gap:clamp(8px,1.8vh,16px);}
@@ -866,21 +860,21 @@ canvas{
   #menu .title-jp{font-size:12px;letter-spacing:.55em;margin-bottom:6px;}
   #menu .title-rule{margin:9px auto;width:min(70%,220px);}
   #menu .title-sub{font-size:12px;letter-spacing:.35em;}
-  #menu .menu-mandala{width:min(42vh,300px);height:min(42vh,300px);left:22%;}
   #menu .dcard{padding:8px 8px;max-width:none;}
   #menu .dcard-icon{font-size:clamp(15px,2.6vw,20px);margin-bottom:3px;}
   #menu .mbtn{padding:6px 10px;font-size:12px;}
 }
 /* Painted menu backdrop: samurai left, castle right, calm middle for the buttons.
-   Phones held upright keep the old one until the tall painting is in. */
+   Phones held upright get the tall one. */
+#menu .ov-bg{position:fixed;background:linear-gradient(rgba(6,0,2,.35),rgba(6,0,2,.42)),#0a0204 url(bg/menu-tall.webp) 52% 50%/cover no-repeat;}
+#menu .title-jp{color:rgba(246,210,130,.85);text-shadow:0 1px 4px #000;}#menu .title-sub,#menu .menu-or,#menu .mg-label{text-shadow:0 1px 3px #000,0 0 8px #000,0 0 14px #000;}
 @media (min-aspect-ratio:1/1){
-  #menu .ov-bg,#menu.vid .ov-bg{position:fixed;background:linear-gradient(90deg,rgba(6,0,2,.05),rgba(6,0,2,.5) 36%,rgba(6,0,2,.5) 70%,rgba(6,0,2,.1)),#0a0204 url(bg/menu-wide.webp) center 40%/cover no-repeat;}
-  #menuVid,#menu .menu-mandala{display:none;}
+  #menu .ov-bg{position:fixed;background:linear-gradient(90deg,rgba(6,0,2,.05),rgba(6,0,2,.5) 36%,rgba(6,0,2,.5) 70%,rgba(6,0,2,.1)),#0a0204 url(bg/menu-wide.webp) center 40%/cover no-repeat;}
   #menu .dcard-desc{color:rgba(246,226,178,.7);}
   #menu .title-sub,#menu .menu-or,#menu .mg-label{color:rgba(246,226,178,.85);text-shadow:0 1px 4px #000,0 0 10px #000;}
 }
 @media (max-height:520px) and (orientation:landscape){
-  #menu .ov-bg,#menu.vid .ov-bg{background:linear-gradient(0deg,rgba(6,0,2,.9),rgba(6,0,2,0) 48%),linear-gradient(90deg,rgba(6,0,2,0) 26%,rgba(6,0,2,.55) 42%),#0a0204 url(bg/menu-wide.webp) 0 40%/cover no-repeat;}
+  #menu .ov-bg{background:linear-gradient(0deg,rgba(6,0,2,.9),rgba(6,0,2,0) 48%),linear-gradient(90deg,rgba(6,0,2,0) 26%,rgba(6,0,2,.55) 42%),#0a0204 url(bg/menu-wide.webp) 0 40%/cover no-repeat;}
   #menu .menu-hero{align-self:flex-start;margin-top:max(0px,calc(100svh - 142px));}
   #menu .title-sub{letter-spacing:.16em;white-space:nowrap;}
 }
@@ -892,6 +886,8 @@ canvas{
 #menu .dcard{background:linear-gradient(rgba(10,3,5,.3),rgba(10,3,5,.45)),url(bg/btn-dark.webp) center/760% 175%;border:2px solid #a87a2c;border-radius:3px;box-shadow:0 0 0 1px #0a0305,inset 0 0 0 1px #0a0305,inset 0 0 14px rgba(0,0,0,.7);}
 #menu .dcard.normal{border-color:#e8b84a;box-shadow:0 0 0 1px #0a0305,inset 0 0 0 1px #0a0305,0 0 18px rgba(232,184,74,.3);}
 #menu .dcard-name{text-shadow:0 1px 3px #000;}
+#menu nav a{color:rgba(246,226,178,.82)!important;text-shadow:0 1px 3px #000,0 0 8px #000;}
+@media (max-width:420px){#menu .mbtn-continue{letter-spacing:.08em;padding-left:34px;padding-right:34px;}#menu .title-sub{letter-spacing:.24em;}}
 #menu .dcard-desc,#menu .title-sub,#menu .menu-or,#menu .mg-label{color:rgba(246,226,178,.85);}
 #menu .menu-btns .mbtn.mg-icon{border-image:none;background:url(bg/btns.webp) 0 0/600% 200% no-repeat;width:46px;height:46px;min-height:0;padding:0!important;gap:0;}
 #menu .mg-util{align-items:center;}#menu .menu-btns #signInBtn{padding-left:30px;padding-right:30px;}
@@ -1108,9 +1104,7 @@ canvas{
 
 <!-- MENU -->
 <div class="ov" id="menu">
-  <video id="menuVid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="ov-bg"></div>
-  <svg class="menu-mandala" viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="white" stroke-width="1.5"/><circle cx="100" cy="100" r="68" fill="none" stroke="white" stroke-width=".8"/><circle cx="100" cy="100" r="28" fill="none" stroke="white" stroke-width="1.5"/><line x1="12" y1="100" x2="188" y2="100" stroke="white" stroke-width=".8"/><line x1="100" y1="12" x2="100" y2="188" stroke="white" stroke-width=".8"/><polygon points="100,18 112,52 148,52 120,73 131,107 100,86 69,107 80,73 52,52 88,52" fill="none" stroke="white" stroke-width="1.2"/></svg>
   <div class="ov-content">
 
     <!-- Hero. In landscape this becomes the left column so the title has room
@@ -14717,29 +14711,6 @@ requestAnimationFrame(()=>{
 
 
 
-// Attract loop behind the main menu. Loads only once the menu is on screen,
-// plays only while it is, and stays off for reduced motion or data saver.
-(function(){
-  const v=document.getElementById('menuVid'),m=document.getElementById('menu');if(!v||!m)return;
-  let ok=true;
-  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok=false;}catch(e){}
-  try{if(navigator.connection&&navigator.connection.saveData)ok=false;}catch(e){}
-  if(!ok){v.remove();return;}
-  let loaded=false;
-  function sync(){
-    const show=m.classList.contains('active')&&!document.hidden&&innerWidth<innerHeight;   // wide screens have the painting
-    if(show){
-      if(!loaded){loaded=true;
-        v.innerHTML='<source src="/bg/attract.webm" type="video/webm"><source src="/bg/attract.mp4" type="video/mp4">';
-        v.addEventListener('playing',()=>{v.classList.add('on');m.classList.add('vid');},{once:true});
-        v.load();}
-      const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});
-    }else if(!v.paused)v.pause();
-  }
-  new MutationObserver(sync).observe(m,{attributes:true,attributeFilter:['class']});
-  document.addEventListener('visibilitychange',sync);
-  sync();
-})();
 </script>
 <script>
 // Language. Japanese and Korean are drafts, so nobody gets them automatically:
