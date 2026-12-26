@@ -18,3 +18,5 @@ ROW 6: WIND CUTTER (cream white) | VANISHING STRIKE (silver gray)
 
 No green, blue or purple in the letters. No other words, no numbers, no pictures, no frames or borders.
 ```
+
+Done Dec 25 (bg/words-fin.webp).

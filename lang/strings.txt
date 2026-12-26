@@ -493,3 +493,5 @@ Carry|選ぶ|선택
 Carried|選択中|선택됨
 Special move upgraded!|奥義を強化した!|필살기를 강화했다!
 New special move learned. Press Special when you have enough Ki.|新しい奥義を習得。気が足りたら奥義ボタンを押そう。|새 필살기를 익혔다. 기가 충분하면 필살기 버튼을 누르자.
+WIND CUTTER|風の刃|바람 칼날
+VANISHING STRIKE|神隠し斬り|은신 베기
