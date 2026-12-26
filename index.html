@@ -863,8 +863,7 @@ canvas{
 @media (min-aspect-ratio:1/1){
   #menu .ov-bg,#menu.vid .ov-bg{position:fixed;background:linear-gradient(90deg,rgba(6,0,2,.05),rgba(6,0,2,.5) 36%,rgba(6,0,2,.5) 70%,rgba(6,0,2,.1)),#0a0204 url(bg/menu-wide.webp) center 40%/cover no-repeat;}
   #menuVid,#menu .menu-mandala{display:none;}
-  #menu .menu-btns .mbtn,#menu .dcard{background-color:rgba(14,3,6,.88);}
-  #menu .menu-btns .mbtn{color:#ecdcb4;}#menu .dcard-desc{color:rgba(246,226,178,.7);}
+  #menu .dcard-desc{color:rgba(246,226,178,.7);}
   #menu .title-sub,#menu .menu-or,#menu .mg-label{color:rgba(246,226,178,.85);text-shadow:0 1px 4px #000,0 0 10px #000;}
 }
 @media (max-height:520px) and (orientation:landscape){
@@ -872,6 +871,22 @@ canvas{
   #menu .menu-hero{align-self:flex-start;margin-top:max(0px,calc(100svh - 142px));}
   #menu .title-sub{letter-spacing:.16em;white-space:nowrap;}
 }
+/* Painted menu buttons: the same plaques the game's other screens use. */
+#menu .menu-btns .mbtn{background:none;box-shadow:none;border:1px solid transparent;border-image:url(bg/btn-dark.webp) 0 92 fill/0 20px stretch;min-height:36px;padding:7px 21px;justify-content:center;color:#f6e6c0;text-shadow:0 1px 3px #000,0 0 5px #000;letter-spacing:.06em;}
+#menu .menu-btns .mg-row .mbtn{padding:7px 17px;}
+#menu .menu-btns .mbtn .mi{filter:none;opacity:1;}
+#menu .mbtn-continue{background:none;box-shadow:none;border:1px solid transparent;border-image:url(bg/btn-red.webp) 0 92 fill/0 32px stretch;min-height:54px;color:#fff0cc;text-shadow:0 2px 4px #000,0 0 8px rgba(0,0,0,.8);}
+#menu .dcard{background:linear-gradient(rgba(10,3,5,.3),rgba(10,3,5,.45)),url(bg/btn-dark.webp) center/760% 175%;border:2px solid #a87a2c;border-radius:3px;box-shadow:0 0 0 1px #0a0305,inset 0 0 0 1px #0a0305,inset 0 0 14px rgba(0,0,0,.7);}
+#menu .dcard.normal{border-color:#e8b84a;box-shadow:0 0 0 1px #0a0305,inset 0 0 0 1px #0a0305,0 0 18px rgba(232,184,74,.3);}
+#menu .dcard-name{text-shadow:0 1px 3px #000;}
+#menu .dcard-desc,#menu .title-sub,#menu .menu-or,#menu .mg-label{color:rgba(246,226,178,.85);}
+#menu .menu-btns .mbtn.mg-icon{border-image:none;background:url(bg/btns.webp) 0 0/600% 200% no-repeat;width:46px;height:46px;min-height:0;padding:0!important;gap:0;}
+#menu .mg-util{align-items:center;}#menu .menu-btns #signInBtn{padding-left:30px;padding-right:30px;}
+@media (max-height:520px) and (orientation:landscape){
+  #menu .menu-btns .mbtn,#menu .menu-btns .mg-row .mbtn{border-image-width:0 15px;min-height:32px;padding:5px 20px;letter-spacing:.03em;}
+  #menu .menu-btns{gap:5px;}#menu .mbtn-continue{min-height:46px;letter-spacing:.1em;padding:8px 34px;}
+}
+@media (hover:hover){#menu .menu-btns .mbtn:hover,#menu .mbtn-continue:hover,#menu .dcard:hover{filter:brightness(1.25);}}
 /* Grouped menu: a small label over each row of buttons. */
 .menu-btns{flex-direction:column;align-items:stretch;gap:clamp(8px,1.6vh,12px);}
 .mgroup{display:flex;flex-direction:column;gap:5px;width:100%;}
@@ -879,7 +894,7 @@ canvas{
 .mg-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(100%,380px);margin:0 auto;}
 .mg-row .mbtn{justify-content:center;width:100%;min-width:0;white-space:normal;text-align:center;line-height:1.25;}
 #menu .mg-row{width:min(100%,400px);}
-@media (min-width:900px) and (min-height:521px){#menu .ov-content{max-width:680px;}#menu .mg-row{width:100%;grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media (min-width:900px) and (min-height:521px){#menu .ov-content{max-width:780px;}#menu .mg-row{width:100%;grid-template-columns:repeat(4,minmax(0,1fr));}}
 .mg-util{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:2px;}
 .mg-icon{padding-left:11px!important;padding-right:11px!important;}
 .mg-icon .mi{font-size:1.3em;}
