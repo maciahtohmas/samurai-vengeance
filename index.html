@@ -1620,7 +1620,7 @@ canvas{
       <p style="font-size:12px;color:rgba(255,255,255,.5);margin:0 0 9px;">Carry one into battle. Press Special when you have enough Ki. A full meter still releases your Ki.</p>
       <div class="urow" id="tRow_flame"><div class="uinfo"><h3>Flame Blade</h3><p id="tDesc_flame"></p><div class="tpath" id="tPath_flame" role="img"></div><div class="ulvl"><span id="tKi_flame">50</span> <span>Ki</span></div></div><div class="tact"><button class="ubuy" id="tBuy_flame" onclick="buyTech('flame')"></button><button class="tuse" id="tUse_flame" onclick="useTech('flame')"></button></div></div>
       <div class="urow" id="tRow_wind"><div class="uinfo"><h3>Wind Cutter</h3><p id="tDesc_wind"></p><div class="tpath" id="tPath_wind" role="img"></div><div class="ulvl"><span id="tKi_wind">40</span> <span>Ki</span></div></div><div class="tact"><button class="ubuy" id="tBuy_wind" onclick="buyTech('wind')"></button><button class="tuse" id="tUse_wind" onclick="useTech('wind')"></button></div></div>
-      <div class="urow" id="tRow_shadow"><div class="uinfo"><h3>Shadow Step</h3><p id="tDesc_shadow"></p><div class="tpath" id="tPath_shadow" role="img"></div><div class="ulvl"><span id="tKi_shadow">50</span> <span>Ki</span></div></div><div class="tact"><button class="ubuy" id="tBuy_shadow" onclick="buyTech('shadow')"></button><button class="tuse" id="tUse_shadow" onclick="useTech('shadow')"></button></div></div>
+      <div class="urow" id="tRow_shadow"><div class="uinfo"><h3>Vanishing Strike</h3><p id="tDesc_shadow"></p><div class="tpath" id="tPath_shadow" role="img"></div><div class="ulvl"><span id="tKi_shadow">50</span> <span>Ki</span></div></div><div class="tact"><button class="ubuy" id="tBuy_shadow" onclick="buyTech('shadow')"></button><button class="tuse" id="tUse_shadow" onclick="useTech('shadow')"></button></div></div>
     </div>
     <div style="margin:10px 0 4px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px;">
       <div style="font-size:12px;color:rgba(220,180,80,.7);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px;">⚗ Consumables</div>
@@ -4447,7 +4447,7 @@ function _drawFlameBlade(){
 const TECH={
   flame:{name:'Flame Blade',ki:FLAME_KI,cost:[FLAME_COST,900,1400],desc:['Set your blade alight for 9 s. Cuts hit harder and burn.','Rank 2: the fire lasts 13 s.','Rank 3: cuts hit harder still and the burn doubles.']},
   wind:{name:'Wind Cutter',ki:40,cost:[500,900,1400],desc:['Throw a cut across the stage. It goes through everyone, shields too, and knocks arrows down.','Rank 2: a bigger cut that hits harder.','Rank 3: throws one behind you as well.']},
-  shadow:{name:'Shadow Step',ki:50,cost:[800,1100,1500],desc:['Vanish and strike the 3 nearest enemies. Nothing can hit you while it lasts.','Rank 2: strikes 5 enemies and hits harder.','Rank 3: every kill gives back 10 Ki.']}
+  shadow:{name:'Vanishing Strike',ki:50,cost:[800,1100,1500],desc:['Vanish and strike the 3 nearest enemies. Nothing can hit you while it lasts.','Rank 2: strikes 5 enemies and hits harder.','Rank 3: every kill gives back 10 Ki.']}
 };
 function _techReady(){const T=TECH[techOn];return techLv[techOn]>0&&P.focus>=T.ki&&P.focus<P.maxFocus&&!_shadow&&!(techOn==='flame'&&_flameF>0);}
 function _techUse(){if(techOn==='flame')_flameIgnite();else if(techOn==='wind')_windCast();else _shadowCast();}
