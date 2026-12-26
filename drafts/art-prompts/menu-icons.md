@@ -33,3 +33,5 @@ ROW 4: 13) a jagged gold lightning bolt, 14) a gold balance scale, 15) a glowing
 
 No green, blue or purple inside the icons. No words, letters, numbers, frames, borders or circles around the icons.
 ```
+
+Sheet 2: done Dec 25 (bg/menu-icons2.webp). _paintIcons() in index.html swaps emojis for these everywhere.

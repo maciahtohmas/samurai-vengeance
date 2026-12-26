@@ -16,15 +16,15 @@
     [/^Step (\d+) of (\d+)$/,j('ステップ $1／$2','$1/$2 단계')],
     [/^✓ Checkpoint saved — Stage (\d+)$/,j('✓ セーブしました — ステージ$1','✓ 저장 완료 — 스테이지 $1')],
     [/^Continuing from Stage (\d+) ⚔️$/,j('ステージ$1から再開 ⚔️','스테이지 $1부터 이어서 ⚔️')],
-    [/^⚔ Stage (\d+) — Boss$/,j('⚔ ステージ$1 — ボス','⚔ 스테이지 $1 — 보스')],
-    [/^⚔ Stage (\d+)$/,j('⚔ ステージ$1','⚔ 스테이지 $1')],
-    [/^⚔ (.+) — (.+)$/,'⚔ $1 — $2'],
-    [/^🏆 Achievement: (.+) \+(\d+) coins$/,j('🏆 実績：$1 +$2コイン','🏆 업적: $1 +$2코인')],
+    [/^(?:⚔ )?Stage (\d+) — Boss$/,j('ステージ$1 — ボス','스테이지 $1 — 보스')],
+    [/^(?:⚔ )?Stage (\d+)$/,j('ステージ$1','스테이지 $1')],
+    [/^(?:⚔ )?(.+) — (.+)$/,'$1 — $2'],
+    [/^(?:🏆 )?Achievement: (.+) \+(\d+) coins$/,j('実績：$1 +$2コイン','업적: $1 +$2코인')],
     [/^Challenge done! \+(\d+) 🪙$/,j('チャレンジ達成！+$1 🪙','도전 완료! +$1 🪙')],
     [/^Not enough coins — need 🪙 ?(\d+)$/,j('コインが足りません — 🪙$1必要','코인이 부족합니다 — 🪙$1 필요')],
-    [/^☠ Daily Boss defeated! \+(\d+) coins 🎉$/,j('☠ デイリーボス撃破！+$1コイン 🎉','☠ 일일 보스 처치! +$1코인 🎉')],
+    [/^(?:☠ )?Daily Boss defeated! \+(\d+) coins 🎉$/,j('デイリーボス撃破！+$1コイン ','일일 보스 처치! +$1코인 ')],
     [/^⏰ Welcome back! Earned (\d+) coins while away$/,j('⏰ おかえりなさい！留守中に$1コイン獲得','⏰ 돌아왔군요! 자리를 비운 동안 $1코인 획득')],
-    [/^🔥 Day (\d+) streak! Keep it up$/,j('🔥 $1日連続！その調子','🔥 $1일 연속! 계속 가자')],
+    [/^(?:🔥 )?Day (\d+) streak! Keep it up$/,j('$1日連続！その調子','$1일 연속! 계속 가자')],
     [/^Day (\d+) in a row$/,j('$1日連続','$1일 연속')],
     [/^BLOCKED (\d+)\/(\d+)$/,j('防御 $1/$2','막힘 $1/$2')],
     [/^TODOME! \+(\d+)$/,j('とどめ！+$1','마무리! +$1')],
@@ -35,10 +35,10 @@
     [/^(.+)\. Round (\d+)\.$/,j('$1　第$2戦','$1 — $2번째 대결')],
     [/^(\d+) of (\d+) unlocked\. Clear stages to unlock the rest\.$/,j('$2話中$1話を解放。ステージをクリアして続きを解放しよう。','$2개 중 $1개 해금. 스테이지를 클리어해 나머지를 해금하자.')],
     [/^(.+) — Reward: (\d+) coins$/,j('$1 — 報酬：$2コイン','$1 — 보상: $2코인')],
-    [/^🏆 Achievements \((\d+)\/(\d+)\)$/,j('🏆 実績 ($1/$2)','🏆 업적 ($1/$2)')],
+    [/^(?:🏆 )?Achievements \((\d+)\/(\d+)\)$/,j('実績 ($1/$2)','업적 ($1/$2)')],
     [/^Stage (\d+) · Best Combo ×(\d+)$/,j('ステージ$1・最大コンボ×$2','스테이지 $1 · 최고 콤보 ×$2')],
     [/^Best: Stage (\d+) · All-time Combo ×(\d+)$/,j('最高：ステージ$1・通算最大コンボ×$2','최고: 스테이지 $1 · 역대 최고 콤보 ×$2')],
-    [/^🎁 Come back tomorrow for \+(\d+) coins and a new Daily Boss\.$/,j('🎁 明日また来ると+$1コインと新しいデイリーボス。','🎁 내일 다시 오면 +$1코인과 새로운 일일 보스가 기다립니다.')],
+    [/^(?:🎁 )?Come back tomorrow for \+(\d+) coins and a new Daily Boss\.$/,j('明日また来ると+$1コインと新しいデイリーボス。','내일 다시 오면 +$1코인과 새로운 일일 보스가 기다립니다.')],
     [/^• (.+)$/,'• $1']
   ].forEach(x=>P.push(x));
   const norm=s=>s.replace(/\s+/g,' ').replace(/[\u2018\u2019]/g,"'").trim();
@@ -71,6 +71,9 @@
   fetch('/lang/strings.txt').then(r=>r.ok?r.text():Promise.reject()).then(txt=>{
     const col=L==='ja'?1:2;
     txt.split('\n').forEach(l=>{if(!l||l[0]==='#')return;const c=l.split('|');if(c.length===3&&c[col])D.set(norm(c[0]),c[col]);});
+    // The game swaps emojis for painted icons, which leaves the words on their own.
+    const bare=s=>norm(s.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B50\uFE0F]/gu,''));
+    [...D].forEach(([k,v])=>{const b=bare(k);if(b&&b!==k&&!D.has(b))D.set(b,bare(v));});
     miss.clear();
     document.documentElement.lang=L;
     walk(document.body);
