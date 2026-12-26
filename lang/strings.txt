@@ -495,3 +495,9 @@ Special move upgraded!|奥義を強化した!|필살기를 강화했다!
 New special move learned. Press Special when you have enough Ki.|新しい奥義を習得。気が足りたら奥義ボタンを押そう。|새 필살기를 익혔다. 기가 충분하면 필살기 버튼을 누르자.
 WIND CUTTER|風の刃|바람 칼날
 VANISHING STRIKE|神隠し斬り|은신 베기
+Warning: this game has flashing lights.|注意：このゲームには光の点滅があります。|주의: 이 게임에는 번쩍이는 빛이 있습니다.
+Turn off Screen Shake in Settings to reduce them.|設定で「画面の揺れ」をオフにすると軽減できます。|설정에서 화면 흔들림을 끄면 줄어듭니다.
+Camera shake and bright flashes|画面の揺れと強い光|화면 흔들림과 강한 빛
+I agree to pay $1.99 today and $1.99 every month until I cancel. I can cancel online at any time.|今日$1.99、その後は解約するまで毎月$1.99を支払うことに同意します。いつでもオンラインで解約できます。|오늘 $1.99, 이후 해지할 때까지 매달 $1.99를 결제하는 데 동의합니다. 언제든지 온라인으로 해지할 수 있습니다.
+Cancel Season Pass|シーズンパスを解約|시즌 패스 해지
+Tick the box first to agree to the monthly payment.|先にチェックを入れて毎月の支払いに同意してください。|먼저 체크하여 월 결제에 동의해 주세요.

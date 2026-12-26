@@ -12,3 +12,4 @@ Run from anywhere with Playwright on the path, passing the repo folder:
 - techniques.js: Dojo special moves: buying, ranks, Ki cost, effect, saving, finishing a boss.
 
 Kept here because the cloud machine resets and scratch files are lost.
+- `season-legal.js <repo> <outdir>`: Season Pass consent and cancel, terms copies match, flashing lights warning fits

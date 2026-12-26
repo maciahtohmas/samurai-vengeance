@@ -128,3 +128,12 @@ Done in code on wip/ctg-challenge: three ways to fall (blown, stagger, knees) pi
 ## Halos out, outline in (Dec 24)
 
 The blue (player) and red (enemy) glows behind fighters are gone; _rimAll draws one thin pale outline behind everyone instead (RIM_W, RIM_A). The cut mark on an enemy follows the swing and is pale steel by default; bought slash colors still show.
+
+## January release: PERFECT timing and legal (Dec 25)
+
+- PERFECT now needs the block to go up within 6 frames of the blow landing (PERFECT_FR). Ordinary parries are unchanged.
+- Season Pass: consent tick box before checkout, renewal text on the Stripe page, Cancel Season Pass button.
+- Terms rewritten in terms.html and in the game (keep both the same; drafts/tests/season-legal.js checks). Dated 4 January 2027: change the date if the release moves.
+- Flashing lights warning on the opening screen. Screen Shake off now also turns off full-screen flashes.
+- TO DO before release: Maciah turns on the Stripe customer portal login link (cancel at the end of the paid month). Paste the link into SEASON_MANAGE_URL in index.html. Until then the button opens a ready-written email.
+- TO DO: the in-game news note for the release should say the terms changed.

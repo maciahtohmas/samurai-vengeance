@@ -41,12 +41,15 @@ const res=await p.evaluate(()=>{
  out.sync={};for(const id of [0,7])for(const ph of [1,2]){reset(ph,250,1);B.sw=0;B.sig={id,t:0,n:0};B.sigT=999;let land=-1,go=-1;for(let i=1;i<140&&B.sig;i++){P.hp=1e6;U();const WU=ph===2?26:36;if(land<0&&B.sw&&B.swT>=WU+4)land=i;if(go<0&&(projs.length||_haz.some(h=>h.kind==='fire')))go=i;}out.sync[id+'p'+ph]=land-go;}
  // PERFECT: pressed near him with no attack coming, and at each frame before a real hit
  const oF=addFloat;let perf=0;addFloat=function(x,y,v){if(v==='PERFECT!')perf=1;return oF.apply(this,arguments);};
- reset(1,95,1);B.sw=0;B.swCD=999;B.shotT=60;doParry();U();out.perfectIdle=perf;out.perfect=[];for(let k=0;k<=20;k++){perf=0;hitAt(1,95,1,k,true);if(perf)out.perfect.push(k);}addFloat=oF;
+ reset(1,95,1);B.sw=0;B.swCD=999;B.shotT=60;doParry();U();out.perfectIdle=perf;out.perfect=[];for(let k=0;k<=20;k++){perf=0;hitAt(1,95,1,k,true);if(perf)out.perfect.push(k);}
+ // the same for an orb flying in: k frames before it would touch him
+ out.orb=[];for(let k=0;k<=24;k++){reset(1,300,1);B.sw=0;B.swCD=999;B.shotT=999;perf=0;const v=6;projs=[{x:P.x+P.w+8+v*(k+.5),y:P.y+P.h/2,vx:-v,vy:0,done:false,orb:true,sp0:0}];doParry();for(let i=0;i<4;i++)U();if(perf)out.orb.push(k);}addFloat=oF;
  return out;});
 await p.close();return {...res,errs:[...new Set(errs)]};};
 let bad=0;
 (async()=>{const b=await chromium.launch();const all=[];const want=process.argv[3]?[+process.argv[3]]:[0,1,2,3,4,5,6,7,8,9];for(let i=0;i<want.length;i+=4)all.push(...await Promise.all(want.slice(i,i+4).map(k=>one(b,k))));
 for(const r of all){for(const k of ['p1','p2']){const o=r[k],see=Math.max(o.blade,o.arc);if(o.hitFrame!==4||Math.min(...o.reach)!==Math.max(...o.reach)||o.bladeAtHit<o.blade*.7||see<o.reach[0]-15-8||/none|GAPS/.test(o.parry_near+o.parry_edge)){bad++;console.log('FAIL',r.name,k);}}
+  for(const [n,f] of [['perfect',r.perfect],['orb',r.orb]])if(r.perfectIdle||f.length<4||f.length>8||Math.max(...f)>8){bad++;console.log('FAIL',r.name,n,'timing',f.join());}
   if(Object.values(r.sync).some(v=>Math.abs(v)>1)||r.errs.length){bad++;console.log('FAIL',r.name,'sync/errors');}
-  console.log(r.name,'contact',r.contact,'sync',JSON.stringify(r.sync),'perfect idle',r.perfectIdle,'frames',r.perfect.join(),r.errs.join(';'));for(const k of ['p1','p2'])console.log('  ',k,JSON.stringify(r[k]));}
+  console.log(r.name,'contact',r.contact,'sync',JSON.stringify(r.sync),'perfect idle',r.perfectIdle,'frames',r.perfect.join(),'orb',r.orb.join(),r.errs.join(';'));for(const k of ['p1','p2'])console.log('  ',k,JSON.stringify(r[k]));}
 console.log(bad?'SOME FAILED':'ALL PASS');await b.close();srv.close();})();

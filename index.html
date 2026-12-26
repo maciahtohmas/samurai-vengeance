@@ -247,6 +247,8 @@ canvas{
 /* Splash on phones held upright: a tall painting of the same duel
    as the wide art, with dark room for the title and the Play button. */
 #splashCap,#splashShade,#splashTitle,#splashArt{display:none;}
+#splashWarn{width:fit-content;max-width:92vw;margin:0 auto 12px;padding:5px 12px;border-radius:4px;background:rgba(0,0,0,.68);font-family:Georgia,serif;font-size:12px;line-height:1.5;color:rgba(255,240,210,.9);text-shadow:0 1px 3px #000,0 0 8px #000;}
+#splashWarn span{display:inline-block;}
 @media (orientation:portrait){
   #splashArt{display:block;position:absolute;inset:0 0 var(--gdprLift,0px);background:#000 url(bg/splash-tall.webp) 78% 50%/cover no-repeat;}
   #splashShade{display:block;position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.2) 26%,rgba(0,0,0,0) 45%,rgba(0,0,0,0) 72%,rgba(0,0,0,.7) 100%);pointer-events:none;}
@@ -1201,6 +1203,7 @@ canvas{
     <div id="splashTitle"><div class="jp">侍の復讐</div><div class="en">SAMURAI<br> VENGEANCE</div><div class="rule"></div><div class="sub">Honor. Sacrifice. Retribution.</div></div>
     <div id="splashCap">Free &middot; No download</div>
     <div id="splashPlay" style="position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);left:0;right:0;text-align:center;cursor:pointer;z-index:2;">
+      <div id="splashWarn"><span>Warning: this game has flashing lights.</span> <span>Turn off Screen Shake in Settings to reduce them.</span></div>
       <div style="display:inline-block;border:1px solid rgba(220,180,80,.6);padding:12px 36px;border-radius:4px;background:rgba(0,0,0,.7);font-family:Georgia,serif;font-size:clamp(12px,3.4vw,15px);color:#fbbf24;letter-spacing:.25em;text-transform:uppercase;animation:pulse 2s ease-in-out infinite;">▸ Play Now</div>
       <div style="margin-top:10px;font-family:Georgia,serif;font-size:12px;color:rgba(255,255,255,.45);letter-spacing:.15em;">Tap anywhere to start</div>
     </div>
@@ -1358,7 +1361,7 @@ canvas{
       <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="70" oninput="setVol(this.value)">
     </div>
     <div class="set-row">
-      <div><div class="set-lbl">Screen Shake</div><div class="set-sub">Camera shake on hits</div></div>
+      <div><div class="set-lbl">Screen Shake</div><div class="set-sub">Camera shake and bright flashes</div></div>
       <div class="tog on" id="togShake" onclick="togSet('shake')"></div>
     </div>
     <div class="set-row">
@@ -1562,14 +1565,19 @@ canvas{
     <button class="pclose" onclick="closeP('termsP')">×</button>
     <h2 style="font-size:15px">Terms of Service</h2>
     <div class="legal-text">
-      <p><strong>1. Acceptance:</strong> By creating an account you agree to these terms and our Privacy Policy.</p>
-      <p><strong>2. Eligibility:</strong> You must be at least 13 years old (16 in the EU/EEA) to register.</p>
-      <p><strong>3. Account:</strong> You are responsible for keeping your credentials secure. One account per person.</p>
-      <p><strong>4. Fair Play:</strong> Exploiting bugs or third-party tools to manipulate leaderboards is prohibited and may result in permanent suspension without notice.</p>
-      <p><strong>5. Purchases:</strong> In-app purchases (Premium) are non-refundable unless required by applicable consumer law in your jurisdiction.</p>
-      <p><strong>6. Availability:</strong> We reserve the right to modify or discontinue the service at any time. We are not liable for loss of game progress.</p>
-      <p><strong>7. Content:</strong> All game content is owned by Samurai Vengeance. You may not reproduce, distribute, or reverse-engineer any part of the game.</p>
-      <p><strong>Contact:</strong> contact@samuraivengeance.com</p>
+      <p>Last updated: 4 January 2027</p>
+      <p><strong>1. Agreement:</strong> By creating an account or buying anything, you agree to these terms and our Privacy Policy. If you play as a guest, sections 4 and 7 to 11 still apply.</p>
+      <p><strong>2. Who can play:</strong> You must be at least 13 years old, or 16 in the EU and EEA, to register an account. If you are under 18, a parent or guardian must agree to any purchase.</p>
+      <p><strong>3. Your account:</strong> Keep your sign-in details safe. One account per person. You can delete your account at any time from your Profile.</p>
+      <p><strong>4. Your license to play:</strong> The game, including its artwork, code, sound, story and design, belongs to Billfiti Studios or is used with permission. We give you a personal, non-exclusive license to play it for free, which you cannot transfer or sell. You may stream, record and share videos of the game, including videos that earn money. You may not copy, resell or host the game elsewhere, or pull it apart to reuse its code or art, except where the law allows it.</p>
+      <p><strong>5. Fair play:</strong> Do not cheat, exploit bugs or use other software to change scores. We may remove scores or suspend accounts that do. Email us if you think we got it wrong.</p>
+      <p><strong>6. Coins and items:</strong> Coins, upgrades, skins and other items work only inside this game. They have no cash value and cannot be sold, traded or exchanged for money. We may change prices and balance as the game grows.</p>
+      <p><strong>7. Purchases and refunds:</strong> Premium and the Starter Bundle are one-time purchases. Payments are handled by Stripe. Purchases are not refundable except where the law requires it, but if something you paid for did not arrive or does not work, email us and we will fix it or refund it.</p>
+      <p><strong>8. Season Pass:</strong> The Season Pass costs $1.99 a month. It renews every month and charges the same payment method until you cancel. You can cancel online at any time: open Season Pass in the game and choose Cancel Season Pass, or email us. You keep the pass until the end of the month you paid for, and you will not be charged again. Deleting your account does not cancel the pass, so cancel it first. We will tell you by email before any price change.</p>
+      <p><strong>9. Flashing lights:</strong> The game has bright flashes and fast-moving effects that may trigger seizures in people with photosensitive epilepsy. If you or anyone in your family has had seizures, ask a doctor before playing. Stop at once if you feel dizzy, sick or unwell. Turning off Screen Shake in Settings reduces the flashes but does not remove them all.</p>
+      <p><strong>10. No promises, and limits:</strong> The game is provided as it is. We work to keep it running, but we cannot promise it will always be available or free of bugs, or that progress will never be lost. As far as the law allows, we are not responsible for indirect losses, and the most we would owe you is what you paid us in the past 12 months or $50, whichever is more. Nothing here limits rights the law says cannot be limited.</p>
+      <p><strong>11. Law and changes:</strong> California law applies to these terms, along with any consumer rights you have where you live. If we change these terms in a way that matters, we will post the new date here and tell you in the game. If we ever close the game for good, we will give reasonable notice where we can.</p>
+      <p><strong>12. Contact:</strong> Billfiti Studios, San Diego, California. contact@samuraivengeance.com</p>
     </div>
   </div>
 </div>
@@ -1855,8 +1863,13 @@ canvas{
       <div style="padding:10px 12px;background:rgba(255,255,255,.05);border-radius:6px;font-size:12px;color:rgba(255,255,255,.7);">🏆 Gold name on leaderboard</div>
       <div style="padding:10px 12px;background:rgba(255,255,255,.05);border-radius:6px;font-size:12px;color:rgba(255,255,255,.7);">📖 Unlock all chapters immediately</div>
     </div>
+    <label id="seasonAgree" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.85);cursor:pointer;pointer-events:auto;">
+      <input type="checkbox" id="seasonOk" style="width:20px;height:20px;flex:none;margin:0;accent-color:#c9952a;">
+      <span>I agree to pay $1.99 today and $1.99 every month until I cancel. I can cancel online at any time.</span>
+    </label>
     <button id="seasonBuyBtn" onclick="buySeasonPass()" class="rbtn pri" style="width:100%;pointer-events:auto;">Get Season Pass — $1.99/mo</button>
     <div id="seasonMsg" style="text-align:center;font-size:12px;min-height:16px;margin-top:8px;color:#4ade80;"></div>
+    <div style="text-align:center;margin-top:6px;"><button class="mbtn" id="seasonCancelBtn" style="font-size:13px;padding:10px 14px;pointer-events:auto;" onclick="manageSeason()">Cancel Season Pass</button></div>
   </div>
 </div>
 
@@ -3088,7 +3101,7 @@ function _drawFight(){
     const bw=gap*(n-1)+r*2,left=1-T.t/T.limit;
     g.fillStyle='rgba(255,255,255,.12)';g.fillRect(W/2-bw/2,y+r+28,bw,5);
     g.fillStyle=left>.35?'#fbbf24':'#ef4444';g.fillRect(W/2-bw/2,y+r+28,bw*Math.max(0,left),5);
-    if(T.flash>0){g.fillStyle=`rgba(255,255,255,${T.flash/30})`;g.fillRect(0,0,W,H);}
+    if(T.flash>0&&CFG.shake){g.fillStyle=`rgba(255,255,255,${T.flash/30})`;g.fillRect(0,0,W,H);}
     g.restore();
   }
   if(_banner){
@@ -4233,11 +4246,32 @@ function doDash(){if(_todome||_fin||_shadow)return;if(gState==='playing'&&P.dash
 // PUNISH_FRAMES is deliberately shorter than the combo window so the window
 // reads as a distinct opportunity you can miss, not a free permanent upgrade.
 const PUNISH_FRAMES=50, KI_PARRY_COST=30;
-function grantPunish(x,y){
+// PERFECT means the block went up within PERFECT_FR frames of the blow landing.
+// "left" is how many frames the blow still had to travel when it was parried:
+// 0 for a blow that arrived, more for one caught early by the reach parry.
+const PERFECT_FR=6;
+function _pressAge(){return 7+pryLvl*3-P.parryT;}
+function _projLands(q){
+  for(let n=0;n<=PERFECT_FR;n++)if(ri(P,{x:q.x+q.vx*n-8,y:q.y+q.vy*n-8,w:16,h:16}))return n;
+  return 99;
+}
+function _enemyLands(e){
+  if(e.sw){                                       // a boss's weapon swing
+    const n=(e.phase===2?26:36)+4-e.swT;
+    return n>=0&&ri(P,{x:e.face>0?e.x+e.w*.55:e.x-80,y:e.y+10,w:e.w*.45+80,h:e.h-10})?n:99;
+  }
+  if(e.type==='tengu'&&!(e.diving>0))return 99;
+  if(e.type!=='tengu'&&(!P.gnd||e.calmT>0))return 99;
+  const vx=Math.max(-14,Math.min(14,e._sx||0)),vy=Math.max(-14,Math.min(14,e._sy||0)),
+        f=e.isBoss?[.28,.40]:e.type==='tengu'?[.22,.22]:[.30,.45];
+  for(let n=0;n<=PERFECT_FR;n++)if(riHit(P,{x:e.x+vx*n,y:e.y+vy*n,w:e.w,h:e.h},f[0],f[1]))return n;
+  return 99;
+}
+function grantPunish(x,y,left){
   P.punishT=PUNISH_FRAMES;
-  // Perfect Parry: pressed in the first 3 frames of the window. A white
+  // Perfect Parry: pressed at the last moment before the blow lands. A white
   // flash, a longer punish window, extra combo and a little Ki.
-  if(P.parryT>=(7+pryLvl*3)-3){
+  if(_pressAge()+(left||0)<=PERFECT_FR){
     P.punishT=Math.round(PUNISH_FRAMES*1.5);combo+=3;comboT=180;
     P.focus=Math.min(P.maxFocus,P.focus+10);
     addFloat(x,y-44,'PERFECT!','#ffffff');
@@ -4299,6 +4333,8 @@ function _parryCueNear(){
 // consumed, enemies are staggered and put on their post-parry cooldown, so
 // nothing can be parried twice inside one window.
 function _reachParry(){
+  // How far each enemy really moved this frame, for _enemyLands.
+  for(const e of enemies){e._sx=e._lx===undefined?0:e.x-e._lx;e._sy=e._ly===undefined?0:e.y-e._ly;e._lx=e.x;e._ly=e.y;}
   if(!P.parry||gState!=='playing'||paused)return;
   const px=P.x+P.w/2, py=P.y+P.h/2;
 
@@ -4307,11 +4343,12 @@ function _reachParry(){
     const dx=q.x-px, dy=q.y-py;
     if(Math.hypot(dx,dy)>CUE_PROJ)return;
     if(dx*q.vx+dy*q.vy>=0)return;                 // receding, not a threat
+    const left=_projLands(q);
     if(q.arrow)_arrowDebris(q,'deflect');
     q.done=true;sfx.parry();_pStop=PARRY_STOP;_parryFX(0.8);shake(5);
     _parryBits(q.x,q.y,14);
     addFloat(px,P.y,'PARRY!','#60a5fa');
-    combo+=3;comboT=130;updateHUD();grantPunish(px,P.y);
+    combo+=3;comboT=130;updateHUD();grantPunish(px,P.y,left);
   });
 
   for(const e of enemies){
@@ -4319,13 +4356,14 @@ function _reachParry(){
     const dx=(e.x+e.w/2)-px, dy=(e.y+e.h/2)-py;
     if(Math.abs(dy)>70)continue;                  // different platform
     if(Math.hypot(dx,dy)>CUE_MELEE)continue;
+    const left=_enemyLands(e);                    // before the stagger clears his swing
     if(e.isBoss)_bossParried(e,30);else{e._gb=GB_T;e._gbVx=(e.x+e.w/2<px?-1:1)*3.2;}
     e.atkCD=115;
     if(e.type==='shield'){e.guardT=SHIELD_BREAK;e.turnT=0;}
     sfx.parry();_pStop=PARRY_STOP;_parryFX(0.8);shake(5);
     _parryBits(e.x+e.w/2,e.y+e.h/2,18);
     addFloat(e.x+e.w/2,e.y,'PARRY!','#60a5fa');
-    combo+=3;comboT=130;updateHUD();grantPunish(px,P.y);
+    combo+=3;comboT=130;updateHUD();grantPunish(px,P.y,left);
     break;                                        // one per frame, not a crowd wipe
   }
 }
@@ -4640,7 +4678,7 @@ function _drawKiFX(g,W,H){
     });
     // a white flash on release
     const fl=Math.max(0,1-(t-GATHER)/160);
-    if(fl>0){g.globalAlpha=.7*fl;g.fillStyle='#fff';g.fillRect(0,0,W,H);}
+    if(fl>0&&CFG.shake){g.globalAlpha=.7*fl;g.fillStyle='#fff';g.fillRect(0,0,W,H);}
   }
   g.restore();
 }
@@ -6297,7 +6335,7 @@ function drawBG(){
   bx.clearRect(0,0,W,H);
 
   // Thunder flash
-  if(lightning>0){
+  if(lightning>0&&CFG.shake){
     bx.fillStyle=`rgba(200,220,255,${lightning/8*.3})`;
     bx.fillRect(0,0,W,H);
   }
@@ -12332,7 +12370,22 @@ function _loadSeason(){
 }
 _loadSeason();
 
+// Stripe's own page where a subscriber signs in by email and cancels. Turned
+// on under Settings > Billing > Customer portal in the Stripe dashboard. Until
+// its link is pasted here, the button opens a ready-written email instead.
+const SEASON_MANAGE_URL='';
+function manageSeason(){
+  const mail='contact@samuraivengeance.com';
+  if(SEASON_MANAGE_URL){window.open(SEASON_MANAGE_URL,'_blank','noopener');return;}
+  const msg=document.getElementById('seasonMsg');
+  if(msg)msg.textContent='Email '+mail+' from the address you paid with and we will cancel it.';
+  location.href='mailto:'+mail+'?subject='+encodeURIComponent('Cancel my Season Pass')+'&body='+encodeURIComponent('Please cancel my Samurai Vengeance Season Pass. The email I paid with is: '+((_user&&_user.email)||''));
+}
+window.manageSeason=manageSeason;
+
 function openSeasonPass(){
+  const ag=document.getElementById('seasonAgree'),ok=document.getElementById('seasonOk');
+  if(ag)ag.style.display=_hasSeason?'none':'flex';if(ok)ok.checked=false;
   const msg=document.getElementById('seasonMsg');
   const btn=document.getElementById('seasonBuyBtn');
   if(_hasSeason){
@@ -12410,6 +12463,11 @@ async function buySeasonPass(){
   // state, never send an existing subscriber back to Stripe for a second
   // concurrent subscription on the same account.
   if(_hasSeason){notif('You already have the Season Pass ⚡');return;}
+  // Renewal needs its own clear yes before any payment page opens.
+  if(!(document.getElementById('seasonOk')||{}).checked){
+    const m=document.getElementById('seasonMsg');if(m){m.style.color='#fbbf24';m.textContent='Tick the box first to agree to the monthly payment.';}
+    return;
+  }
   const btn=document.getElementById('seasonBuyBtn');
   const msg=document.getElementById('seasonMsg');
   if(btn){btn.textContent='Opening...';btn.disabled=true;}
@@ -14189,6 +14247,7 @@ async function doSignOut(){
   notif('Signed out \u2014 progress saved locally');
 }
 async function doDeleteAccount(){
+  if(_hasSeason&&!confirm('Your Season Pass is still active. Deleting your account does not stop the monthly payment. Cancel the pass first from the Season Pass screen. Delete the account anyway?'))return;
   if(!confirm('Permanently delete your account and ALL data? This cannot be undone.'))return;
   try{
     if(_fbReady&&_fbDbReady&&_db&&_user){
