@@ -2761,7 +2761,7 @@ const FINISHERS=[
  {id:'dragon',jp:'昇竜',en:'RISING DRAGON',end:138,slow:[72,90],
   keys:[[14,24,{d:54},'o'],[31,50,{by:92},'o'],[34,52,{up:92,d:50},'o'],[52,92,{up:98,by:98},'l'],[92,98,{up:0,by:0,d:58},'i']],
   ev:{15:()=>FS('dash'),26:()=>FC(2,'rise'),31:()=>{FM(1.35,190);FH(2);},54:()=>FC(1),58:()=>{FM(.1);FH(1);},64:()=>FC(0),68:()=>{FM(-.4);FH(1);},88:()=>FC(2),92:()=>{FM(1.2,210);FH(2);},98:()=>{FH(3);shake(28);_finDust();}}},
- {id:'shadow',jp:'影歩',en:'SHADOW STEP',end:140,slow:[70,92],hide:[[20,29],[41,49],[62,82]],
+ {id:'shadow',jp:'影歩',en:'SHADOW WALK',end:140,slow:[70,92],hide:[[20,29],[41,49],[62,82]],
   keys:[[29,30,{d:-56},'l'],[49,50,{d:26,up:84},'l'],[50,58,{up:0,d:44},'i'],[80,81,{d:84},'l'],[92,100,{d:-98},'i']],
   ev:Object.assign({20:()=>{_finSmoke();FS('dash');},29:()=>{FT(-1);FC(0);_finSmoke();},33:()=>{FM(.3);FH(1);},41:()=>_finSmoke(),49:()=>{FT(1);FC(2);},57:()=>{FM(1.4,190);FH(2);},62:()=>{_finSmoke();FS('dash');},82:()=>_finSmoke()},_finPass(92,99))},
  {id:'cross',jp:'十文字',en:'CROSS CUT',end:136,slow:[56,82],
