@@ -8,5 +8,7 @@ Run from anywhere with Playwright on the path, passing the repo folder:
 - s1.js: a bot beats the Daily Boss; checks the reward and boss count happen once.
 - kills.js: a bot clears stage 3 and stage 10; kill and boss counts must match.
 - record-clip.js: records a tall gameplay clip (repo, outdir, stage, frames), used for TikTok.
+- finishers.js: plays the eleven boss finishers and checks the order they are dealt in.
+- techniques.js: Dojo special moves: buying, ranks, Ki cost, effect, saving, finishing a boss.
 
 Kept here because the cloud machine resets and scratch files are lost.

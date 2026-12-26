@@ -145,10 +145,7 @@ Swiftness|俊足|신속
 Dash Distance|ダッシュの距離|대시 거리
 Iron Guard|鉄の守り|철벽 방어
 Parry Window|パリィの受付時間|패링 판정 시간
-🔥 Techniques|🔥 技|🔥 기술
 Flame Blade|炎の刃|화염검
-With half a Ki meter, press Special to set your blade alight for 9 s. Cuts hit harder and burn.|気ゲージ半分で奥義ボタンを押すと、刀が9秒間燃える。攻撃力が上がり、敵を燃やす。|기 게이지가 절반일 때 필살기 버튼을 누르면 검이 9초 동안 불타오른다. 공격이 강해지고 적을 태운다.
-Learned|習得済み|습득함
 ⚗ Consumables|⚗ 消耗品|⚗ 소모품
 🧪 Health Potion|🧪 回復薬|🧪 회복약
 Restore 50% HP right now|今すぐHPを50%回復|지금 바로 HP 50% 회복
@@ -361,7 +358,6 @@ Already at MAX level!|すでに最大レベルです|이미 최대 레벨입니�
 HP is already full!|HPはすでに満タンです|HP가 이미 가득 찼습니다
 Only usable during play|プレイ中のみ使えます|플레이 중에만 사용할 수 있습니다
 🧪 Potion used — HP restored!|🧪 回復薬を使った！HP回復|🧪 회복약 사용! HP 회복
-🔥 Flame Blade learned. With half a Ki meter, press Special.|🔥 炎の刃を習得。気ゲージ半分で奥義ボタンを押そう。|🔥 화염검을 익혔다. 기 게이지가 절반일 때 필살기 버튼을 누르자.
 Shields block from the front. Keep hitting to break one, or jump over, dash past or parry to get behind.|盾は正面の攻撃を防ぐ。攻撃を続けて壊すか、飛び越え・ダッシュ・パリィで背後に回ろう。|방패는 정면을 막는다. 계속 공격해 부수거나, 뛰어넘기·대시·패링으로 뒤를 잡자.
 ☠ Daily Boss! Defeat for big rewards!|☠ デイリーボス！倒して報酬を手に入れろ！|☠ 일일 보스! 쓰러뜨리고 큰 보상을 받자!
 Daily bonus! +50 🪙|デイリーボーナス！+50 🪙|일일 보너스! +50 🪙
@@ -480,3 +476,20 @@ Hold to drop through a platform|長押しで足場から降りる|길게 누르�
 Keep tapping the big gold button when he is close.|敵が近づいたら大きな金色のボタンを連打。|적이 가까이 오면 큰 금색 버튼을 계속 탭하자.
 It is the button on the right with the arrow pointing up.|右側の上向き矢印のボタン。|오른쪽의 위쪽 화살표 버튼이다.
 The double arrow is at the bottom right, next to the big gold button.|二重矢印は右下、大きな金色のボタンの隣。|이중 화살표는 오른쪽 아래, 큰 금색 버튼 옆에 있다.
+Special Moves|奥義|필살기
+Carry one into battle. Press Special when you have enough Ki. A full meter still releases your Ki.|一つを選んで戦いに持っていく。気が足りたら奥義ボタンを押そう。満タンなら気を解き放つ。|하나를 골라 전투에 가져간다. 기가 충분하면 필살기 버튼을 누르자. 게이지가 가득 차면 기를 해방한다.
+Wind Cutter|風の刃|바람 칼날
+Shadow Step|影歩|그림자 걸음
+Set your blade alight for 9 s. Cuts hit harder and burn.|刀が9秒間燃える。攻撃力が上がり、敵を燃やす。|검이 9초 동안 불타오른다. 공격이 강해지고 적을 태운다.
+Rank 2: the fire lasts 13 s.|段位2:炎が13秒続く。|2단계: 불이 13초 동안 지속된다.
+Rank 3: cuts hit harder still and the burn doubles.|段位3:攻撃力がさらに上がり、炎のダメージが2倍。|3단계: 공격이 더 강해지고 화상 피해가 두 배가 된다.
+Throw a cut across the stage. It goes through everyone, shields too, and knocks arrows down.|斬撃を飛ばす。盾も含めて全ての敵を貫き、矢を打ち落とす。|베기를 날린다. 방패까지 모든 적을 꿰뚫고 화살을 떨어뜨린다.
+Rank 2: a bigger cut that hits harder.|段位2:斬撃が大きく、強くなる。|2단계: 베기가 더 크고 강해진다.
+Rank 3: throws one behind you as well.|段位3:後ろにも斬撃を飛ばす。|3단계: 뒤쪽으로도 베기를 날린다.
+Vanish and strike the 3 nearest enemies. Nothing can hit you while it lasts.|姿を消し、近くの敵3体を斬る。その間は攻撃を受けない。|사라져서 가까운 적 3명을 벤다. 그동안 공격받지 않는다.
+Rank 2: strikes 5 enemies and hits harder.|段位2:敵5体を斬り、威力が上がる。|2단계: 적 5명을 베고 더 강해진다.
+Rank 3: every kill gives back 10 Ki.|段位3:倒すたびに気が10戻る。|3단계: 처치할 때마다 기 10을 돌려받는다.
+Carry|選ぶ|선택
+Carried|選択中|선택됨
+Special move upgraded!|奥義を強化した!|필살기를 강화했다!
+New special move learned. Press Special when you have enough Ki.|新しい奥義を習得。気が足りたら奥義ボタンを押そう。|새 필살기를 익혔다. 기가 충분하면 필살기 버튼을 누르자.
