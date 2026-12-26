@@ -871,6 +871,20 @@ canvas{
   #menu .dcard-icon{font-size:clamp(15px,2.6vw,20px);margin-bottom:3px;}
   #menu .mbtn{padding:6px 10px;font-size:12px;}
 }
+/* Painted menu backdrop: samurai left, castle right, calm middle for the buttons.
+   Phones held upright keep the old one until the tall painting is in. */
+@media (min-aspect-ratio:1/1){
+  #menu .ov-bg,#menu.vid .ov-bg{position:fixed;background:linear-gradient(90deg,rgba(6,0,2,.05),rgba(6,0,2,.5) 36%,rgba(6,0,2,.5) 70%,rgba(6,0,2,.1)),#0a0204 url(bg/menu-wide.webp) center 40%/cover no-repeat;}
+  #menuVid,#menu .menu-mandala{display:none;}
+  #menu .menu-btns .mbtn,#menu .dcard{background-color:rgba(14,3,6,.88);}
+  #menu .menu-btns .mbtn{color:#ecdcb4;}#menu .dcard-desc{color:rgba(246,226,178,.7);}
+  #menu .title-sub,#menu .menu-or,#menu .mg-label{color:rgba(246,226,178,.85);text-shadow:0 1px 4px #000,0 0 10px #000;}
+}
+@media (max-height:520px) and (orientation:landscape){
+  #menu .ov-bg,#menu.vid .ov-bg{background:linear-gradient(0deg,rgba(6,0,2,.9),rgba(6,0,2,0) 48%),linear-gradient(90deg,rgba(6,0,2,0) 26%,rgba(6,0,2,.55) 42%),#0a0204 url(bg/menu-wide.webp) 0 40%/cover no-repeat;}
+  #menu .menu-hero{align-self:flex-start;margin-top:max(0px,calc(100svh - 142px));}
+  #menu .title-sub{letter-spacing:.16em;white-space:nowrap;}
+}
 /* Grouped menu: a small label over each row of buttons. */
 .menu-btns{flex-direction:column;align-items:stretch;gap:clamp(8px,1.6vh,12px);}
 .mgroup{display:flex;flex-direction:column;gap:5px;width:100%;}
@@ -14698,7 +14712,7 @@ requestAnimationFrame(()=>{
   if(!ok){v.remove();return;}
   let loaded=false;
   function sync(){
-    const show=m.classList.contains('active')&&!document.hidden;
+    const show=m.classList.contains('active')&&!document.hidden&&innerWidth<innerHeight;   // wide screens have the painting
     if(show){
       if(!loaded){loaded=true;
         v.innerHTML='<source src="/bg/attract.webm" type="video/webm"><source src="/bg/attract.mp4" type="video/mp4">';

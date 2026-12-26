@@ -19,3 +19,26 @@ A few dark red petals drift across the picture, mostly near the left and right e
 
 No blue or purple. No blood. No words, letters, numbers, logos, buttons, frames or borders.
 ```
+
+
+Wide version: done Dec 25 (bg/menu-wide.webp).
+
+## Tall version (phones held upright)
+
+In the same chat, right after the wide one, paste:
+
+```
+Great. Now paint a tall version of this same picture for phones held upright. Same samurai, same castle, same red moon, same style and colors.
+
+Size: 1024x1536, portrait.
+
+TOP THIRD: the huge dark red moon with the burning castle in front of it on its mountain, a little to the right of center. Leave the very top strip dark sky.
+
+MIDDLE THIRD: calm and dark, because my buttons cover it. Only the misty valley, faint mountains and soft dark red clouds. No people, no bright lights and no fine detail there.
+
+BOTTOM THIRD: the samurai seen from behind and slightly to the side, standing on the rocky cliff edge with his sword lowered, looking up toward the castle. He stands a little to the left of center. His helmet stays below the middle of the picture and his whole body fits in the picture.
+
+A few dark red petals near the left and right edges. Keep the left and right edges free of important parts, because some phones crop them.
+
+No blue or purple. No blood. No words, letters, numbers, logos, buttons, frames or borders.
+```
