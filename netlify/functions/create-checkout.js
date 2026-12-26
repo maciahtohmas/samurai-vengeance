@@ -75,6 +75,7 @@ exports.handler = async (event) => {
         // and cancellation events carry the subscription, not the session —
         // without this the webhook can never resolve a userId.
         subscription_data: { metadata: { userId, product } },
+        custom_text: { submit: { message: 'Renews at $1.99 every month until you cancel. Cancel online any time from Season Pass in the game.' } },
 
         line_items: [{
           price_data: {
