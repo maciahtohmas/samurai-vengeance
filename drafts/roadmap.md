@@ -137,3 +137,12 @@ The blue (player) and red (enemy) glows behind fighters are gone; _rimAll draws 
 - Flashing lights warning on the opening screen. Screen Shake off now also turns off full-screen flashes.
 - Done Dec 26: Stripe customer portal is on (cancels at the end of the paid month) and linked in SEASON_MANAGE_URL.
 - TO DO: the in-game news note for the release should say the terms changed.
+
+## One week after the Dec 18 release (stats Dec 20 to 26, read Dec 26)
+
+- Opening screen: 15 of 43 got past it (35%). Before: 20 of 51 (39%). No real change.
+- Stage 1: 14 began, 8 won, 6 left partway. All 6 were on a computer, none on touch. 4 left inside 10 seconds, 5 had no kill.
+- "Move" hint: 14 saw it, 3 did it.
+- What a computer player sees: phone buttons over the bottom of the screen, a small key hint, clicking the scene does nothing, and no attack hint in the first 16 seconds if they stand still.
+- Day 1 return: 0 of 32 first-time visitors.
+- Proposed fix: on computers hide the phone buttons, show the keys in one clear row, and let a mouse click attack.
