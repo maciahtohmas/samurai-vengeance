@@ -5659,7 +5659,7 @@ function updateTengu(e,cfg){
         e.dvx=dx/d*6.2;e.dvy=dy/d*6.2;
         sfx.proj&&sfx.proj();
       }
-    } else if(e.diveT<=0&&Math.abs(pcx-ecx)<130&&P.y>e.y+30){
+    } else if(e.diveT<=0&&Math.abs(pcx-ecx)<130&&P.y>e.y+30&&!enemies.some(o=>o!==e&&o.type==='tengu'&&o.hp>0&&!o.dieAt&&(o.windT>0||o.diving>0))){
       e.windT=TENGU_WIND;try{sfx.screech();}catch(err){}
     }
   }
@@ -5784,6 +5784,26 @@ function _hopTick(e){
   return true;
 }
 
+// ── Taking turns ──
+// Archers walked their patrol while drawing, so nearly half their arrows left
+// from behind their backs, and one in five flew within a third of a second of
+// another. An archer now stops, turns to you and draws, one starting at a time
+// ARROW_GAP frames apart. Tengu also dive one at a time.
+const ARROW_DRAW=28,ARROW_GAP=26;
+let _drawNext=0;
+function _archerAim(e){
+  const dx=(P.x+P.w/2)-(e.x+e.w/2),near=Math.hypot(dx,(P.y+P.h/2)-(e.y+e.h/2))<550;
+  if(e.shotCD===ARROW_DRAW+1&&near){
+    if(_drawNext>gt+ARROW_GAP)_drawNext=0;
+    if(gt<_drawNext){e.shotCD++;return false;}        // someone else's turn: walk on
+    _drawNext=gt+ARROW_GAP;
+  }
+  if(e.shotCD>ARROW_DRAW+1||!near)return false;
+  if(Math.abs(dx)>6)e.face=dx>0?1:-1;
+  e._stall=true;                                      // drawn standing
+  return true;
+}
+
 function updateEnemy(e,cfg){
   if(e.hp<=0)return; // skip dead enemies
   if(_tutCalm())return; // tutorial move/jump steps: nobody gets hit learning to walk
@@ -5809,12 +5829,12 @@ function updateEnemy(e,cfg){
   if(e._gb>0){e._gb--;e.x+=e._gbVx;e._gbVx*=.86;
     if(e.patMin!=null)e.x=Math.max(e.patMin,Math.min(e.patMax,e.x));
     if(e.type!=='shield')e.face=(P.x+P.w/2)>(e.x+e.w/2)?1:-1;e.vx=0;return;}
-  patrolStep(e,_lock);
+  if(!(e.type==='archer'&&_archerAim(e)))patrolStep(e,_lock);
   if(e.type==='archer'){
     e.shotCD--;
     if(e.shotCD===28){const _d=Math.hypot(P.x-e.x,P.y-e.y);if(_d<550){try{sfx.creak();}catch(err){}}}
     if(e.shotCD<=0){
-      e.shotCD=90+Math.random()*60;
+      e.shotCD=90+Math.floor(Math.random()*61);   // whole frames: the draw and its creak wait for an exact count
       const dx=P.x+P.w/2-(e.x+e.w/2),dy=P.y+P.h/2-(e.y+e.h/2),dist=Math.hypot(dx,dy);
       if(dist<550){sfx.proj();projs.push({x:e.x+e.w/2,y:e.y+e.h/3,vx:dx/dist*cfg.pSpd,vy:dy/dist*cfg.pSpd,done:false,arrow:true});}
     }

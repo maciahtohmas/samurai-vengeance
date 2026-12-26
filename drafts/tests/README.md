@@ -14,3 +14,4 @@ Run from anywhere with Playwright on the path, passing the repo folder:
 Kept here because the cloud machine resets and scratch files are lost.
 - `season-legal.js <repo> <outdir>`: Season Pass consent and cancel, terms copies match, flashing lights warning fits
 - pc-controls.js: mouse attack and parry, phone buttons hidden on computers, the key row, touch bringing the buttons back.
+- enemy-turns.js: archers facing the player when they shoot, arrows and tengu dives spaced out.
