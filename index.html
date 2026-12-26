@@ -868,7 +868,8 @@ canvas{
 /* Painted menu buttons: the same plaques the game's other screens use. */
 #menu .menu-btns .mbtn{background:none;box-shadow:none;border:1px solid transparent;border-image:url(bg/btn-dark.webp) 0 92 fill/0 20px stretch;min-height:36px;padding:7px 21px;justify-content:center;color:#f6e6c0;text-shadow:0 1px 3px #000,0 0 5px #000;letter-spacing:.06em;}
 #menu .menu-btns .mg-row .mbtn{padding:7px 17px;}
-#menu .menu-btns .mbtn .mi{filter:none;opacity:1;}
+#menu .menu-btns .mbtn .mi{filter:brightness(1.25) drop-shadow(0 1px 2px #000);opacity:1;flex:none;width:26px;height:26px;min-width:0;margin:-6px 0;background:url(bg/menu-icons.webp) calc(var(--i)*33.3333%) calc(var(--r)*33.3333%)/400% 400% no-repeat;}
+#menu .menu-btns .mg-icon .mi{width:30px;height:30px;margin:0;}
 #menu .mbtn-continue{background:none;box-shadow:none;border:1px solid transparent;border-image:url(bg/btn-red.webp) 0 92 fill/0 32px stretch;min-height:54px;color:#fff0cc;text-shadow:0 2px 4px #000,0 0 8px rgba(0,0,0,.8);}
 #menu .dcard{background:linear-gradient(rgba(10,3,5,.3),rgba(10,3,5,.45)),url(bg/btn-dark.webp) center/760% 175%;border:2px solid #a87a2c;border-radius:3px;box-shadow:0 0 0 1px #0a0305,inset 0 0 0 1px #0a0305,inset 0 0 14px rgba(0,0,0,.7);}
 #menu .dcard.normal{border-color:#e8b84a;box-shadow:0 0 0 1px #0a0305,inset 0 0 0 1px #0a0305,0 0 18px rgba(232,184,74,.3);}
@@ -1129,30 +1130,30 @@ canvas{
            their samurai, then the story. The shop row stays hidden for new players. -->
       <div class="menu-btns">
         <div class="mgroup"><div class="mg-label">Battles</div><div class="mg-row">
-          <button class="mbtn" onclick="openStageSelect()"><span class="mi">🗺</span>Stages</button>
-          <button class="mbtn" onclick="openDaily()"><span class="mi">⚡</span>Daily</button>
-          <button class="mbtn" id="dailyBossBtn" onclick="startDailyBoss()" style="display:none;pointer-events:auto;"><span class="mi">☠</span>Daily Boss</button>
-          <button class="mbtn" onclick="replayTutorial()"><span class="mi">🎓</span>Tutorial</button>
+          <button class="mbtn" onclick="openStageSelect()"><span class="mi" style="--i:0;--r:0"></span>Stages</button>
+          <button class="mbtn" onclick="openDaily()"><span class="mi" style="--i:1;--r:0"></span>Daily</button>
+          <button class="mbtn" id="dailyBossBtn" onclick="startDailyBoss()" style="display:none;pointer-events:auto;"><span class="mi" style="--i:2;--r:0"></span>Daily Boss</button>
+          <button class="mbtn" onclick="replayTutorial()"><span class="mi" style="--i:3;--r:0"></span>Tutorial</button>
         </div></div>
         <div class="mgroup"><div class="mg-label">Your samurai</div><div class="mg-row">
-          <button class="mbtn" onclick="openP('shopP')"><span class="mi">🏯</span>Dojo</button>
-          <button class="mbtn" onclick="openCust()"><span class="mi">👘</span>Style</button>
-          <button class="mbtn" onclick="openProfile()"><span class="mi">👤</span>Profile</button>
-          <button class="mbtn" onclick="openAchievements()"><span class="mi">🏆</span>Achievements</button>
+          <button class="mbtn" onclick="openP('shopP')"><span class="mi" style="--i:0;--r:1"></span>Dojo</button>
+          <button class="mbtn" onclick="openCust()"><span class="mi" style="--i:1;--r:1"></span>Style</button>
+          <button class="mbtn" onclick="openProfile()"><span class="mi" style="--i:2;--r:1"></span>Profile</button>
+          <button class="mbtn" onclick="openAchievements()"><span class="mi" style="--i:3;--r:1"></span>Achievements</button>
         </div></div>
         <div class="mgroup"><div class="mg-label">Story</div><div class="mg-row">
-          <button class="mbtn" onclick="openScroll()"><span class="mi">📜</span>Story</button>
-          <button class="mbtn" id="comicsBtn" onclick="openComics()"><span class="mi">📖</span>Comics</button>
+          <button class="mbtn" onclick="openScroll()"><span class="mi" style="--i:0;--r:2"></span>Story</button>
+          <button class="mbtn" id="comicsBtn" onclick="openComics()"><span class="mi" style="--i:1;--r:2"></span>Comics</button>
         </div></div>
         <div class="mgroup mbtn-later"><div class="mg-label">Shop</div><div class="mg-row">
-          <button class="mbtn mbtn-later" onclick="openP('premP')"><span class="mi">⭐</span>Premium</button>
-          <button class="mbtn mbtn-later" onclick="openP('seasonP')"><span class="mi">⚡</span>Season Pass</button>
-          <button class="mbtn mbtn-later" id="starterBtn" onclick="openStarterBundle()" style="display:none;pointer-events:auto;"><span class="mi">⚔️</span>Starter Bundle · $0.99</button>
-          <button class="mbtn mbtn-later" onclick="copyReferralLink()" style="pointer-events:auto;"><span class="mi">🔗</span>Refer a Friend</button>
+          <button class="mbtn mbtn-later" onclick="openP('premP')"><span class="mi" style="--i:2;--r:2"></span>Premium</button>
+          <button class="mbtn mbtn-later" onclick="openP('seasonP')"><span class="mi" style="--i:3;--r:2"></span>Season Pass</button>
+          <button class="mbtn mbtn-later" id="starterBtn" onclick="openStarterBundle()" style="display:none;pointer-events:auto;"><span class="mi" style="--i:0;--r:3"></span>Starter Bundle · $0.99</button>
+          <button class="mbtn mbtn-later" onclick="copyReferralLink()" style="pointer-events:auto;"><span class="mi" style="--i:1;--r:3"></span>Refer a Friend</button>
         </div></div>
         <div class="mg-util">
-          <button class="mbtn" id="signInBtn" onclick="openSignIn()" style="display:none;pointer-events:auto;"><span class="mi">☁</span>Sign In &middot; Cloud Save</button>
-          <button class="mbtn mg-icon" onclick="openP('settingsP')" aria-label="Settings" title="Settings"><span class="mi">⚙️</span></button>
+          <button class="mbtn" id="signInBtn" onclick="openSignIn()" style="display:none;pointer-events:auto;"><span class="mi" style="--i:2;--r:3"></span>Sign In &middot; Cloud Save</button>
+          <button class="mbtn mg-icon" onclick="openP('settingsP')" aria-label="Settings" title="Settings"><span class="mi" style="--i:3;--r:3"></span></button>
         </div>
       </div>
 

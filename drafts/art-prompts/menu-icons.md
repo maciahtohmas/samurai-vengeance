@@ -14,3 +14,22 @@ ROW 4: 13) a small wooden treasure chest with gold trim, 14) two gold chain link
 
 No green, blue or purple inside the icons. No words, letters, numbers, frames, borders or circles around the icons.
 ```
+
+Sheet 1: done Dec 25 (bg/menu-icons.webp).
+
+## Sheet 2 (difficulty cards, special moves, and the emojis left on other screens)
+
+Same chat, right after sheet 1:
+
+```
+Perfect. Now paint 16 more icons in exactly the same style, same size and same grid.
+
+Size: 1024x1024. A perfectly even grid of 4 columns and 4 rows. One icon in the center of each cell, all about the same size, with a wide empty gap around each one. Nothing may touch or cross into another cell. Plain flat bright green background (#00FF00) everywhere, with no shadows on it.
+
+ROW 1: 1) a pale pink cherry blossom with a gold center, 2) two crossed katanas with red and gold handles, 3) a cracked skull wearing a dark iron samurai helmet, 4) a gold crown
+ROW 2: 5) a flying crescent sword slash in pale gold and white with torn wind trails, 6) a dark samurai silhouette dissolving into black smoke with one bright gold sword cut across it, 7) a red potion in a small round glass bottle with a gold cap, 8) a heavy iron padlock with gold trim
+ROW 3: 9) an open leather pouch full of gold coins, 10) a gold temple bell with a red cord, 11) a folded letter with a red wax seal, 12) a dark gift box with a red ribbon and gold trim
+ROW 4: 13) a jagged gold lightning bolt, 14) a gold balance scale, 15) a glowing red paper lantern with gold caps, 16) a small Japanese castle tower
+
+No green, blue or purple inside the icons. No words, letters, numbers, frames, borders or circles around the icons.
+```
