@@ -19,9 +19,9 @@ const SAVE={sv5_tut:'1',sv5_news_2026_12:'1',sv5_news_2026_12b:'1',sv5:JSON.stri
 p=await open({width:844,height:390},SAVE,'');ok('hidden from players who did not join',await p.evaluate(()=>getComputedStyle(ctgBtn).display==='none'&&lbCtg.style.display==='none'));await p.close();
 // 3. a strong player: win, lose, quit
 p=await open({width:844,height:390},SAVE,'?crew=CTG');await p.evaluate(()=>ctgJoin());await p.waitForTimeout(200);await shot(p,'2-panel');
-const snap=()=>p.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='sv5_ctg')o[k]=localStorage.getItem(k);}
+const snap=()=>p.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='sv5_ctg'&&k!=='sv5_fins')o[k]=localStorage.getItem(k);}
  const st=Object.assign({},ST);delete st.playtimeMin;if(o.sv5_stats){const x=JSON.parse(o.sv5_stats);delete x.playtimeMin;o.sv5_stats=JSON.stringify(x);}
- return JSON.stringify([o,lvl,highestLvl,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,flameOwned,isPrem,_hasSeason,diff,maxCombo,st,_achData,_daily]);});
+ return JSON.stringify([o,lvl,highestLvl,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,flameOwned,techLv,techOn,isPrem,_hasSeason,diff,maxCombo,st,_achData,_daily]);});
 await p.evaluate(()=>{saveData();window.__sent=[];const c=_count;navigator.sendBeacon=(u,d)=>{__sent.push(String(d));return true;};});
 const before=await snap();
 await p.evaluate(()=>startCtg());await p.waitForTimeout(700);

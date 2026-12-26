@@ -312,6 +312,14 @@ canvas{
 .ulvl{font-size:12px;color:#fbbf24;letter-spacing:.1em;margin-top:2px;}
 .ubuy{background:linear-gradient(135deg,#7c4a00,#d97706);border:none;border-radius:3px;color:#0a0000;font-family:'Cinzel',serif;font-size:clamp(12px,1.8vw,12px);font-weight:700;padding:7px 11px;cursor:pointer;pointer-events:auto;white-space:nowrap;}
 .ubuy:active{opacity:.75;}
+.tpath{display:flex;align-items:center;margin:7px 0 2px;}
+.tpath i{width:13px;height:13px;transform:rotate(45deg);border:1.5px solid rgba(232,184,74,.55);background:#12070a;flex:none;}
+.tpath i.on{background:#e8b84a;border-color:#ffe2a0;box-shadow:0 0 7px rgba(232,184,74,.55);}
+.tpath b{height:2px;width:26px;background:rgba(232,184,74,.22);margin:0 5px;}.tpath b.on{background:#e8b84a;}
+.tact{display:flex;flex-direction:column;gap:6px;margin-left:12px;align-items:stretch;}
+.tuse{background:none;border:1px solid rgba(232,184,74,.5);border-radius:3px;color:#fbbf24;font-family:'Cinzel',serif;font-size:12px;font-weight:700;padding:6px 10px;cursor:pointer;pointer-events:auto;white-space:nowrap;}
+.tuse[aria-pressed=true]{background:rgba(232,184,74,.2);color:#ffe9b8;border-color:#e8b84a;}
+#shopP .urow.tsel{border-color:rgba(232,184,74,.55);background:rgba(232,184,74,.06);}
 .shop-g{text-align:center;color:#fbbf24;font-size:clamp(12px,2.8vw,15px);margin-top:14px;letter-spacing:.1em;}
 .sw-grid{display:flex;flex-wrap:wrap;gap:11px;justify-content:center;margin:14px 0;}
 .sw{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.15);cursor:pointer;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s,transform .2s;position:relative;pointer-events:auto;}
@@ -546,6 +554,7 @@ canvas{
 #bAtk .gi{width:62%;height:62%;}
 .tb:active{background:rgba(255,255,255,.18);transform:scale(.88);}
 .tb.ki-rdy{background:rgba(59,130,246,.25);border-color:rgba(59,130,246,.6);box-shadow:0 0 14px rgba(59,130,246,.4);}
+.tb.ki-rdy.wd-rdy,.tb.ki-rdy.sh-rdy{background:rgba(180,130,50,.28);border-color:rgba(232,184,74,.7);box-shadow:0 0 14px rgba(232,184,74,.4);}
 .tb.ki-rdy.fl-rdy{background:rgba(234,88,12,.28);border-color:rgba(251,146,60,.7);box-shadow:0 0 14px rgba(249,115,22,.45);}
 /* Parry cue. Lights the shield the moment something parryable is closing on
    you, so the window is something you read rather than guess at. Amber, not
@@ -567,10 +576,11 @@ canvas{
 .pb #bJump .gi{background-position:100% 0;}
 .pb #bAtk .gi{background-position:20% 100%;width:80%;height:80%;}
 .pb #bDash .gi{background-position:40% 100%;}
-.pb #bSpc .gi{background-position:60% 100%;}.pb #bSpc.fl-rdy .gi{background-position:80% 100%;}
+.pb #bSpc .gi{background-position:60% 100%;}.pb #bSpc.fl-rdy .gi{background-position:80% 100%;}.pb #bSpc.wd-rdy .gi{background-position:20% 100%;}.pb #bSpc.sh-rdy .gi{background-position:40% 100%;}
 .pb .tb:active::before,.pb .tb.parry-rdy::before{background-position-x:20%;}
 .pb #bAtk::before,.pb #bAtk:active::before{background-position-x:40%;}
 .pb #bSpc::before,.pb #bSpc:active::before{background-position-x:60%;}
+.pb #bSpc.wd-rdy::before,.pb #bSpc.sh-rdy::before{filter:hue-rotate(195deg) saturate(1.1);}
 .pb #bSpc.fl-rdy::before{filter:hue-rotate(172deg) saturate(1.7);}
 .pb .tb:active .gi,.pb #bAtk:active::before{filter:brightness(1.35);}
 /* The same buttons, small, for instructions: <i class="kb kb-parry"></i> */
@@ -1606,8 +1616,11 @@ canvas{
     <div class="urow"><div class="uinfo"><h3>Swiftness</h3><p>Dash Distance</p><div class="ulvl">LVL <span id="dshLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('dsh')"><i class="ci"></i> <span id="phDsh">120</span></button></div>
     <div class="urow"><div class="uinfo"><h3>Iron Guard</h3><p>Parry Window</p><div class="ulvl">LVL <span id="pryLbl">1</span></div></div><button class="ubuy" onclick="buyUpg('pry')"><i class="ci"></i> <span id="phPry">180</span></button></div>
     <div style="margin:10px 0 4px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px;">
-      <div style="font-size:12px;color:rgba(220,180,80,.7);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px;">🔥 Techniques</div>
-      <div class="urow"><div class="uinfo"><h3>Flame Blade</h3><p id="flameDesc">With half a Ki meter, press Special to set your blade alight for 9 s. Cuts hit harder and burn.</p></div><button class="ubuy" id="flameBuy" onclick="buyFlame()"><i class="ci"></i> 600</button></div>
+<div style="font-size:12px;color:rgba(220,180,80,.7);letter-spacing:.15em;text-transform:uppercase;margin-bottom:4px;">Special Moves</div>
+      <p style="font-size:12px;color:rgba(255,255,255,.5);margin:0 0 9px;">Carry one into battle. Press Special when you have enough Ki. A full meter still releases your Ki.</p>
+      <div class="urow" id="tRow_flame"><div class="uinfo"><h3>Flame Blade</h3><p id="tDesc_flame"></p><div class="tpath" id="tPath_flame" role="img"></div><div class="ulvl"><span id="tKi_flame">50</span> <span>Ki</span></div></div><div class="tact"><button class="ubuy" id="tBuy_flame" onclick="buyTech('flame')"></button><button class="tuse" id="tUse_flame" onclick="useTech('flame')"></button></div></div>
+      <div class="urow" id="tRow_wind"><div class="uinfo"><h3>Wind Cutter</h3><p id="tDesc_wind"></p><div class="tpath" id="tPath_wind" role="img"></div><div class="ulvl"><span id="tKi_wind">40</span> <span>Ki</span></div></div><div class="tact"><button class="ubuy" id="tBuy_wind" onclick="buyTech('wind')"></button><button class="tuse" id="tUse_wind" onclick="useTech('wind')"></button></div></div>
+      <div class="urow" id="tRow_shadow"><div class="uinfo"><h3>Shadow Step</h3><p id="tDesc_shadow"></p><div class="tpath" id="tPath_shadow" role="img"></div><div class="ulvl"><span id="tKi_shadow">50</span> <span>Ki</span></div></div><div class="tact"><button class="ubuy" id="tBuy_shadow" onclick="buyTech('shadow')"></button><button class="tuse" id="tUse_shadow" onclick="useTech('shadow')"></button></div></div>
     </div>
     <div style="margin:10px 0 4px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px;">
       <div style="font-size:12px;color:rgba(220,180,80,.7);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px;">⚗ Consumables</div>
@@ -2590,7 +2603,14 @@ const SVMusic=(()=>{
 // STATE
 // ═══════════════════════════════════════════════════════
 let lvl=1,highestLvl=1,isPrem=false,styleKey='blue',coins=0;
-let hpLvl=1,dmgLvl=1,sprLvl=1,dshLvl=1,pryLvl=1,flameOwned=false;
+let hpLvl=1,dmgLvl=1,sprLvl=1,dshLvl=1,pryLvl=1;
+// Dojo paths: how far each has been learned (0 to 3), and which one the
+// Special button uses. flameOwned is kept as a name for rank one of Flame.
+let techLv={flame:0,wind:0,shadow:0},techOn='flame';
+Object.defineProperty(window,'flameOwned',{configurable:true,get:()=>techLv.flame>0,set:v=>{techLv.flame=v?Math.max(1,techLv.flame):0;}});
+function _techSet(d,on){const c=v=>Math.max(0,Math.min(3,Math.floor(+v)||0));techLv={flame:c(d&&d.flame),wind:c(d&&d.wind),shadow:c(d&&d.shadow)};
+  techOn=TECH_IDS.includes(on)&&techLv[on]?on:TECH_IDS.find(k=>techLv[k])||'flame';}
+const TECH_IDS=['flame','wind','shadow'];
 let _ctg={on:false,n:0,k:'',bi:0},_ctgHold=null;   // CTG weekly challenge run; every save function checks .on
 let deaths4Ad=0,gState='menu',diff='normal',gt=0,shk=0,tStop=0,paused=false;
 let combo=0,comboT=0,maxCombo=0,lvlCoins=0,lvlStartT=0,_stageCombo=0;
@@ -2726,9 +2746,98 @@ function _todomeTick(){
 // the boss, and he stands with his back turned as the boss falls.
 let _fin=null;
 const FIN={zoomIn:20,dash:34,c1:46,c2:58,c3:72,hold:104,pass:116,stand:150};
+// Ten more finishers (Dec 25). Each is a short script read by _finRun:
+//   keys  [from,to,{d,up,rot,by},ease]  tweens. d is how far Aizumi stands from
+//         the boss (minus = he has gone past him), up his height, rot full
+//         turns, by how high the boss is thrown. ease: o out, i in, l steady.
+//   ev    what happens on a frame: cuts, hits, marks, turning round.
+//   slow  the held breath, with the move's name on screen.
+// FC cut(step,slash), FH hit(strength), FM painted cut mark(angle,length,dy).
+const FC=(step,sl,o)=>_finCut(step,Object.assign({},COMBO_MOVES[step],sl?{slash:sl}:{},sl==='rise'?{arcY:-70,arcR:110}:sl==='thrust'?{arcX:40,arcR:100}:{},o||{})),
+  FH=str=>_finHit(str),FS=k=>{try{sfx[k]();}catch(e){}},
+  FM=(a,len,dy)=>{const F=_fin,e=F.e;F.marks.push({t:0,x:e.x+e.w/2,y:e.y+e.h*.45+(dy||0),a:a*F.s,len:len||190});},
+  FT=f=>{_fin.turn=f;};
+const _finPass=(a,b,str,ang)=>({[a]:()=>{FC(1,'thrust');FS('special');},[b]:()=>{FM(ang||.05,230);FH(str||3);}});
+const FINISHERS=[
+ {id:'issen'},   // the original: three cuts, a held breath, one draw-cut through him
+ {id:'moonfall',jp:'月落',en:'MOONFALL',end:138,slow:[52,76],moon:[30,86],
+  keys:[[14,24,{d:78},'o'],[26,52,{up:118,d:34},'o'],[52,76,{up:124,d:20},'l'],[76,83,{up:0,d:40},'i']],
+  ev:{15:()=>FS('dash'),26:()=>FS('dash'),74:()=>FC(2),83:()=>{FM(1.52,210);FH(3);shake(26);_finDust();},104:()=>FT(-1)}},
+ {id:'crossing',jp:'乱舞',en:'CROSSING STORM',end:142,slow:[76,96],
+  keys:[[14,22,{d:84},'o'],[24,31,{d:-84},'o'],[35,42,{d:84,up:0},'o'],[46,53,{d:-84},'o'],[57,64,{d:84},'o'],[68,75,{d:-84},'o'],[96,104,{d:98},'i']],
+  ev:Object.assign({15:()=>FS('dash'),24:()=>FC(1),28:()=>{FM(.12);FH(1);},33:()=>FT(-1),35:()=>FC(1),39:()=>{FM(-.25);FH(1);},44:()=>FT(1),46:()=>FC(0),50:()=>{FM(.3);FH(1);},
+   55:()=>FT(-1),57:()=>FC(1),61:()=>{FM(-.1);FH(1);},66:()=>FT(1),68:()=>FC(0),72:()=>{FM(.2);FH(2);},80:()=>{FT(-1);FS('parry');}},_finPass(96,103))},
+ {id:'sheath',jp:'納刀',en:'QUIET BLADE',end:152,slow:[70,102],
+  keys:[[14,24,{d:92},'o'],[26,66,{d:-74},'l']],
+  ev:{45:()=>FS('slash'),98:()=>FS('parry'),102:()=>{FM(.55,230,-14);FH(1);shake(20);},105:()=>{FM(-.5,230,8);FH(1);},108:()=>{FM(.1,240,-4);FH(1);},111:()=>{FM(1.3,200);FH(3);}}},
+ {id:'dragon',jp:'昇竜',en:'RISING DRAGON',end:138,slow:[72,90],
+  keys:[[14,24,{d:54},'o'],[31,50,{by:92},'o'],[34,52,{up:92,d:50},'o'],[52,92,{up:98,by:98},'l'],[92,98,{up:0,by:0,d:58},'i']],
+  ev:{15:()=>FS('dash'),26:()=>FC(2,'rise'),31:()=>{FM(1.35,190);FH(2);},54:()=>FC(1),58:()=>{FM(.1);FH(1);},64:()=>FC(0),68:()=>{FM(-.4);FH(1);},88:()=>FC(2),92:()=>{FM(1.2,210);FH(2);},98:()=>{FH(3);shake(28);_finDust();}}},
+ {id:'shadow',jp:'影歩',en:'SHADOW STEP',end:140,slow:[70,92],hide:[[20,29],[41,49],[62,82]],
+  keys:[[29,30,{d:-56},'l'],[49,50,{d:26,up:84},'l'],[50,58,{up:0,d:44},'i'],[80,81,{d:84},'l'],[92,100,{d:-98},'i']],
+  ev:Object.assign({20:()=>{_finSmoke();FS('dash');},29:()=>{FT(-1);FC(0);_finSmoke();},33:()=>{FM(.3);FH(1);},41:()=>_finSmoke(),49:()=>{FT(1);FC(2);},57:()=>{FM(1.4,190);FH(2);},62:()=>{_finSmoke();FS('dash');},82:()=>_finSmoke()},_finPass(92,99))},
+ {id:'cross',jp:'十文字',en:'CROSS CUT',end:136,slow:[56,82],
+  keys:[[14,24,{d:88},'o'],[27,34,{d:-88},'o'],[44,51,{d:88},'o']],
+  ev:{15:()=>FS('dash'),27:()=>FC(1),31:()=>{FM(.7,230);FH(1);},38:()=>FT(-1),44:()=>FC(0),48:()=>{FM(-.7,230);FH(1);},80:()=>FS('parry'),82:()=>{FM(.7,300);FM(-.7,300);FH(3);shake(26);}}},
+ {id:'wheel',jp:'風車',en:'WINDMILL',end:134,slow:[62,80],
+  keys:[[14,24,{d:74},'o'],[26,42,{d:4,up:92,rot:1.1},'o'],[42,56,{d:-66,up:0,rot:2},'l'],[80,85,{d:-46},'i']],
+  ev:{15:()=>FS('dash'),26:()=>FC(2),34:()=>{FM(.8,180,-20);FH(1);},40:()=>FC(2),46:()=>{FM(-.8,180,-10);FH(1);},56:()=>_finDust(),70:()=>FT(-1),80:()=>FC(1,'thrust'),85:()=>{FM(.03,250);FH(3);}}},
+ {id:'counter',jp:'返し',en:'THE ANSWER',end:142,slow:[64,88],swing:[14,52],
+  keys:[[10,22,{d:76},'o'],[88,96,{d:-98},'i']],
+  ev:Object.assign({52:()=>{const F=_fin,x=P.x+P.w/2+P.face*18,y=P.y+P.h*.36;P.parry=false;try{sfx.parry();sfx.parryRing(1.5);}catch(e){}_impactFX(x,y,{str:1.5,dir:P.face,art:'clash',flash:.25,dur:380});_clashSparks(x,y,P.face,18);shake(16);F.e._jolt=10;}},_finPass(88,95))},
+ {id:'ember',jp:'焔',en:'EMBER DRAW',end:142,slow:[66,88],fire:20,
+  keys:[[14,26,{d:60},'o'],[88,96,{d:-98},'i']],
+  ev:Object.assign({15:()=>FS('dash'),28:()=>FC(0),33:()=>{FM(.7,180);FH(1);},40:()=>FC(1),44:()=>{FM(-.1,190);FH(1);},52:()=>FC(2,'rise'),58:()=>{FM(1.2,190);FH(2);}},_finPass(88,95))},
+ {id:'thousand',jp:'乱突',en:'THOUSAND THRUSTS',end:146,slow:[84,102],stab:[26,74,6],
+  keys:[[14,24,{d:80},'o'],[76,84,{d:104},'o'],[102,110,{d:-98},'i']],
+  ev:Object.assign({15:()=>FS('dash')},_finPass(102,109))},
+];
+// Dealt like a deck: every finisher is seen once before any comes round again.
+// A player's very first one is always the original.
+function _finPick(){
+  if(window._finForce)return FINISHERS.find(f=>f.id===window._finForce)||FINISHERS[0];
+  let d=null;try{d=JSON.parse(localStorage.getItem('sv5_fins')||'null');}catch(e){}
+  let bag=d&&Array.isArray(d.bag)?d.bag.filter(id=>FINISHERS.some(f=>f.id===id)):null,last=d&&d.last;
+  if(!d)bag=['issen'];
+  if(!bag||!bag.length){bag=FINISHERS.map(f=>f.id).filter(id=>d&&d.bag&&d.first?id!=='issen':true);
+    for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
+    if(bag[bag.length-1]===last)bag.unshift(bag.pop());}
+  const id=bag.pop();try{localStorage.setItem('sv5_fins',JSON.stringify({bag,last:id,first:!d}));}catch(e){}
+  return FINISHERS.find(f=>f.id===id)||FINISHERS[0];
+}
+function _finDust(){try{_puff(P.x+P.w/2,_groundY+4,110);_dust(P.x+P.w/2+12,_groundY-1,1);_dust(P.x+P.w/2-12,_groundY-1,-1);}catch(e){}}
+function _finSmoke(){try{_puff(P.x+P.w/2,P.y+P.h*.75,96);}catch(e){}}
+function _finRun(F){
+  const e=F.e,t=F.t,D=F.def,V=F.v,E={o:q=>1-Math.pow(1-q,3),i:q=>q*q*q,l:q=>q},pd=V.d,pu=V.up;
+  D.keys.forEach((k,i)=>{const [a,b,to,ez]=k;if(t<a||t>b)return;
+    const c=F.from[i]||(F.from[i]=Object.assign({},V)),q=E[ez||'o']((t-a+1)/(b-a+1));
+    for(const n in to)V[n]=c[n]+(to[n]-c[n])*q;});
+  if(D.stab&&t>=D.stab[0]&&t<D.stab[1]){const q=(t-D.stab[0])%D.stab[2];V.d=q<3?80-q*10:60+(q-2)*7;
+    if(q===0){FC(1,'thrust');P.maxAtk=P.atkT=D.stab[2]+2;}
+    if(q===2){FH(.5);if((t/D.stab[2]|0)%2)FM((Math.random()-.5)*.5,130,(Math.random()-.5)*34);}}
+  F.hide=(D.hide||[]).some(h=>t>=h[0]&&t<h[1]);
+  if(D.ev[t])D.ev[t]();
+  P.face=-F.s*F.turn;
+  P.x=F.bx+F.s*V.d-P.w/2;P.y=_groundY-P.h-V.up;P.gnd=V.up<2;P.vy=P.gnd?0:(pu-V.up)||-.1;
+  const dx=(V.d-pd)*F.s;P.vx=Math.max(-7,Math.min(7,dx));F.rot=(V.rot%1)*Math.PI*2*P.face;
+  if(Math.abs(dx)>5||Math.abs(V.up-pu)>6)if(t%2===0&&!F.hide)F.ghosts.push({x:P.x-dx*.5,y:P.y,a:.5});
+  e.y=F.ey-V.by;
+  if(D.swing){const [a,b]=D.swing,WU=e.phase===2?26:36;
+    if(t>=a&&t<=b){e._kneel=false;e.sw=1;e.face=F.s;e.swT=Math.round((WU+3)*(t-a)/(b-a));if(t<b)P.parry=t>b-12;if(P.parry)P.parryT=4;}
+    else if(t>b&&t<b+14){e.swT=WU+4;}
+    else if(e.sw){e.sw=0;e.swT=0;e._kneel=true;}}
+  if(D.fire){if(t===D.fire){F.flame0=_flameF;FS('special');}
+    if(t>=D.fire){_flameF=300;if(t>D.fire+12)e.burnF=60;}}
+  // camera: in close, a little closer on the held breath, back out at the end
+  const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);},L=D.slow[1]+10;
+  const hi=Math.max(V.up,V.by),base=1.8-.45*Math.min(1,hi/100);
+  F.zt=t<20?F.z0+(base-F.z0)*ease(t/20):t<D.slow[0]?base:t<=L?base+.32*ease((t-D.slow[0])/12):1+(base-.68)*(1-ease((t-L)/28));
+  F.z+=(F.zt-F.z)*.35;F.cx+=((P.x+P.w/2+F.bx)/2-F.cx)*.3;F.cy+=(F.ey+e.h*.5-(V.up+V.by)*.5*.62-F.cy)*.3;
+  if(P.atk&&P.atkT<=0)P.atk=false;
+}
 function _finStart(e){
   const bx=e.x+e.w/2,s=(P.x+P.w/2)<bx?-1:1;
-  _fin={e,t:0,s,bx,x0:P.x,front:bx+s*62-P.w/2,past:bx-s*100-P.w/2,ghosts:[],bursts:[],z:_bcz,z0:_bcz,lines:[]};_bcz=1;
+  _fin={def:_finPick(),marks:[],from:{},turn:1,v:{d:((P.x+P.w/2)-bx)*s,up:0,rot:0,by:0},ey:e.y,cx:(P.x+P.w/2+bx)/2,cy:e.y+e.h*.5,rot:0,hide:false,e,t:0,s,bx,x0:P.x,front:bx+s*62-P.w/2,past:bx-s*100-P.w/2,ghosts:[],bursts:[],z:_bcz,z0:_bcz,lines:[]};_bcz=1;
   P.face=-s;P.vx=0;P.vy=0;P.atk=false;P.parry=false;P.parryT=0;projs=[];slashes=[];particles=[];_embers=[];_fxs=[];P.trail=[];
   try{sfx.special();}catch(err){}
   try{_cutinStart('aizumi',{force:1,pan:1,dur:860});}catch(err){}
@@ -2760,6 +2869,8 @@ function _finTick(){
   const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
   if(P.atkT>0)P.atkT--;else P.atk=false;
   if(e._jolt>0)e._jolt--;
+  F.marks.forEach(m=>m.t++);F.marks=F.marks.filter(m=>m.t<30);
+  if(F.def.id!=='issen'){_finRun(F);if(_finFade(F)>=F.def.end)_finEnd(F);return;}
   P.y=_groundY-P.h;P.gnd=true;P.vy=0;
   // camera
   F.z=t<FIN.zoomIn?F.z0+(1.8-F.z0)*ease(t/FIN.zoomIn):t<FIN.c3?1.8:t<FIN.hold?1.8+.4*ease((t-FIN.c3)/14):t<FIN.pass?2.2:2.2-1.2*ease((t-FIN.pass)/30);
@@ -2787,10 +2898,16 @@ function _finTick(){
     if(t===FIN.pass){F.lines.push({t:0,y:e.y+e.h*.45,x0:F.front+P.w/2,x1:F.past+P.w/2});_finHit(3);}
   }
   if(t>FIN.pass)P.atk=false;
+  if(_finFade(F)>=FIN.stand)_finEnd(F);
+}
+function _finFade(F){
   F.ghosts.forEach(g=>g.a-=.05);F.ghosts=F.ghosts.filter(g=>g.a>0);
-  F.lines.forEach(l=>l.t++);F.bursts.forEach(b=>b.t++);F.bursts=F.bursts.filter(b=>b.t<30);
-  if(t>=FIN.stand){
+  F.lines.forEach(l=>l.t++);F.bursts.forEach(b=>b.t++);F.bursts=F.bursts.filter(b=>b.t<30);return F.t;
+}
+function _finEnd(F){
+  const e=F.e;{
     // he falls: the ink, the stamp, the coins and the usual boss death
+    if(F.def.id!=='issen'){e.y=F.ey;e.sw=0;e.swT=0;P.y=_groundY-P.h;P.gnd=true;P.vx=P.vy=0;P.parry=false;P.atk=false;if(F.def.fire){_flameF=F.flame0||0;e.burnF=0;}}
     _fin=null;e._kneel=false;e._jolt=0;P.inv=60;
     e.hp=0;
     const bonus=150;coins+=bonus;lvlCoins+=bonus;
@@ -2804,9 +2921,10 @@ function _finTick(){
 function _finDrawWorld(){
   const F=_fin;if(!F)return;
   // afterimages, cool blue, behind the real Aizumi
-  const sx=P.x;
-  F.ghosts.forEach(g=>{gx.save();gx.globalAlpha=g.a*.55;P.x=g.x;try{drawPlayer();}catch(err){}gx.restore();});
-  P.x=sx;
+  const sx=P.x,sy=P.y;
+  if(F.def.moon&&_ptd.ok){const [a,b]=F.def.moon,q=Math.min(1,(F.t-a)/10,(b-F.t)/10);if(q>0){gx.save();gx.globalAlpha=q*.9;_tdArt(gx,'sun',P.x+P.w/2,P.y+P.h*.4,150);gx.restore();}}
+  F.ghosts.forEach(g=>{gx.save();gx.globalAlpha=g.a*.55;P.x=g.x;if(g.y!==undefined)P.y=g.y;try{_finPlayer(1);}catch(err){}gx.restore();});
+  P.x=sx;P.y=sy;
   // ink and blood bursting out of the boss on every hit
   if(_ptd.ok)F.bursts.forEach(b=>{const q=b.t/30,o=1-Math.pow(1-Math.min(1,q*2.2),3);gx.save();gx.globalAlpha=Math.min(1,(1-q)*2);
     gx.translate(b.x,b.y+q*6);gx.rotate(b.r);_tdArt(gx,'burst',0,0,(70+b.str*40)*(.35+.65*o+.12*q));gx.restore();});
@@ -2818,17 +2936,33 @@ function _finDrawWorld(){
     gx.strokeStyle='rgba(255,255,255,.95)';gx.lineWidth=3*(1-l.t/40)+1;gx.shadowColor='#bfe3ff';gx.shadowBlur=18;
     gx.beginPath();gx.moveTo(l.x0,l.y);gx.lineTo(l.x1,l.y-6);gx.stroke();gx.restore();});
 }
+// Aizumi during a finisher: he can be turning in the air, or gone.
+function _finPlayer(ghost){
+  const F=_fin;if(!F||!F.def||F.def.id==='issen'){drawPlayer();return;}
+  if(F.hide&&!ghost)return;
+  if(!F.rot){drawPlayer();return;}
+  const x=P.x+P.w/2,y=P.y+P.h*.5;gx.save();gx.translate(x,y);gx.rotate(F.rot);gx.translate(-x,-y);drawPlayer();gx.restore();
+}
+// The painted cut marks, over both fighters.
+function _finDrawMarks(){
+  const F=_fin;if(!F)return;
+  F.marks.forEach(m=>{const a=Math.max(0,1-m.t/30),q=Math.min(1,(m.t+2)/5);gx.save();gx.globalAlpha=Math.min(1,a*1.7);gx.translate(m.x,m.y);gx.rotate(m.a);gx.scale(F.s>0?-1:1,1-.7*(1-a));
+    if(_ptd.ok)_tdArt(gx,'cut',0,0,m.len,q);
+    else{gx.strokeStyle='#fff';gx.lineCap='round';gx.lineWidth=3;gx.beginPath();gx.moveTo(-m.len/2,0);gx.lineTo(-m.len/2+m.len*q,0);gx.stroke();}
+    gx.restore();});
+}
 function _finDrawOverlay(g,W,H){
   const F=_fin;if(!F)return;
-  const k=Math.min(1,F.t/14),slow=F.t>FIN.c3&&F.t<=FIN.hold;
+  const k=Math.min(1,F.t/14),N=F.def.id!=='issen',s0=N?F.def.slow[0]:FIN.c3,slow=F.t>s0&&F.t<=(N?F.def.slow[1]:FIN.hold);
   // vignette only, so the fighters stay bright
   const v=g.createRadialGradient(W/2,H*.5,H*.25,W/2,H*.5,W*.7);
   v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(0,0,0,${(slow?.85:.65)*k})`);
   g.fillStyle=v;g.fillRect(0,0,W,H);
   // letterbox bars
   const bar=H*.09*k;g.fillStyle='#000';g.fillRect(0,0,W,bar);g.fillRect(0,H-bar,W,bar);
-  if(slow){g.save();g.globalAlpha=Math.min(1,(F.t-FIN.c3)/8)*.8;g.textAlign='center';g.textBaseline='middle';
-    g.font='700 '+Math.round(H*.05)+'px "Noto Serif JP",serif';g.fillStyle='#f6e7c3';g.fillText('一閃',W/2,H*.2);g.restore();}
+  if(slow){g.save();g.globalAlpha=Math.min(1,(F.t-s0)/8)*.8;g.textAlign='center';g.textBaseline='middle';
+    g.font='700 '+Math.round(H*.05)+'px "Noto Serif JP",serif';g.fillStyle='#f6e7c3';g.fillText(N?F.def.jp:'一閃',W/2,H*.2);
+    if(N&&!window._svLang){_fitFont(g,'700 #px "Cinzel",Georgia,serif',Math.round(Math.max(13,H*.026)),F.def.en,W*.8);g.fillText(F.def.en,W/2,H*.2+Math.max(26,H*.052));}g.restore();}
 }
 function _todomeEnd(ok){
   const T=_todome;if(!T)return;
@@ -3803,7 +3937,7 @@ function bottomUIBand(){
 }
 
 function doAtk(){
-  if(_fin)return;
+  if(_fin||_shadow)return;
   if(_todome){_todomeInput('atk');return;}
   if(gState!=='playing'||paused)return;
   // Too early: remember it briefly instead of dropping it (see BUF_FRAMES).
@@ -3988,7 +4122,7 @@ function checkHit(move){
 
   const bd=40+dmgLvl*12;
   const cm=1+Math.min(combo*.06,1.8);
-  const finalDmg=Math.round(bd*cm*move.dmgMul*(_flameF>0?1.25:1));
+  const finalDmg=Math.round(bd*cm*move.dmgMul*(_flameF>0?(techLv.flame>2?1.4:1.25):1));
   let hit=false;
 
   enemies.forEach(e=>{
@@ -4098,11 +4232,11 @@ function checkHit(move){
 // the rising speed is kept when the button is let go early.
 const JUMP_MIN=7,JUMP_CUT=.55;
 function _jumpHeld(){return !!(keys.ArrowUp||keys.KeyW||keys._padJump);}
-function doJump(){if(_fin)return;if(_todome){_todomeInput('jump');return;}
+function doJump(){if(_fin||_shadow)return;if(_todome){_todomeInput('jump');return;}
   // Pressed just before landing with no jumps left: jump the moment you land.
   if(gState==='playing'&&!paused&&(P.jumps<=0||(tStop>0&&tStop<=12))){_jmpBuf=BUF_FRAMES;return;}
   if(gState==='playing'&&P.jumps>0&&tStop<=0&&!paused){_jmpBuf=0;P.vy=P.jp;P.gnd=false;P.jumps--;P.jT=0;P.jCut=_jumpHeld();sfx.jump();spawnP(P.x+P.w/2,P.y+P.h,P.jumps===1?'#4a5568':'#e2e8f0',5);}}
-function doDash(){if(_todome||_fin)return;if(gState==='playing'&&P.dashCD<=0&&tStop<=0&&!paused){P.dash=true;P.dashT=8+dshLvl*2;P.dashCD=42;P.inv=P.dashT+6;sfx.dash();shake(4);if(!_phx.ok)spawnP(P.x+P.w/2,P.y+P.h/2,'rgba(255,255,255,.6)',7);}}
+function doDash(){if(_todome||_fin||_shadow)return;if(gState==='playing'&&P.dashCD<=0&&tStop<=0&&!paused){P.dash=true;P.dashT=8+dshLvl*2;P.dashCD=42;P.inv=P.dashT+6;sfx.dash();shake(4);if(!_phx.ok)spawnP(P.x+P.w/2,P.y+P.h/2,'rgba(255,255,255,.6)',7);}}
 // ── Parry payoff ──────────────────────────────────────────────────────────
 // PUNISH_FRAMES is deliberately shorter than the combo window so the window
 // reads as a distinct opportunity you can miss, not a free permanent upgrade.
@@ -4214,7 +4348,7 @@ function _updateParryCue(){
 }
 
 function doParry(){
-  if(_fin)return;
+  if(_fin||_shadow)return;
   if(_todome){_todomeInput('parry');return;}
   if(gState!=='playing'||tStop>0||paused)return;
   let kiSpent=false;
@@ -4245,7 +4379,7 @@ let _kiNagT=0;
 const FLAME_COST=600,FLAME_KI=50,FLAME_F=540,BURN_F=180;
 let _flameF=0;
 function _flameIgnite(){
-  P.focus-=FLAME_KI;_flameF=FLAME_F;updateHUD();
+  P.focus-=FLAME_KI;_flameF=techLv.flame>1?FLAME_F+240:FLAME_F;updateHUD();
   shake(6);_buzz([20,30,20]);
   addFloat(P.x+P.w/2,P.y-30,'FLAME BLADE','#ff9a3c');
   if(CFG.sfx){tone(180,'sawtooth',.35,.12,.02);tone(90,'triangle',.5,.18,.01);try{zz('clang',.15);}catch(e){}}
@@ -4264,7 +4398,7 @@ function _flameTick(){
     e.burnF--;
     if(gt%3===0)particles.push({x:e.x+Math.random()*e.w,y:e.y+e.h*(.3+Math.random()*.6),vx:(Math.random()-.5)*1.2,vy:-1-Math.random()*1.8,life:16+Math.random()*10,color:Math.random()<.5?'#ffb347':'#ff4d1a',size:Math.random()*2+1});
     if(e.burnF%30===0){
-      const d=6+dmgLvl*3;e.hp-=d;e.barT=150;e._flashT=3;
+      const d=(6+dmgLvl*3)*(techLv.flame>2?2:1);e.hp-=d;e.barT=150;e._flashT=3;
       addFloat(e.x+e.w/2,e.y-4,'-'+d,'#ff8a3c');
       if(e.hp<=0){dropCoins(e);killed=true;}
     }
@@ -4307,16 +4441,88 @@ function _drawFlameBlade(){
   gx.beginPath();gx.moveTo(x0,y0);gx.lineTo(x1,y1);gx.stroke();
   gx.restore();
 }
+// ══ DOJO PATHS ══ Three special moves, each with two further ranks. One is
+// carried at a time; Special uses it as soon as there is enough Ki, and a
+// full meter is still the Ki release.
+const TECH={
+  flame:{name:'Flame Blade',ki:FLAME_KI,cost:[FLAME_COST,900,1400],desc:['Set your blade alight for 9 s. Cuts hit harder and burn.','Rank 2: the fire lasts 13 s.','Rank 3: cuts hit harder still and the burn doubles.']},
+  wind:{name:'Wind Cutter',ki:40,cost:[500,900,1400],desc:['Throw a cut across the stage. It goes through everyone, shields too, and knocks arrows down.','Rank 2: a bigger cut that hits harder.','Rank 3: throws one behind you as well.']},
+  shadow:{name:'Shadow Step',ki:50,cost:[800,1100,1500],desc:['Vanish and strike the 3 nearest enemies. Nothing can hit you while it lasts.','Rank 2: strikes 5 enemies and hits harder.','Rank 3: every kill gives back 10 Ki.']}
+};
+function _techReady(){const T=TECH[techOn];return techLv[techOn]>0&&P.focus>=T.ki&&P.focus<P.maxFocus&&!_shadow&&!(techOn==='flame'&&_flameF>0);}
+function _techUse(){if(techOn==='flame')_flameIgnite();else if(techOn==='wind')_windCast();else _shadowCast();}
+let _winds=[],_shadow=null,_tMarks=[];
+function _techReset(){_winds=[];_shadow=null;_tMarks=[];}
+// One technique hit: the same damage scale as a sword cut, times mul.
+function _techHit(e,mul,dir){
+  const d=Math.round((40+dmgLvl*12)*(1+Math.min(combo*.06,1.8))*mul);
+  e.hp-=d;e.barT=150;e.hurtDir=-dir;e.hurtT=14;e._hT0=14;e._hBig=1;e._flashT=4;
+  const x=e.x+e.w/2,y=e.y+e.h*.42;
+  try{sfx.hit();}catch(err){}_impactFX(x,y,{str:.9,sparks:12,dir,dur:280,star:true});_clashSparks(x,y,dir,6);_bloodHit(e,2);
+  addFloat(x,e.y-10,'-'+d,'#fff0c4');combo++;comboT=130;maxCombo=Math.max(maxCombo,combo);_stageCombo=Math.max(_stageCombo,combo);_checkAch('bestCombo',combo);
+  if(e.hp<=0){dropCoins(e);if(techLv.shadow>2&&_shadow)P.focus=Math.min(P.maxFocus-1,P.focus+10);}
+}
+function _windCast(){
+  P.focus-=TECH.wind.ki;const big=techLv.wind>1;
+  const one=f=>_winds.push({x:P.x+P.w/2+f*20,y:P.y+P.h*.42,f,r:big?62:46,mul:big?3:2.2,hit:[],t:0});
+  one(P.face);if(techLv.wind>2)one(-P.face);
+  if(!P.atk){P.comboStep=1;P.comboWindow=0;P.atk=true;P.maxAtk=P.atkT=12;P.curMove=COMBO_MOVES[1];P.slashSeed=Math.random()*1000;}
+  try{sfx.slash();sfx.dash();}catch(e){}shake(7);_buzz([15,20,15]);updateHUD();
+}
+function _shadowCast(){
+  const px=P.x+P.w/2,py=P.y+P.h/2,n=techLv.shadow>1?5:3;
+  const L=enemies.filter(e=>e.hp>0&&e.x+e.w>0&&e.x<VW).map(e=>[Math.hypot(e.x+e.w/2-px,e.y+e.h/2-py),e]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(q=>q[1]);
+  if(!L.length){_kiNotReady();return;}
+  P.focus-=TECH.shadow.ki;_shadow={L,i:-1,t:0,x:P.x,y:P.y,f:P.face,g:[]};P.atk=false;P.dash=false;
+  _puff(px,P.y+P.h*.8,90);try{sfx.special();}catch(e){}_buzz([20,30,20]);updateHUD();
+}
+const SHADOW_STEP=9;
+function _techTick(){
+  let struck=false;
+  _tMarks.forEach(m=>m.t++);_tMarks=_tMarks.filter(m=>m.t<26);
+  _winds.forEach(w=>{w.t++;w.x+=w.f*11;
+    enemies.forEach(e=>{if(e.hp<=0||w.hit.includes(e))return;
+      if(Math.abs(e.x+e.w/2-w.x)<e.w/2+w.r*.5&&w.y+w.r>e.y&&w.y-w.r<e.y+e.h){w.hit.push(e);_techHit(e,w.mul,w.f);shake(8);struck=true;}});
+    projs=projs.filter(q=>!(Math.abs(q.x-w.x)<w.r*.7&&Math.abs(q.y-w.y)<w.r));});
+  _winds=_winds.filter(w=>w.x>-120&&w.x<VW+120);
+  const S=_shadow;
+  if(S){
+    P.inv=Math.max(P.inv,20);P.vx=P.vy=0;
+    if(S.t%SHADOW_STEP===0){S.i++;
+      while(S.i<S.L.length&&S.L[S.i].hp<=0)S.i++;
+      if(S.i>=S.L.length){   // back where he started, so he never ends up in a pit or on a spike
+        P.x=S.x;P.y=S.y;P.face=S.f;P.vx=P.vy=0;P.atk=false;P.inv=Math.max(P.inv,40);_shadow=null;_puff(P.x+P.w/2,P.y+P.h*.8,90);updateHUD();}
+      else{const e=S.L[S.i],f=S.i%2?-1:1;P.face=f;P.x=Math.max(4,Math.min(VW-P.w-4,e.x+e.w/2-f*44-P.w/2));P.y=e.y+e.h-P.h;
+        S.g.push({x:P.x,y:P.y,f,a:.6});
+        P.comboStep=S.i%2;P.atk=true;P.maxAtk=P.atkT=SHADOW_STEP;P.curMove=COMBO_MOVES[S.i%2];P.slashSeed=Math.random()*1000;
+        _tMarks.push({t:0,x:e.x+e.w/2,y:e.y+e.h*.45,a:(S.i%2?-.5:.5)+(Math.random()-.5)*.3,len:e.isBoss?190:130});
+        try{sfx.slash();}catch(err){}_techHit(e,techLv.shadow>1?3.4:2.6,f);shake(9);struck=true;S.hx=P.x;S.hy=P.y;}
+    }else if(S.i>=0&&S.hx!==undefined){P.x=S.hx;P.y=S.hy;}
+    S.t++;S.g.forEach(g=>g.a-=.03);S.g=S.g.filter(g=>g.a>0);
+  }
+  if(struck){enemies=_reap(enemies);updateHUD();}
+  if((_todome||_fin)&&(_shadow||_winds.length))_techEnd();
+}
+// A boss brought to his knees by a technique: put Aizumi back on the ground first.
+function _techEnd(){const S=_shadow;if(S){P.x=S.x;P.y=S.y;_shadow=null;if(_todome){const e=_todome.e;P.face=(e.x+e.w/2)>(P.x+P.w/2)?1:-1;}}_winds=[];P.atk=false;}
+function _drawTech(){
+  _winds.forEach(w=>{const a=Math.min(1,w.t/3);
+    for(let i=2;i>=0;i--){gx.save();gx.translate(w.x-w.f*i*15,w.y);gx.scale(w.f,1);_crescent(-w.r*.55,0,w.r,-1.15,1.15,16,i?'222,190,130':'255,240,205','#ffb347',a*[1,.4,.18][i],1,7,'heavy',-1.15,1.15);gx.restore();}});
+  _tMarks.forEach(m=>{const a=1-m.t/26;gx.save();gx.globalAlpha=Math.min(1,a*1.7);gx.translate(m.x,m.y);gx.rotate(m.a);gx.scale(1,1-.7*(1-a));
+    if(_ptd.ok)_tdArt(gx,'cut',0,0,m.len,Math.min(1,(m.t+2)/4));else{gx.fillStyle='#ffe9b8';gx.fillRect(-m.len/2,-1.5,m.len,3);}gx.restore();});
+}
+function _drawShadowGhosts(){const S=_shadow;if(!S)return;const x=P.x,y=P.y,f=P.face;
+  S.g.forEach(g=>{gx.save();gx.globalAlpha=g.a*.5;P.x=g.x;P.y=g.y;P.face=g.f;try{drawPlayer();}catch(e){}gx.restore();});P.x=x;P.y=y;P.face=f;}
 function _kiNotReady(){
   if(gState!=='playing'||paused||performance.now()-_kiNagT<900)return;
   _kiNagT=performance.now();
   addFloat(P.x+P.w/2,P.y-30,'KI NOT READY','#94a3b8');
 }
 function doSpc(){
-  // Below a full meter the same button lights the Flame Blade, once it has
-  // been bought in the Dojo and there is half a meter to pay for it.
+  // Below a full meter the same button uses the special move carried from the
+  // Dojo, once there is enough Ki to pay for it.
   if(P.focus<P.maxFocus){
-    if(flameOwned&&P.focus>=FLAME_KI&&gState==='playing'&&!paused&&_flameF<=0)_flameIgnite();
+    if(_techReady()&&gState==='playing'&&!paused&&!_todome&&!_fin)_techUse();
     else _kiNotReady();
     return;
   }
@@ -4490,7 +4696,7 @@ function initLevel(){
   try{ const _k=_dcKey(lvl); ST.attemptsByStage[_k]=(ST.attemptsByStage[_k]||0)+1; }catch(e){}
   enemies=[];ledges=[];particles=[];coinEs=[];projs=[];floats=[];_embers=[];
   slashes=[];blasts=[];bloodSplats=[];_hitBlood=[];splashes=[];corpses=[];_haz=[];
-  combo=0;comboT=0;maxCombo=Math.max(maxCombo,0);_cutin=null;_kiFX=null;_flameF=0;lvlCoins=0;lvlStartT=gt;_fightDmg=0;_stageCombo=0;_arrowFX=[];_lastTodome=null;_todome=null;_atkBuf=0;_jmpBuf=0;P.trail=[];P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
+  combo=0;comboT=0;maxCombo=Math.max(maxCombo,0);_cutin=null;_kiFX=null;_flameF=0;_techReset();lvlCoins=0;lvlStartT=gt;_fightDmg=0;_stageCombo=0;_arrowFX=[];_lastTodome=null;_todome=null;_atkBuf=0;_jmpBuf=0;P.trail=[];P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;
   _prevLvlCoins=0;
   // Clear any in-flight death collapse — a revive or a restart must not
   // drop the player back in mid-fall, face down and fading out.
@@ -5024,7 +5230,7 @@ function update(){
 
   if(tStop>0){tStop--;return;}
   if(_pStop>0){_pStop--;return;}
-  if(gState==='playing'&&!paused)_flameTick();
+  if(gState==='playing'&&!paused){_flameTick();_techTick();}
   if(_hStop>0){_hStop--;return;}
   if(gState!=='playing'||paused)return;
   if(_todome){_todomeTick();return;}
@@ -6692,15 +6898,15 @@ function drawGame(){
 
   _drawPuffs();
   // PLAYER
-  _finDrawWorld();
+  _finDrawWorld();_drawShadowGhosts();
   if(corpses.length)_litAll(()=>{
     corpses.forEach(e=>{const sl=_corpseSlide(e);gx.save();gx.translate(sl,0);e.isBoss?drawBoss(e):drawEnemy(e);gx.restore();_corpseFX(e,sl);});
   });
   _litAll(()=>{
-    drawPlayer();
+    _finPlayer();
     enemies.forEach(e=>e.isBoss?drawBoss(e):drawEnemy(e));
   },()=>{
-    _drawBurning();_drawFlameBlade();_drawHitBlood();
+    _drawBurning();_drawFlameBlade();_drawHitBlood();_drawTech();_finDrawMarks();
     // Hit flash: the same figure drawn again, added on top, so only its own
     // pixels light up white-hot for a few frames. Works on every browser
     // (canvas filters do not on older Safari).
@@ -9792,7 +9998,7 @@ function drawBoss(e){
 
     if(_bpartsImg._rig){
       gx.save();_bpartsImg._rig.draw(e,{p2,wind,back,cut,thr,hurt,push:_push,R,R2,G,Rg,knock,kneelS,sT,WU,D});gx.restore();
-      gx.save();gx.translate(0,26+_bpartsImg._rig.barY);gx.scale(e.face,1);if(!D)drawBossHpBar(e);gx.restore();
+      gx.save();gx.translate(0,26+_bpartsImg._rig.barY);gx.scale(e.face,1);if(!D&&!_fin)drawBossHpBar(e);gx.restore();
       gx.restore();return;
     }
 
@@ -10252,11 +10458,11 @@ function updateHUD(){
   const cd=document.getElementById('combo');
   if(combo>=3){cd.style.opacity='1';document.getElementById('comboX').textContent='×'+combo;_comboArt();}else cd.style.opacity='0';
   // The Special button shows for the Ki release (full meter) and, once it is
-  // bought, for the Flame Blade (half a meter, blade not already lit).
+  // bought, for the special move carried from the Dojo.
   {const bs=document.getElementById('bSpc');if(bs){
-    const full=P.focus>=P.maxFocus,fl=!full&&flameOwned&&P.focus>=FLAME_KI&&_flameF<=0;
-    bs.style.display=full||fl?'flex':'none';bs.classList.toggle('fl-rdy',fl);
-    const g=document.getElementById('bSpcG');if(g)g.setAttribute('href',fl?'#g-flame':'#g-ki');}}
+    const full=P.focus>=P.maxFocus,tr=!full&&_techReady(),fl=tr&&techOn==='flame';
+    bs.style.display=full||tr?'flex':'none';bs.classList.toggle('fl-rdy',fl);bs.classList.toggle('wd-rdy',tr&&techOn==='wind');bs.classList.toggle('sh-rdy',tr&&techOn==='shadow');
+    const g=document.getElementById('bSpcG');if(g)g.setAttribute('href',fl?'#g-flame':tr?(techOn==='wind'?'#g-slash':'#g-dash'):'#g-ki');}}
   // Chain step dots — light up filled steps, dim rest
   for(let i=0;i<4;i++){
     const dot=document.getElementById('cd'+i);
@@ -10756,14 +10962,18 @@ async function _cloudLoad(){
     }
   }catch(e){console.error('_cloudLoad error:',e);}
 }
-function buyFlame(){
+function buyFlame(){if(!flameOwned)buyTech('flame');}
+function buyTech(k){
+  const T=TECH[k],r=techLv[k];if(!T||r>=3)return;
   if(_ctg.on){notif('Everyone uses the same gear in the challenge.');return;}
-  if(flameOwned){notif('Flame Blade is already yours. Press Special with half a Ki meter.');return;}
-  if(coins<FLAME_COST){notif('Not enough coins — need 🪙'+FLAME_COST);return;}
-  coins-=FLAME_COST;flameOwned=true;saveData();updateHUD();sfx.coin();
-  notif('🔥 Flame Blade learned. With half a Ki meter, press Special.');
+  const cost=T.cost[r];
+  if(coins<cost){notif('Not enough coins — need 🪙'+cost);return;}
+  coins-=cost;techLv[k]=r+1;if(!r)techOn=k;
+  saveData();updateHUD();sfx.coin();
+  notif(r?'Special move upgraded!':'New special move learned. Press Special when you have enough Ki.');
   _refreshShopUI();
 }
+function useTech(k){if(!techLv[k]||_ctg.on)return;techOn=k;saveData();updateHUD();try{sfx.parry();}catch(e){}_refreshShopUI();}
 function buyUpg(t){
   if(_ctg.on){notif('Everyone uses the same gear in the challenge.');return;}
   const lvls={hp:hpLvl,dmg:dmgLvl,spr:sprLvl,dsh:dshLvl,pry:pryLvl};
@@ -10849,11 +11059,11 @@ function closeAd(){
 function saveData(){
   if(_ctg.on)return;
   _wkUpdate();
-  try{localStorage.setItem('sv5',JSON.stringify({highestLvl,styleKey,isPrem,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,diff,flame:flameOwned}));}catch(e){}
+  try{localStorage.setItem('sv5',JSON.stringify({highestLvl,styleKey,isPrem,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,diff,flame:flameOwned,tech:techLv,techOn}));}catch(e){}
   saveST();
   _cloudSave();
 }
-function loadData(){try{const d=JSON.parse(localStorage.getItem('sv5'))||JSON.parse(localStorage.getItem('sv4'));if(d){highestLvl=d.highestLvl||1;styleKey=d.styleKey||'blue';isPrem=d.isPrem||false;coins=d.coins||0;hpLvl=d.hpLvl||1;dmgLvl=d.dmgLvl||1;sprLvl=d.sprLvl||1;dshLvl=d.dshLvl||1;pryLvl=d.pryLvl||1;flameOwned=!!d.flame;if(d.diff&&DIFF[d.diff])diff=d.diff;}}catch(e){}}
+function loadData(){try{const d=JSON.parse(localStorage.getItem('sv5'))||JSON.parse(localStorage.getItem('sv4'));if(d){highestLvl=d.highestLvl||1;styleKey=d.styleKey||'blue';isPrem=d.isPrem||false;coins=d.coins||0;hpLvl=d.hpLvl||1;dmgLvl=d.dmgLvl||1;sprLvl=d.sprLvl||1;dshLvl=d.dshLvl||1;pryLvl=d.pryLvl||1;_techSet(d.tech||{flame:d.flame?1:0},d.techOn);if(d.diff&&DIFF[d.diff])diff=d.diff;}}catch(e){}}
 
 // Arrows no longer just vanish. A parried arrow spins away, one that hits
 // breaks and drops, and one that reaches the ground sticks in it for a moment.
@@ -11735,7 +11945,12 @@ window.addEventListener('offline', _updateOnlineStatus);
 // FIX 10: Upgrade cap UI updates
 // ══════════════════════════════════════════════════
 function _refreshShopUI(){
-  {const fb=document.getElementById('flameBuy');if(fb){fb.innerHTML=flameOwned?'Learned':'<i class="ci"></i> '+FLAME_COST;fb.disabled=flameOwned;}}
+  TECH_IDS.forEach(k=>{const $=n=>document.getElementById('t'+n+'_'+k),r=techLv[k],T=TECH[k],b=$('Buy');if(!b)return;
+    const sig=r+techOn;if(b.dataset.sig===sig)return;b.dataset.sig=sig;   // the HUD calls this often; only touch the page when something changed
+    $('Desc').textContent=T.desc[Math.min(r,2)];
+    $('Path').innerHTML=[0,1,2].map(i=>(i?'<b class="'+(r>i?'on':'')+'"></b>':'')+'<i class="'+(r>i?'on':'')+'"></i>').join('');$('Path').setAttribute('aria-label','Rank '+r+' of 3');
+    b.innerHTML=r>2?'MAX':'<i class="ci"></i> '+T.cost[r];b.disabled=r>2;b.style.opacity=r>2?'.4':'1';
+    const u=$('Use'),on=techOn===k&&r>0;u.style.display=r?'':'none';u.textContent=on?'Carried':'Carry';u.setAttribute('aria-pressed',on);$('Row').classList.toggle('tsel',on);});
   const map = {hp:'phHp',dmg:'phDmg',spr:'phSpr',dsh:'phDsh',pry:'phPry'};
   const lvls = {hp:hpLvl,dmg:dmgLvl,spr:sprLvl,dsh:dshLvl,pry:pryLvl};
   const lbls = {hp:'hpLbl',dmg:'dmgLbl',spr:'sprLbl',dsh:'dshLbl',pry:'pryLbl'};
@@ -12170,16 +12385,16 @@ async function _ctgSync(){
 
 // Set the player's own save aside and put the challenge gear in.
 function _ctgSwap(){
-  _ctgHold={lvl,highestLvl,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,flameOwned,isPrem,_hasSeason,diff,maxCombo,focus:P.focus,
+  _ctgHold={lvl,highestLvl,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,techLv,techOn,isPrem,_hasSeason,diff,maxCombo,focus:P.focus,
     seen:_bossCutSeen[(_ctg.bi+1)*10],st:JSON.stringify(ST),ses:[_sessionParries,_sessionNoHit,_sessionRunCoins]};
-  lvl=(_ctg.bi+1)*10;diff='normal';hpLvl=dmgLvl=sprLvl=dshLvl=pryLvl=CTG_GEAR;flameOwned=isPrem=_hasSeason=false;
+  lvl=(_ctg.bi+1)*10;diff='normal';hpLvl=dmgLvl=sprLvl=dshLvl=pryLvl=CTG_GEAR;techLv={flame:0,wind:0,shadow:0};techOn='flame';isPrem=_hasSeason=false;
 }
 // Put it back. `gone` is used when cloud data lands mid-run: that data belongs
 // to the real save, so the run stops there.
 function _ctgOut(gone){
   if(!_ctg.on)return;
   const h=_ctgHold;_ctg.on=false;_ctgHold=null;
-  ({lvl,highestLvl,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,flameOwned,isPrem,_hasSeason,diff,maxCombo}=h);
+  ({lvl,highestLvl,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,techLv,techOn,isPrem,_hasSeason,diff,maxCombo}=h);
   ST=JSON.parse(h.st);[_sessionParries,_sessionNoHit,_sessionRunCoins]=h.ses;P.focus=h.focus;
   _bossCutSeen[(_ctg.bi+1)*10]=h.seen;
   enemies=[];projs=[];_haz=[];coinEs=[];lvlCoins=0;_prevLvlCoins=0;_todome=null;_fin=null;_updateBossBar(null);
@@ -13456,7 +13671,7 @@ function _upgReady(){
   const lv={hp:hpLvl,dmg:dmgLvl,spr:sprLvl,dsh:dshLvl,pry:pryLvl};
   return Object.keys(UPG_NAMES).filter(k=>lv[k]<UPG_MAX&&coins>=_upgCost(k))
     .map(k=>({k,name:UPG_NAMES[k],cost:_upgCost(k)}))
-    .concat(!flameOwned&&coins>=FLAME_COST?[{k:'flame',name:'Flame Blade',cost:FLAME_COST}]:[])
+    .concat(TECH_IDS.filter(k=>techLv[k]<3&&coins>=TECH[k].cost[techLv[k]]).map(k=>({k,name:TECH[k].name,cost:TECH[k].cost[techLv[k]]})))
     .sort((a,b)=>a.cost-b.cost);
 }
 function _upgNotice(){
@@ -13993,6 +14208,7 @@ async function _onSignedIn(user){
       if((d.highestLvl||0)>=highestLvl){
         highestLvl=d.highestLvl||1;styleKey=d.styleKey||'blue';
         coins=d.coins||0;hpLvl=d.hpLvl||1;dmgLvl=d.dmgLvl||1;sprLvl=d.sprLvl||1;dshLvl=d.dshLvl||1;pryLvl=d.pryLvl||1;
+        if(d.tech)_techSet({flame:Math.max(techLv.flame,d.tech.flame||0),wind:Math.max(techLv.wind,d.tech.wind||0),shadow:Math.max(techLv.shadow,d.tech.shadow||0)},techLv[techOn]?techOn:d.techOn);
       }
       if(d.stats){Object.keys(d.stats).forEach(k=>{if((d.stats[k]||0)>(ST[k]||0))ST[k]=d.stats[k];});}
     }
@@ -14049,6 +14265,7 @@ async function _cloudSave(){
       stats:{...ST,bestCombo:Math.max(ST.bestCombo,maxCombo)},
       lastSeen:new Date().toISOString()
     },{merge:true});
+    try{await _fb.setDoc(`players/${_user.uid}`,{tech:techLv,techOn},{merge:true});}catch(e){}   // on its own: if it is refused, nothing else is lost
     await _fb.setDoc(`leaderboard/${_user.uid}`,{
       name:_user.displayName||'Warrior',
       stage:highestLvl,combo:Math.max(ST.bestCombo,maxCombo),kills:ST.kills,
