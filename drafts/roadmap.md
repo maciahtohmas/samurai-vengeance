@@ -147,3 +147,7 @@ The blue (player) and red (enemy) glows behind fighters are gone; _rimAll draws 
 - Day 1 return: 0 of 32 first-time visitors.
 - Proposed fix: on computers hide the phone buttons, show the keys in one clear row, and let a mouse click attack.
 - BUILT Dec 26 (goes out in the January release): left click attacks (and turns toward the cursor when standing still), right click parries, phone buttons hidden on computers, one key row until each key has been used twice, Special key shown when Ki is ready. Phones unchanged. Check "Left during stage 1" and "On a keyboard" a week after release.
+
+## Death Itself scythe (Dec 27)
+
+From Bryan Leonard on Facebook: the slimmest boss needs one clear shape cue. The scythe is 30% bigger and carried up in front with the blade over his head. Reach, timing and the raise behind him before a cut are unchanged. Waiting on Maciah to approve the look, then post drafts/marketing/death-itself-before-after.jpg under Bryan's comment. Before the January release: retake presskit/death-itself.jpg.
