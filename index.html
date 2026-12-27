@@ -7567,7 +7567,7 @@ const BOSS_RIGS={
     forearm :[491,438,266,113, 0.120,0.505],
     shin    :[  0,674,143,161, 0.336,0.131],
     orb     :[147,674,144,149, 0.500,0.500]}},
-  'bg/boss10-rig.webp':{draw:(e,k)=>_rigDeath(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.158,1),barY:-22,orb:1,parts:{   // hooded skeleton, no legs, floats
+  'bg/boss10-rig.webp':{draw:(e,k)=>_rigDeath(e,k),item:r=>_blitF(_bpartsImg,_bpartsImg._rig.parts.club,0,0,r,.205,1),barY:-22,orb:1,parts:{   // hooded skeleton, no legs, floats
     club    :[  0,  0,656,185, 0.407,0.364],
     cloak   :[  0,189,365,188, 0.952,0.178],
     robe    :[369,189,365,237, 0.863,0.071],
@@ -9674,7 +9674,9 @@ function _rigTitan(e,k){
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',44,56,e.an*.06,.35+q*.5,q*.95);}
 }
 // Death Itself: a hooded skeleton with no legs. He hangs in the air, robe and
-// cloak trailing, and never takes a step. The scythe goes high behind him
+// cloak trailing, and never takes a step. He carries the scythe upright, blade
+// curving over his head: held level at the waist it vanished into the dark and
+// he was the least readable boss (player feedback, Dec 27). It goes high behind him
 // before every cut, so the blade itself is the tell.
 function _rigDeath(e,k){
   const im=_bpartsImg,P2=im._rig.parts,B=(n,x,y,r,s,a)=>_blitF(im,P2[n],x,y,r,s,a);
@@ -9683,9 +9685,11 @@ function _rigDeath(e,k){
   const low=Math.min(1,Math.max(e._kneel?1:0,k.kneelS*.7,kn)),drift=Math.max(-1,Math.min(1,e.vx*e.face*.5))*(D?0:1);
   const hy=58+Math.sin(t)*2.4*(1-low)*(D?0:1)+low*17+k.G*4-k.R*5-k.back*(1-k.cut)*4+k.cut*4-lie*2;
   const lean=.10+drift*.10+(k.back*(1-k.cut)*-.24+k.cut*.30-k.wind*.12+k.thr*.18+k.push*k.hurt*.15-k.R2*.16+k.G*.12-k.knock*.24+k.Rg*.08)*(D?0:1)+low*.16+(D?D.lean:0);
-  const SXX=-9,SYY=-31,UA=21,FA=25;
+  const SXX=-9,SYY=-31,UA=21,FA=25,SC=.205;
   const armR=-.30-k.wind*1.5-k.thr*k.thr*1.3-k.back*2.25+k.cut*2.95+k.kneelS*.8-k.knock*2.0+k.hurt*.4+k.R*.55+k.G*.25+(D?.45*kn-2.6*lie+fl:k.Rg*.25*(1-k.back)*(1-k.wind))+Math.sin(t+.6)*.05;
-  const elR=.62-k.wind*.35-k.back*.3-k.cut*.35+k.hurt*.3+k.R*.25-lie*.5,two=e.sw?Math.max(k.back,k.cut):0;
+  // 1 while he is only drifting, 0 in any move, so every wind-up still travels.
+  const rest=D?0:(1-Math.min(1,k.wind*1.6))*(1-k.thr)*(1-k.back)*(1-k.cut)*(1-k.knock)*(1-k.R)*(1-low);
+  const elR=.62-rest*.45-k.wind*.35-k.back*.3-k.cut*.35+k.hurt*.3+k.R*.25-lie*.5,two=e.sw?Math.max(k.back,k.cut):0;
   const body=f=>{gx.save();gx.translate(0,hy);gx.rotate(lean+fl*.1);f();gx.restore();};
   // cloth: trails behind, streams flat when he lunges, settles on the floor when he drops
   const blow=k.cut*.30+drift*.18+k.thr*.12-k.back*(1-k.cut)*.10-k.knock*.3;
@@ -9703,10 +9707,10 @@ function _rigDeath(e,k){
     if(!D){const a=.35+.18*Math.sin(t*2.2)+k.back*(1-k.cut)*.4+(k.p2?.2:0);   // the eyes burn hotter as he winds up
       gx.save();gx.globalCompositeOperation='lighter';gx.globalAlpha*=Math.min(1,a);const g=gx.createRadialGradient(10,-55,0,10,-55,11);g.addColorStop(0,'rgba(190,150,255,.95)');g.addColorStop(1,'rgba(120,70,255,0)');gx.fillStyle=g;gx.fillRect(-2,-67,24,24);gx.restore();}
     gx.save();gx.translate(SXX,SYY);gx.rotate(armR);B('uparm',0,0,-.24,.158,1);gx.translate(0,UA);gx.rotate(elR);
-    const wR=-.42+k.wind*.5+k.thr*.35-k.back*.35+k.cut*.2+k.hurt*.3+k.R*.5+k.G*.25;
-    if(!D||D.held)B('club',FA,0,wR,.158,1);B('forearm',0,0,0,.146,1);
+    const wR=-.42-rest*.50+k.wind*.5+k.thr*.35-k.back*.35+k.cut*.2+k.hurt*.3+k.R*.5+k.G*.25;
+    if(!D||D.held)B('club',FA,0,wR,SC,1);B('forearm',0,0,0,.146,1);
     if(e.sw&&k.sT>k.WU-8&&k.sT<=k.WU){gx.save();gx.translate(FA,0);gx.rotate(wR);gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(k.WU-k.sT)/8;
-      const gl=gx.createRadialGradient(56,8,0,56,8,18);gl.addColorStop(0,'rgba(245,235,255,1)');gl.addColorStop(1,'rgba(170,120,255,0)');gx.fillStyle=gl;gx.fillRect(38,-10,36,36);gx.restore();}
+      const gl=gx.createRadialGradient(73,10,0,73,10,23);gl.addColorStop(0,'rgba(245,235,255,1)');gl.addColorStop(1,'rgba(170,120,255,0)');gx.fillStyle=gl;gx.fillRect(50,-13,46,46);gx.restore();}
     gx.restore();
   });
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
