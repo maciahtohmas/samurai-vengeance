@@ -16,7 +16,7 @@ Skip for game posts (off topic, likely against their rules): Military to Civilia
 |---|---|---|
 | Dec 13, 2026 | Dec 12 TikTok clip (stage fight, stage 10 boss, finisher, end card). Caption: "I'm a Marine who built this samurai game alone..." | All 5 game groups |
 | Dec 19, 2026 | 24indie feature (#2 Free Indie Browser Games 2026) + Iron Oni update line. Image: drafts/marketing/24indie-quote-square.jpg | All 5 game groups |
-| Dec 26, 2026 | v6-boss-redesign.mp4 (four bosses, before and after). Caption: "All ten bosses in my browser game shared one skeleton..." | Indie Game Players & Developers! |
+| Dec 26, 2026 | v6-boss-redesign.mp4 (four bosses, before and after). Caption: "All ten bosses in my browser game shared one skeleton..." | Indie Game Players & Developers!, Indie Game Developers |
 
 ## Direction (Dec 17)
 Maciah: Facebook posts stay technical, about development (how a system was built, before and after,
