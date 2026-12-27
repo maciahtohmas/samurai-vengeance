@@ -22,3 +22,4 @@ Skip for game posts (off topic, likely against their rules): Military to Civilia
 Maciah: Facebook posts stay technical, about development (how a system was built, before and after,
 what broke and how it was fixed). Story clips from the comic go to TikTok only.
 | Dec 19, 2026 | Indie dev FB post (Dec 13) | Replied to Keenan McDonald (OWL WORKS; update live, took his frames advice) and Nicholas Cunningham (does it still read as prototype) under their comments. Watch for replies. |
+| Dec 26, 2026 | Indie Game Developers, boss redesign post | Bryan Leonard: distinct silhouettes are the right call, the bulkier one (Titan Samurai) reads strongest. Replied, asked whether any of the other three look weak next to it. Watch for a reply. |
