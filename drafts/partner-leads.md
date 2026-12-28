@@ -226,3 +226,17 @@ Checked against rows 1 to 64. None contacted before. Each one welcomes AI-built 
 | Dec 23, 2026 | 70 | Gamezebo writer Meriel Green, meriel@pushyourapp.com: pitched directly (Simon Reed shared the writers' addresses and said to pitch them) | |
 | Dec 23, 2026 | 71, 72 | Gamezebo writers Sho Roberts (sho@pushyourapp.com) and Adele Wilson (adele@pushyourapp.com): NOT contacted. Hold until the January update is live, one at a time, only if Meriel has not replied. Paid packages stay declined | |
 | Dec 24, 2026 | 5 | CORRECTION: the CTG thank-you email WAS sent to Scott (12:28 AM PT), as well as the text. It asks for the OK on the weekly challenge. No reply yet; do not send it again | |
+
+## New leads (Dec 28): podcasts for the story, and one press outlet
+
+Found by web search; the pages could not be opened from the container. Podcasts first, because they care about the story and not the current art.
+
+| # | Lead | Contact | Notes |
+|---|---|---|---|
+| 73 | Game Dev Advice (John "JP" Podlasek) | info@gamedevadvice.com (in its show listing) | Active: latest episode Dec 11, 2026. Interviews developers; did an episode on AI in 2026. |
+| 74 | TheMilVet Podcast (host Beau Higgins) | themilvet.org, Instagram @themilitaryvet | Best fit: Marine founders, veteran coders, and a combat engineer turned game producer. Email not confirmed, check the site from the phone. |
+| 75 | The Indie Diarist (Anthony L. Wolf) | theindiediarist.com, @theindiediarist | Human stories behind indie games; solo devs. Newest episode found is May 2026. Check AI stance. |
+| 76 | Milpreneur Podcast (Ryan Van Ornum) | find on site | Veteran business owners. Listing says it accepts guests. |
+| 77 | Veteran On the Move (Joe Crane) | find on site | Veterans moving into business. Listing says it accepts guests. |
+| 78 | Fix Gaming Channel | press@fixgamingchannel.com (Work With Us page) | Has a "15 best browser games 2026" list. Not anti-AI, wants honest disclosure. HOLD until the January update is live. |
+| skip | New Mission Career Transition | newmissionct@gmail.com | No new episodes found since 2025. |
