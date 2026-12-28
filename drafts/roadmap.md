@@ -155,4 +155,4 @@ From Bryan Leonard on Facebook: the slimmest boss needs one clear shape cue. The
 ## Swings that look like hits but are not (Dec 27, from Last Light-Up on Facebook)
 
 Test: drafts/tests/just-out-of-reach.js. Standing 1 px outside a swing, Death Itself's tip crossed the player by 6 px when enraged and his slash trail by 6 to 13. Fixed for him (0 now); damage reach unchanged.
-Still open for the other nine, weapon tip / trail in px past the player's front, worst phase: Iron Oni 19/26, Shadow Twin 30/24, Blood Shogun 25/30, Jade Serpent 15/9, Storm Daimyo 0/28, Void Ronin 0/29, Ghost Emperor 0/13, Inferno Tengu 0/9, Titan Samurai 0/32. These favour the player (looks like a hit, no damage). Fix the drawing, not the reach, so difficulty stays the same. Waiting on Maciah's yes.
+The other nine did it too (up to 30 px weapon, 32 px trail). Maciah said yes Dec 27 and all nine are fixed: only the drawing got shorter, reach, damage and timing are the same.
