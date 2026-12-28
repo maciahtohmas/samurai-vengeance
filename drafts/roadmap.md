@@ -150,4 +150,4 @@ The blue (player) and red (enemy) glows behind fighters are gone; _rimAll draws 
 
 ## Death Itself scythe (Dec 27)
 
-From Bryan Leonard on Facebook: the slimmest boss needs one clear shape cue. The scythe is 30% bigger and carried up in front with the blade over his head. Reach, timing and the raise behind him before a cut are unchanged. Waiting on Maciah to approve the look, then post drafts/marketing/death-itself-before-after.jpg under Bryan's comment. Before the January release: retake presskit/death-itself.jpg.
+From Bryan Leonard on Facebook: the slimmest boss needs one clear shape cue. The scythe is 30% bigger and carried up in front with the blade over his head. Reach, timing and the raise behind him before a cut are unchanged. Before and after posted to Bryan Dec 27. Before the January release: retake presskit/death-itself.jpg.
