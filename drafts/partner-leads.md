@@ -2,7 +2,7 @@
 
 **RULE FOR EVERY EMAIL DRAFT (Maciah, Dec 28): no long Google links.** Gmail turned the plain web addresses in a draft into https://www.google.com/url?q=... when it was opened, and they went out that way. So:
 - Write drafts with `htmlBody`, never plain `body` alone.
-- Every link is an `<a href>` with short visible words: samuraivengeance.com, samuraivengeance.com/press-kit, "30-second clip on TikTok". Never show a full https:// address.
+- Every link is an `<a href>` with short visible words: samuraivengeance.com, samuraivengeance.com/press-kit, "short clip on TikTok". Never show a full https:// address.
 - After he says sent, read the sent copy and check that no "google.com/url" text is visible.
 
 Compiled Dec 9, 2026 from web search. Every address below was shown on the outlet's own page or a page quoting it, but some sources are old. Open the outlet's contact page and confirm the address before sending. Send 5 to 10 a day, one personal email each, never a mass BCC.
@@ -245,4 +245,4 @@ Found by web search; the pages could not be opened from the container. Podcasts 
 | 77 | Veteran On the Move (Joe Crane) | find on site | Veterans moving into business. Listing says it accepts guests. |
 | 78 | Fix Gaming Channel | press@fixgamingchannel.com (Work With Us page) | Has a "15 best browser games 2026" list. Not anti-AI, wants honest disclosure. HOLD until the January update is live. |
 | skip | New Mission Career Transition | newmissionct@gmail.com | No new episodes found since 2025. |
-| Dec 28, 2026 | 73 | Game Dev Advice, info@gamedevadvice.com, guest pitch from contact@ (key art attached). Links went out as long google.com/url addresses; they still open the right pages. Do not resend. | |
+| Dec 28, 2026 | 73 | Game Dev Advice, info@gamedevadvice.com, guest pitch from contact@ (key art attached). Links went out as long google.com/url addresses (they should still redirect to the right pages). Do not resend. | |
