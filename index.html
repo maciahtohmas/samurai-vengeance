@@ -9708,13 +9708,14 @@ function _rigDeath(e,k){
       gx.save();gx.globalCompositeOperation='lighter';gx.globalAlpha*=Math.min(1,a);const g=gx.createRadialGradient(10,-55,0,10,-55,11);g.addColorStop(0,'rgba(190,150,255,.95)');g.addColorStop(1,'rgba(120,70,255,0)');gx.fillStyle=g;gx.fillRect(-2,-67,24,24);gx.restore();}
     gx.save();gx.translate(SXX,SYY);gx.rotate(armR);B('uparm',0,0,-.24,.158,1);gx.translate(0,UA);gx.rotate(elR);
     const wR=-.42-rest*.50+k.wind*.5+k.thr*.35-k.back*.35+k.cut*.2+k.hurt*.3+k.R*.5+k.G*.25;
-    if(!D||D.held)B('club',FA,0,wR,SC,1);B('forearm',0,0,0,.146,1);
+    const sl=10*k.cut;   // his grip slides up the shaft in the cut, so the tip stops short of anyone it cannot hurt
+    if(!D||D.held)B('club',FA-sl*Math.cos(wR),-sl*Math.sin(wR),wR,SC,1);B('forearm',0,0,0,.146,1);
     if(e.sw&&k.sT>k.WU-8&&k.sT<=k.WU){gx.save();gx.translate(FA,0);gx.rotate(wR);gx.globalCompositeOperation='lighter';gx.globalAlpha=1-(k.WU-k.sT)/8;
       const gl=gx.createRadialGradient(73,10,0,73,10,23);gl.addColorStop(0,'rgba(245,235,255,1)');gl.addColorStop(1,'rgba(170,120,255,0)');gx.fillStyle=gl;gx.fillRect(50,-13,46,46);gx.restore();}
     gx.restore();
   });
   if(e.sw&&k.sT>k.WU&&k.sT<k.WU+12){const q=(k.sT-k.WU)/12;
-    _crescent(30,28,66,-1.9+q*.4,-1.9+Math.min(1,q*3)*3.0,18,'214,196,255','rgb(120,70,220)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
+    _crescent(27,28,55,-1.9+q*.4,-1.9+Math.min(1,q*3)*3.0,18,'214,196,255','rgb(120,70,220)',1-Math.max(0,q-.6)/.4,.8,e.an,'boss',-1.9,1.1);}
   if(k.wind>.15){const q=(k.wind-.15)/.85;drawBPart('orb',30,40,Math.sin(e.an*.06)*.2,.35+q*.5,q*.95);}
 }
 // Iron Oni: the first gate. A barrel of a man on short legs, both fists on a

@@ -151,3 +151,8 @@ The blue (player) and red (enemy) glows behind fighters are gone; _rimAll draws 
 ## Death Itself scythe (Dec 27)
 
 From Bryan Leonard on Facebook: the slimmest boss needs one clear shape cue. The scythe is 30% bigger and carried up in front with the blade over his head. Reach, timing and the raise behind him before a cut are unchanged. Before and after posted to Bryan Dec 27. Before the January release: retake presskit/death-itself.jpg.
+
+## Swings that look like hits but are not (Dec 27, from Last Light-Up on Facebook)
+
+Test: drafts/tests/just-out-of-reach.js. Standing 1 px outside a swing, Death Itself's tip crossed the player by 6 px when enraged and his slash trail by 6 to 13. Fixed for him (0 now); damage reach unchanged.
+Still open for the other nine, weapon tip / trail in px past the player's front, worst phase: Iron Oni 19/26, Shadow Twin 30/24, Blood Shogun 25/30, Jade Serpent 15/9, Storm Daimyo 0/28, Void Ronin 0/29, Ghost Emperor 0/13, Inferno Tengu 0/9, Titan Samurai 0/32. These favour the player (looks like a hit, no damage). Fix the drawing, not the reach, so difficulty stays the same. Waiting on Maciah's yes.
