@@ -10,11 +10,13 @@ const serve=d=>new Promise(k=>{const s=http.createServer((q,r)=>{let u=decodeURI
 // The pretend Firebase: same calls as the compat SDK, data in window.__D.
 const SDK=()=>{
   const D=window.__D=window.__D||{},M=window.__mode={read:'ok',write:'ok',wait:0};window.__w=[];let cb=null;
-  const clone=o=>JSON.parse(JSON.stringify(o));
+  // The live rules for leaderboard/{uid}, read Dec 28: own record only, these fields, these limits.
+  const RULE=r=>typeof r.name==='string'&&r.name.length>=1&&r.name.length<=24&&[['stage',1,1000],['combo',0,1e5],['kills',0,1e7]].every(([k,a,b])=>typeof r[k]==='number'&&r[k]>=a&&r[k]<=b);
+  window.__uid=()=>typeof _user!=='undefined'&&_user?_user.uid:null;const clone=o=>JSON.parse(JSON.stringify(o));
   const gate=async m=>{if(M.wait)await new Promise(r=>setTimeout(r,M.wait));if(m==='refused'){const e=new Error('Missing or insufficient permissions.');e.code='permission-denied';throw e;}if(m==='hang')await new Promise(()=>{});if(m==='offline'){const e=new Error('Failed to get document because the client is offline.');e.code='unavailable';throw e;}};
   const doc=p=>({collection:n=>col(p+'/'+n),
     get:async()=>{await gate(M.read==='cache'?'offline':M.read);return{exists:!!D[p],data:()=>D[p]&&clone(D[p])};},
-    set:async(d,o)=>{await gate(M.write);window.__w.push([p,clone(d)]);D[p]=o&&o.merge?Object.assign(D[p]||{},clone(d)):clone(d);},
+    set:async(d,o)=>{await gate(M.write);const z=o&&o.merge?Object.assign({},D[p],clone(d)):clone(d);if(p.startsWith('leaderboard/')&&(p!=='leaderboard/'+__uid()||!RULE(z))){(window.__refused=window.__refused||[]).push([p,clone(d)]);await gate('refused');}window.__w.push([p,clone(d)]);D[p]=z;},
     delete:async()=>{await gate(M.write);delete D[p];}});
   const col=n=>({doc:i=>doc(n+'/'+i),orderBy:(f,dirn)=>{const q={n:1e9,s:undefined,startAt(v){q.s=v;return q;},limit(v){q.n=v;return q;},get:async()=>{
     if(M.read==='cache')return{empty:true,docs:[],metadata:{fromCache:true}};await gate(M.read);
@@ -134,12 +136,16 @@ async join(){
   p=await open({save:{sv5_crew:'ctg'}});await p.waitForTimeout(500);await p.evaluate(()=>{goMenu();openCtg();startCtg();});await fakeWin(p,2400);
   ok('a win counts even with the tutorial unfinished',await until(p,()=>ctgP.classList.contains('active'))&&await p.evaluate(()=>_ctgMine()===40000));await p.context().close();
   // slow account loading during a fight
-  p=await open({save:Object.assign({sv5_crew:'ctg'},RET),user:ME,ulag:1500,data:{'players/me':{highestLvl:500,coins:10,hpLvl:5,dmgLvl:4,sprLvl:5,dshLvl:5,pryLvl:5}}});await p.evaluate(()=>startCtg());
-  await until(p,()=>gState==='menu');await p.waitForTimeout(400);ok('account arriving mid-fight: real save wins',await p.evaluate(()=>highestLvl===500&&dmgLvl===4&&!_ctg.on&&coins===10&&(__D['players/me'].highestLvl===500)));await p.context().close();
+  // Signing in is held back until the fight is really running, so the order never depends on how busy the machine is.
+  p=await open({save:Object.assign({sv5_crew:'ctg'},RET),data:{'players/me':{highestLvl:500,coins:10,hpLvl:5,dmgLvl:4,sprLvl:5,dshLvl:5,pryLvl:5}}});
+  const mid=await p.evaluate(()=>{startCtg();const a=[_ctg.on,gState];__mode.wait=300;__login({uid:'me',displayName:'Kenji',email:'',metadata:{}});return a;});
+  await p.waitForTimeout(150);const still=await p.evaluate(()=>_ctg.on);await until(p,()=>!_ctg.on&&highestLvl===500);await p.evaluate(()=>{__mode.wait=0;});await p.waitForTimeout(700);
+  const z=await p.evaluate(()=>[highestLvl,dmgLvl,_ctg.on,coins,__D['players/me'].highestLvl,gState]);ok('account arriving mid-fight: real save wins',mid.join()==='true,playing'&&still&&z.join()==='500,4,false,10,500,menu',[mid,still,z]);
+await p.context().close();
 },
 async board(){
   const p=await open({save:Object.assign({sv5_crew:'ctg'},RET),user:ME});
-  const show=async(rows,mode={},mine)=>{await p.evaluate(([rows,mode,mine])=>{for(const k in __D)delete __D[k];const f=_ctgKey()+'_ms';for(const i in rows)__D['leaderboard/'+i]={name:rows[i][0],[f]:rows[i][1],stage:12};
+  const show=async(rows,mode={},mine)=>{await p.evaluate(([rows,mode,mine])=>{for(const k in __D)delete __D[k];const f=_ctgKey()+'_ms';for(const i in rows)__D['leaderboard/'+i]={name:rows[i][0],[f]:rows[i][1],stage:12,combo:3,kills:40};
       Object.assign(__mode,{read:'ok',write:'ok',wait:0},mode);_ctgStore({k:_ctgKey(),best:mine?{me:mine}:{}});__w.length=0;openCtg();},[rows,mode,mine]);};
   const rows=()=>p.evaluate(()=>[...ctgList.querySelectorAll('.lb-row')].map(r=>[...r.children].map(c=>c.textContent).join('/')));
   const txt=()=>p.evaluate(()=>[ctgList.textContent,ctgPost.style.display===''?ctgPost.innerText:'']);
@@ -162,6 +168,12 @@ async board(){
   await show({me:['Kenji',25000]},{},30000);await p.waitForTimeout(250);ok('slower time never replaces a faster one, no false warning',await p.evaluate(()=>__D['leaderboard/me'][_ctgKey()+'_ms']===25000&&!__w.length&&ctgPost.style.display==='none'));
   await show({me:['Kenji',12]},{},30000);await p.waitForTimeout(250);ok('an impossible old time does not block a real one',await p.evaluate(()=>__D['leaderboard/me'][_ctgKey()+'_ms']===30000));
   await show({me:['Kenji',40000]},{},30000);await p.waitForTimeout(250);ok('posting touches only the name and this week',await p.evaluate(()=>__w.length===1&&Object.keys(__w[0][1]).sort().join()===['name',_ctgKey()+'_ms'].sort().join()&&__D['leaderboard/me'].stage===12),await p.evaluate(()=>__w));
+  for(const [n,u,want] of [['no name','','Warrior'],['only spaces','   ','Warrior'],['24 letters','A'.repeat(24),'A'.repeat(24)],['a long Google name','Maximilian Alexander Featherstone','Maximilian Alexander Fea'],['emoji at the cut','A'.repeat(23)+'😀😀','A'.repeat(23)],['family emoji at the cut','A'.repeat(18)+'👨‍👩‍👧 x','A'.repeat(18)],['Japanese','山'.repeat(30),'山'.repeat(24)]]){
+    await p.evaluate(u=>{_user.displayName=u;},u);await show({},{},30000);await p.waitForTimeout(250);
+    ok('first record, '+n+': posts',await p.evaluate(w=>{const r=__D['leaderboard/me'];return r&&r[_ctgKey()+'_ms']===30000&&r.name===w&&r.stage===337&&r.kills===900&&r.combo===7&&ctgPost.style.display==='none';},want),await p.evaluate(()=>[__D['leaderboard/me'],window.__refused]));
+    await p.evaluate(()=>_cloudSave());ok('and a normal save after it is accepted and keeps the time',await p.evaluate(w=>{const r=__D['leaderboard/me'];return r[_ctgKey()+'_ms']===30000&&r.name===w&&r[_wkKey()+'_stage']>0&&!!r.updatedAt&&!(window.__refused||[]).length;},want),await p.evaluate(()=>[__D['leaderboard/me'],window.__refused]));}
+  await p.evaluate(async()=>{_user.displayName='Kenji';window.__h=[highestLvl,ST.kills,ST.bestCombo];highestLvl=1001;ST.kills=2e7;ST.bestCombo=NaN;maxCombo=0;delete __D['leaderboard/me'];await _cloudSave();});
+  ok('scores past the limits are held at the limit',await p.evaluate(()=>{const r=__D['leaderboard/me'];[highestLvl,ST.kills,ST.bestCombo]=__h;return r&&r.stage===1000&&r.kills===1e7&&r.combo===0;}),await p.evaluate(()=>__D['leaderboard/me']));
   ok('a run under 5 seconds does not count',await p.evaluate(()=>{_ctgStore({k:_ctgKey(),best:{}});closeP('ctgP');startCtg();return true;})&&(await fakeWin(p,200),await until(p,()=>ctgP.classList.contains('active')))&&await p.evaluate(()=>/does not count/.test(ctgRes.textContent)&&!_ctgMine()));
 },
 async input(){

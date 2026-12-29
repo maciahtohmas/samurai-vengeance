@@ -12583,7 +12583,11 @@ async function _ctgSync(){
   try{
     const f=b.k+'_ms',cur=await _ctgWait(_fb.getDoc('leaderboard/'+uid)),was=cur.exists()?Number(cur.data()[f])||0:0;
     const old=was>=CTG_MIN_MS?was:0;
-    if(!old||ms<old)await _ctgWait(_fb.setDoc('leaderboard/'+uid,{name:_user.displayName||'Warrior',[f]:ms},{merge:true}));
+    if(!old||ms<old){
+      // A first record is refused without these, and most people on the link are new.
+      const add=_lbScores(),has=cur.exists()?cur.data():{};for(const k in add)if(has[k]!==undefined)delete add[k];
+      await _ctgWait(_fb.setDoc('leaderboard/'+uid,{...add,name:_lbName(),[f]:ms},{merge:true}));
+    }
     const n=_ctgLoad();if(n.k!==b.k)return true;
     const best=old?Math.min(old,ms):ms;
     n.best[uid]=Math.min(best,n.best[uid]||best);if(n.best.guest>=best)delete n.best.guest;
@@ -14488,6 +14492,22 @@ function _wkResetText(){
   const h=Math.max(1,Math.round((next-now)/36e5));
   return h>=48?'Resets in '+Math.round(h/24)+' days':'Resets in '+h+' hours';
 }
+// What the live database rules accept on a leaderboard record: a name of 1 to
+// 24 characters, stage 1 to 1000, combo to 100000, kills to 10000000. Google
+// and Apple names can be longer, and a refused record means no score at all.
+function _lbName(){
+  let n=String((_user&&_user.displayName)||'').trim();
+  if(n.length>24){
+    let c;try{c=[...new Intl.Segmenter().segment(n)].map(x=>x.segment);}catch(e){c=Array.from(n);}   // whole emoji only
+    n='';for(const x of c){if(n.length+x.length>24)break;n+=x;}
+    n=n.trim();
+  }
+  return n||'Warrior';
+}
+function _lbScores(){
+  const c=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(Number(v))||0));
+  return {stage:c(highestLvl,1,1000),combo:c(Math.max(ST.bestCombo||0,maxCombo||0),0,1e5),kills:c(ST.kills,0,1e7)};
+}
 async function _cloudSave(){
   if(_ctg.on)return;
   if(!_fbReady||!_fbDbReady||!_db||!_user||_guest)return;
@@ -14500,8 +14520,7 @@ async function _cloudSave(){
     },{merge:true});
     try{await _fb.setDoc(`players/${_user.uid}`,{tech:techLv,techOn},{merge:true});}catch(e){}   // on its own: if it is refused, nothing else is lost
     await _fb.setDoc(`leaderboard/${_user.uid}`,{
-      name:_user.displayName||'Warrior',
-      stage:highestLvl,combo:Math.max(ST.bestCombo,maxCombo),kills:ST.kills,
+      name:_lbName(),..._lbScores(),
       updatedAt:new Date().toISOString()
     },{merge:true});
   }catch(e){}
