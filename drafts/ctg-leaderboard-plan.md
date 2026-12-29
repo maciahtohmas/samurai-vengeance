@@ -54,4 +54,5 @@ Anyone with the link can join. The game does not check service or VFW membership
 - Times under 5 seconds are not shown. A bot that cannot be hurt wins in about 10 to 12 seconds, so look hard at anything faster before announcing a winner.
 - Tests: drafts/tests/ctg-challenge.js and drafts/tests/ctg-full.js.
 - Live database rules read Dec 28 (screen recording), no rule change needed. leaderboard/{uid}: anyone reads, only the owner writes, and the record must end up with name 1 to 24 characters (an emoji counts as 2), stage 1 to 1000, combo 0 to 100000, kills 0 to 10000000. Extra fields such as ctg2026w53_ms are allowed. So a first record carries stage, combo and kills, and names are cut to 24 everywhere. The pretend database in both CTG tests enforces the same limits.
+- How to play screen (Dec 28): opens the first time someone presses Fight on a device (`sv5_ctg_how`), and from its own button on the challenge screen. Touch, keyboard and mouse, or controller, whichever is in use. English, Japanese, Korean (draft).
 - STILL NEEDED before going live: Maciah's own yes and credit number.

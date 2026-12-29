@@ -1,7 +1,7 @@
 // CTG weekly challenge, the long check before a release. A pretend Firebase is
 // served in place of the real one, so nothing here can reach live data.
 //   node ctg-full.js <repo> <part> [picture folder]
-// Parts: bosses0 bosses1 week join board input lang plain  (run a few at once)
+// Parts: bosses0 bosses1 week join howto board input lang plain  (run a few at once)
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const [,,dir,part,out]=process.argv,OLD=process.env.OLD;
 let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log(c?'PASS':'FAIL',n,c||x===undefined?'':JSON.stringify(x).slice(0,900));};
@@ -49,7 +49,7 @@ async function open(o={}){
 const on=(p,id)=>p.evaluate(i=>document.getElementById(i).classList.contains('active'),id);
 const until=async(p,f,ms=9000,a)=>{for(const t=Date.now();Date.now()-t<ms;){if(await p.evaluate(f,a))return true;await p.waitForTimeout(80);}return false;};
 const shot=(p,n)=>out?p.screenshot({path:out+'/ctg-'+n+'.jpg',type:'jpeg',quality:82}):0;
-const snap=p=>p.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^sv5_(ctg|fins|crew|pckeys|last_seen)$/.test(k))o[k]=localStorage.getItem(k);}
+const snap=p=>p.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^sv5_(ctg|ctg_how|fins|crew|pckeys|last_seen)$/.test(k))o[k]=localStorage.getItem(k);}
   const st=JSON.parse(JSON.stringify(ST));delete st.playtimeMin;if(o.sv5_stats){const x=JSON.parse(o.sv5_stats);delete x.playtimeMin;o.sv5_stats=x;}
   return JSON.stringify([Object.keys(o).sort().map(k=>[k,o[k]]),lvl,highestLvl,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,techLv,techOn,isPrem,_hasSeason,diff,styleKey,maxCombo,st,_achData,_daily]);});
 const diff=(a,z)=>{const o=[],f=(x,y,k)=>{if(JSON.stringify(x)===JSON.stringify(y))return;if(x&&y&&typeof x==='object'&&typeof y==='object')for(const i of new Set([...Object.keys(x),...Object.keys(y)]))f(x[i],y[i],k+'.'+i);else o.push([k,x,y]);};f(JSON.parse(a),JSON.parse(z),'');return o;};
@@ -116,7 +116,7 @@ async join(){
     ok(n+': No thanks',await p.evaluate(w=>!localStorage.sv5_crew&&getComputedStyle(ctgBtn).display==='none'&&(w==='new'?gState==='playing'&&lvl===1:gState==='menu'),who),await p.evaluate(()=>[gState,lvl]));await p.context().close();
     p=await open({save,user,gdpr,q:'?crew=ctg'});await p.click('#ctgJoinP .rbtn.pri');await p.waitForTimeout(250);
     ok(n+': Join opens the challenge',await on(p,'ctgP')&&await p.evaluate(()=>localStorage.sv5_crew==='ctg'));
-    await p.click('#ctgGo');await p.waitForTimeout(200);ok(n+': Fight starts',await p.evaluate(()=>_ctg.on&&gState==='playing'));
+    await p.click('#ctgGo');await p.waitForTimeout(200);ok(n+': first Fight shows how to play, nothing running',await on(p,'ctgHowP')&&await p.evaluate(()=>!_ctg.on&&gState==='menu'));await p.click('#ctgHowGo');await p.waitForTimeout(200);ok(n+': Fight starts',await p.evaluate(()=>_ctg.on&&gState==='playing'));
     await fakeWin(p,2400);await until(p,()=>ctgP.classList.contains('active'));await p.waitForTimeout(300);
     const r=await p.evaluate(()=>[_ctgMine(),(__D['leaderboard/me']||{})[_ctgKey()+'_ms'],ctgSign.style.display,highestLvl,ctgList.textContent]);
     ok(n+': time kept'+(user?' and posted':', offered a sign-in'),r[0]===40000&&(user?r[1]===40000&&r[2]==='none'&&/Kenji/.test(r[4]):!r[1]&&r[2]===''),r);
@@ -142,6 +142,38 @@ async join(){
   await p.waitForTimeout(150);const still=await p.evaluate(()=>_ctg.on);await until(p,()=>!_ctg.on&&highestLvl===500);await p.evaluate(()=>{__mode.wait=0;});await p.waitForTimeout(700);
   const z=await p.evaluate(()=>[highestLvl,dmgLvl,_ctg.on,coins,__D['players/me'].highestLvl,gState]);ok('account arriving mid-fight: real save wins',mid.join()==='true,playing'&&still&&z.join()==='500,4,false,10,500,menu',[mid,still,z]);
 await p.context().close();
+},
+async howto(){
+  const wrd=p=>p.evaluate(()=>[...ctgMoves.children].map(d=>d.querySelector('b').textContent+':'+[...d.querySelectorAll('kbd')].map(k=>k.textContent).join('+')).join(' '));
+  for(const [who,save] of [['new',{}],['returning',RET]])for(const end of ['#ctgHowSkip','#ctgHowGo']){
+    const n=who+' player, '+(end==='#ctgHowSkip'?'Skip':'Fight'),p=await open({save:Object.assign({sv5_crew:'ctg'},save),enter:who==='returning'});if(who==='new')await p.evaluate(()=>{enterGame('tap');goMenu();});
+    await p.evaluate(()=>openCtg());await p.click('#ctgGo');await p.waitForTimeout(700);
+    ok(n+': opens first, fight and clock wait',await on(p,'ctgHowP')&&await p.evaluate(()=>!_ctg.on&&gState==='menu'&&_ctg.n===0&&getComputedStyle(ctgClock).display==='none'&&!localStorage.sv5_ctg_how));
+    ok(n+': tells them the fastest win tops the board',/fastest win tops the board/i.test(await p.evaluate(()=>ctgHowP.innerText)));
+    await p.click(end);await p.waitForTimeout(120);ok(n+': fight starts from zero after it closes',!await on(p,'ctgHowP')&&await p.evaluate(()=>_ctg.on&&gState==='playing'&&_ctg.n<60&&P.hp===P.maxHp));
+    await p.evaluate(()=>goMenu());await p.evaluate(()=>openCtg());await p.click('#ctgGo');await p.waitForTimeout(150);ok(n+': second Fight goes straight in',!await on(p,'ctgHowP')&&await p.evaluate(()=>_ctg.on));
+    await p.goto(url+'/');await p.waitForTimeout(900);await p.evaluate(()=>{if(!_entered)enterGame('tap');goMenu();openCtg();});await p.click('#ctgGo');await p.waitForTimeout(150);ok(n+': still remembered next visit',!await on(p,'ctgHowP')&&await p.evaluate(()=>_ctg.on));
+    await p.evaluate(()=>{goMenu();openCtg();});await p.click('#ctgHowBtn');await p.waitForTimeout(150);ok(n+': How to Play button opens it again, no Skip needed',await on(p,'ctgHowP')&&await p.evaluate(()=>getComputedStyle(ctgHowSkip).display==='none'));
+    await p.click('#ctgHowGo');await p.waitForTimeout(150);ok(n+': closing it goes back, no fight',!await on(p,'ctgHowP')&&await on(p,'ctgP')&&await p.evaluate(()=>!_ctg.on&&gState==='menu'));await p.context().close();}
+  // left without answering: it is still owed
+  let p=await open({save:Object.assign({sv5_crew:'ctg'},RET)});await p.evaluate(()=>openCtg());await p.click('#ctgGo');await p.goto(url+'/');await p.waitForTimeout(900);await p.evaluate(()=>{if(!_entered)enterGame('tap');openCtg();});await p.click('#ctgGo');await p.waitForTimeout(150);ok('closing the page in the middle: shown again next time',await on(p,'ctgHowP'));
+  await p.evaluate(()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k){if(/ctg_how/.test(k))throw new Error('full');return o.apply(this,arguments);};});await p.click('#ctgHowSkip');await p.waitForTimeout(100);const st=await p.evaluate(()=>_ctg.on);await p.evaluate(()=>{goMenu();openCtg();});await p.click('#ctgGo');await p.waitForTimeout(150);ok('a browser that will not remember it: not shown twice in one visit',st&&!await on(p,'ctgHowP')&&await p.evaluate(()=>_ctg.on));await p.context().close();
+  // what they are holding, and changing it while the screen is open
+  p=await open({save:Object.assign({sv5_crew:'ctg'},RET),ctx:{viewport:{width:1366,height:680}}});await p.evaluate(()=>openCtg());await p.click('#ctgGo');await p.waitForTimeout(200);let w=await wrd(p);ok('computer: keys and mouse',w==='Move:A+D Jump:W Attack:Click Dash:Shift Parry:Right click Ki Special:X',w);
+  await p.evaluate(()=>{window.__g={connected:true,axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[__g];dispatchEvent(new Event('gamepadconnected'));});await p.waitForTimeout(150);w=await wrd(p);ok('controller plugged in while open: its buttons',w==='Move:Left stick Jump:A Attack:X Dash:B Parry:LB+RB+LT+RT Ki Special:Y',w);await shot(p,'how-controller');
+  await p.click('#ctgHowGo');await p.waitForTimeout(400);const does=[];for(const [i,f] of [[0,()=>!P.gnd],[2,()=>P.atk],[1,()=>!!P.dash],[5,()=>P.parry],[3,()=>P.focus<50]]){await p.evaluate(i=>{P.inv=1e9;P.focus=P.maxFocus;P.atk=false;P.parryCD=0;P.parry=false;enemies[0].x=VW-140;__g.buttons[i]={pressed:true,value:1};},i);await p.waitForTimeout(90);does.push(await p.evaluate(f));await p.evaluate(i=>{__g.buttons[i]={pressed:false,value:0};},i);await p.waitForTimeout(700);}
+  ok('and those buttons do what the screen says',does.every(Boolean),does);
+  await p.evaluate(()=>{goMenu();openCtg();openCtgHow();__g.connected=false;});await p.waitForTimeout(200);ok('unplugged: back to keys',/Click/.test(await wrd(p)));await p.context().close();
+  // a first visit, cookie bar still up: it must not cover a button on any of the three screens
+  for(const [n,v] of [['phone',{width:390,height:664}],['small phone',{width:320,height:568}],['sideways',{width:844,height:390}],['short sideways',{width:667,height:331}],['computer',{width:1366,height:680}]]){
+    p=await open({save:{},gdpr:null,q:'?crew=ctg',ctx:{viewport:v,hasTouch:n!=='computer',isMobile:n!=='computer'}});
+    const free=(id,sel)=>p.evaluate(([id,sel])=>{const bar=gdpr.getBoundingClientRect(),q=document.getElementById(id).querySelector('.panel');const bad=[...q.querySelectorAll(sel)].filter(e=>e.getClientRects().length).filter(e=>{e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.bottom>bar.top||r.top<0||!(h&&(h===e||e.contains(h)));}).map(e=>e.textContent);const r=q.getBoundingClientRect();q.scrollTop=0;return{bar:bar.height>20,bad,above:r.bottom<=bar.top+1&&r.top>=0,scrolls:q.scrollHeight-q.clientHeight};},[id,sel]);
+    const good=r=>r.bar&&!r.bad.length&&r.above;
+    let r=await free('ctgJoinP','button');ok('cookie bar up, '+n+': Join screen clear of it',good(r),r);await p.click('#ctgJoinP .rbtn.pri');await p.waitForTimeout(200);
+    r=await free('ctgP','button');ok('cookie bar up, '+n+': challenge screen clear of it',good(r),r);await p.click('#ctgGo');await p.waitForTimeout(200);
+    r=await free('ctgHowP','button');ok('cookie bar up, '+n+': how to play clear of it (scrolls '+r.scrolls+'px)',good(r),r);await shot(p,'how-bar-'+n);ok('cookie bar up, '+n+': Fight and Skip show without scrolling',await p.evaluate(()=>{const b=Math.min(gdpr.getBoundingClientRect().top,ctgHowP.querySelector('.panel').getBoundingClientRect().bottom);return ctgHowP.querySelector('.panel').scrollTop===0&&[ctgHowGo,ctgHowSkip].every(e=>e.getBoundingClientRect().bottom<=b);}));await p.click('#ctgHowSkip');await p.waitForTimeout(150);ok('cookie bar up, '+n+': Skip starts the fight',await p.evaluate(()=>_ctg.on));await p.context().close();}
+  // never used the link
+  p=await open({save:RET});await p.evaluate(()=>{startGame('normal',10);});ok('never on the link: not shown, nothing stored',!await on(p,'ctgHowP')&&await p.evaluate(()=>!Object.keys(localStorage).some(k=>/ctg/.test(k))));await p.context().close();
 },
 async board(){
   const p=await open({save:Object.assign({sv5_crew:'ctg'},RET),user:ME});
@@ -182,7 +214,8 @@ async input(){
     const tap=s=>touch?p.tap(s):p.click(s);const s=n.replace(/ /g,'-');
     const fits=id=>p.evaluate(id=>{const W=innerWidth,r=document.getElementById(id).querySelector('.panel').getBoundingClientRect();return r.left>=0&&r.right<=W+1&&document.documentElement.scrollWidth<=W+1;},id);
     ok(n+': join card fits',await fits('ctgJoinP'));await shot(p,s+'-1join');await tap('#ctgJoinP .rbtn.pri');await p.waitForTimeout(300);ok(n+': panel fits',await fits('ctgP'));await shot(p,s+'-2panel');
-    await tap('#ctgP .pclose');await p.waitForTimeout(200);await shot(p,s+'-3menu');await tap('#ctgBtn');await p.waitForTimeout(200);await tap('#ctgGo');await p.waitForTimeout(700);
+    await tap('#ctgP .pclose');await p.waitForTimeout(200);await shot(p,s+'-3menu');await tap('#ctgBtn');await p.waitForTimeout(200);await tap('#ctgGo');await p.waitForTimeout(250);const hw=await p.evaluate(()=>{const q=ctgHowP.querySelector('.panel'),r=q.getBoundingClientRect(),want=touchEl=>ctgMoves.querySelectorAll(touchEl).length;return{fit:q.scrollHeight<=q.clientHeight+1&&q.scrollWidth<=q.clientWidth+1&&r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth,spill:[...q.querySelectorAll('b,small,kbd,.k')].filter(e=>e.scrollWidth>e.clientWidth+1&&e.clientWidth||e.getBoundingClientRect().right>e.closest('#ctgMoves>div').getBoundingClientRect().right+1).map(e=>e.textContent),kb:want('.kb'),kbd:want('kbd'),n:ctgMoves.children.length};});
+    ok(n+': how to play fits without scrolling, '+(touch?'button pictures':'keys and mouse'),hw.fit&&!hw.spill.length&&hw.n===6&&(touch?hw.kb===7&&!hw.kbd:!hw.kb&&hw.kbd===7),hw);await shot(p,s+'-2how');await tap('#ctgHowSkip');await p.waitForTimeout(700);
     const o=await p.evaluate(()=>{const R=e=>e&&e.getBoundingClientRect(),c=R(ctgClock),hit=[];for(const e of document.querySelectorAll('#hud *,#pauseBtn,.tb')){if(e.children.length||!e.offsetParent)continue;const r=R(e);if(r.width&&r.height&&getComputedStyle(e).visibility!=='hidden'&&r.left<c.right&&r.right>c.left&&r.top<c.bottom&&r.bottom>c.top&&(e.textContent.trim()||/^(IMG|CANVAS|svg)$/.test(e.tagName)))hit.push(e.id||e.className);}return{hit,in:c.top>=0&&c.bottom<innerHeight&&c.left>=0&&c.right<=innerWidth};});
     ok(n+': clock on screen, nothing on top of it',o.in&&!o.hit.length,o);ok(n+': no message over the clock',await p.evaluate(()=>{const c=ctgClock.getBoundingClientRect(),q=document.getElementById('notif'),r=q.getBoundingClientRect();return +getComputedStyle(q).opacity<.1||!(r.top<c.bottom&&r.bottom>c.top&&r.left<c.right&&r.right>c.left);}),await p.evaluate(()=>notif.textContent||document.getElementById('notif').textContent));await shot(p,s+'-4fight');
     await p.evaluate(()=>{const e=enemies[0];e.x=VW-140;e.shotT=1e6;P.inv=1e9;P.x=VW/3;window.__a=0;const f=()=>{if(P.atk&&!window.__wa)__a++;window.__wa=P.atk;if(P.parry)window.__p=1;requestAnimationFrame(f);};f();});
@@ -205,10 +238,14 @@ async lang(){
   await Promise.all(['ja','ko'].map(async L=>{const own=L==='ja'?/[\u3040-\u30ff\u4e00-\u9fff]/:/[\uac00-\ud7af]/;
     const p=await open({ctx:Object.assign({},devices['iPhone 13'],{defaultBrowserType:undefined}),save:RET,user:ME,q:'?crew=ctg&lang='+L});await p.waitForTimeout(600);
     const seen=[];const look=async(n,sel)=>{await p.waitForTimeout(150);const v=await p.evaluate(sel=>{const o=[];for(const r of document.querySelectorAll(sel)){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){const e=x.parentElement;if(x.nodeValue.trim()&&e.getClientRects().length&&!e.closest('.ctg-nm'))o.push(x.nodeValue.trim());}}return o;},sel);
-      const en=v.filter(t=>/[A-Za-z]{2}/.test(t.replace(/CTG/g,'')));ok(L+' '+n+': nothing left in English',v.length>0&&!en.length&&v.some(t=>own.test(t)),en.length?en:v);await shot(p,L+'-'+n);};
+      const en=v.filter(t=>/[A-Za-z]{2}/.test(t.replace(/CTG|^Shift$|^[LR][BT]$/g,'')));ok(L+' '+n+': nothing left in English',v.length>0&&!en.length&&v.some(t=>own.test(t)),en.length?en:v);await shot(p,L+'-'+n);};
     await look('join card','#ctgJoinP .panel');await p.evaluate(()=>{const f=_ctgKey()+'_ms';__D['leaderboard/a']={name:'Fight',[f]:30000};__D['leaderboard/b']={name:'Stage 5',[f]:31000};__D['leaderboard/c']={name:'Iron Oni',[f]:32000};ctgJoin();});await p.waitForTimeout(300);
     await look('panel','#ctgP .panel');ok(L+': names stay as typed',await p.evaluate(()=>[...document.querySelectorAll('.ctg-nm')].map(x=>x.textContent).join())==='Fight,Stage 5,Iron Oni');
-    await p.evaluate(()=>{closeP('ctgP');goMenu();});ok(L+': menu button',own.test(await p.evaluate(()=>ctgBtn.textContent)));
+    await p.evaluate(()=>openCtgHow(true));await look('how to play','#ctgHowP .panel');
+    const hf=()=>p.evaluate(()=>{const q=ctgHowP.querySelector('.panel');return q.scrollHeight<=q.clientHeight+1&&q.scrollWidth<=q.clientWidth+1&&[...q.querySelectorAll('b,small,kbd,.rbtn')].every(e=>e.scrollWidth<=e.clientWidth+1||!e.clientWidth);});
+    for(const [n,v] of [['phone',{width:390,height:664}],['small phone',{width:320,height:568}],['sideways',{width:667,height:331}]]){await p.setViewportSize(v);await p.waitForTimeout(150);ok(L+': how to play fits, '+n,await hf());await shot(p,L+'-how-'+n);}await p.setViewportSize({width:390,height:664});
+    await p.evaluate(()=>{_pad.on=true;_ctgHowDraw();});await look('how to play, controller','#ctgHowP .panel');await p.evaluate(()=>{_pad.on=false;_pc=true;_ctgHowDraw();});await look('how to play, computer','#ctgHowP .panel');await p.evaluate(()=>{_pc=false;closeP('ctgHowP');openCtgHow();});await look('how to play again','#ctgHowP .panel');
+    await p.evaluate(()=>{closeP('ctgHowP');closeP('ctgP');goMenu();});ok(L+': menu button',own.test(await p.evaluate(()=>ctgBtn.textContent)));
     await p.evaluate(()=>startCtg());const nt=()=>p.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>/notif|toast/i.test(e.id+e.className)&&e.textContent.trim()).map(e=>e.textContent.trim()).join('|'));let t;await p.evaluate(()=>buyUpg('hp'));await p.waitForTimeout(100);t=await nt();ok(L+': gear line',own.test(t)&&!/Everyone uses/.test(t),t);
     await p.evaluate(()=>{P.inv=0;P.hp=0;});await until(p,()=>ctgP.classList.contains('active'));await look('loss','#ctgP .panel');
     for(const [n,k] of [[2400,'first win'],[2100,'better win'],[2300,'slower win'],[100,'too fast']]){await p.evaluate(()=>startCtg());await fakeWin(p,n);await until(p,()=>ctgP.classList.contains('active'));await look(k,'#ctgP .panel');}
