@@ -3055,6 +3055,9 @@ function _finDrawOverlay(g,W,H){
   if(slow&&fw){   // slams in big, then settles; it sits under the bar, clear of the fighters
     const q=Math.min(1,(F.t-s0)/6),h=Math.min(H*.17,W*.5*fw[3]/fw[2])*(1+.45*(1-q)*(1-q)),w=h*fw[2]/fw[3];
     g.save();g.globalAlpha=q;g.drawImage(_pfw.img,fw[0],fw[1],fw[2],fw[3],(F.def.moon&&W>H?W*.25:W/2)-w/2,(H>W?H*.23:H*.2)-h/2,w,h);g.restore();
+  }else if(slow&&!N&&_pis.ok){   // 一閃, painted: the same moment and place as the type below, which stays as the backup
+    const im=_pis.img,q=Math.min(1,(F.t-s0)/8),h=Math.min(H*.18,W*.5*im.naturalHeight/im.naturalWidth)*(1+.35*(1-q)*(1-q)),w=h*im.naturalWidth/im.naturalHeight;
+    g.save();g.globalAlpha=q;g.drawImage(im,W/2-w/2,(H>W?H*.23:H*.2)-h/2,w,h);g.restore();
   }else if(slow){g.save();g.globalAlpha=Math.min(1,(F.t-s0)/8)*.8;g.textAlign='center';g.textBaseline='middle';
     g.font='700 '+Math.round(H*.05)+'px "Noto Serif JP",serif';g.fillStyle='#f6e7c3';g.fillText(N?F.def.jp:'一閃',W/2,H*.2);
     if(N&&!window._svLang){_fitFont(g,'700 #px "Cinzel",Georgia,serif',Math.round(Math.max(13,H*.026)),F.def.en,W*.8);g.fillText(F.def.en,W/2,H*.2+Math.max(26,H*.052));}g.restore();}
@@ -7847,6 +7850,7 @@ function _bossNameArt(n){
 }
 function _bigArt(g,t,x,y,w){const q=_pwz.ok&&!window._svLang&&BIG_WORDS[t];if(!q)return 0;const h=w*q[3]/q[2];g.drawImage(_pwz.img,q[0],q[1],q[2],q[3],x-w/2,y-h/2,w,h);return h;}
 const _pmv={img:null,ok:false};   // painted move names, English only
+const _pis={img:null,ok:false};   // 一閃, painted, every language
 const _pfw={img:null,ok:false};   // painted finisher and special move names, English only
 const FIN_WORDS={"MOONFALL":[0,0,293,125],"CROSSING STORM":[301,0,281,144],"QUIET BLADE":[602,0,261,130],"RISING DRAGON":[0,148,272,135],"SHADOW WALK":[301,148,297,146],"CROSS CUT":[602,148,257,138],"WINDMILL":[0,298,296,117],"THE ANSWER":[301,298,292,131],"EMBER DRAW":[602,298,279,146],"THOUSAND THRUSTS":[0,448,278,137],"WIND CUTTER":[301,448,296,143],"VANISHING STRIKE":[602,448,277,144]};
 const MOVE_WORDS={'HIT COMBO':[0,0,304,84],'Side Cut!':[308,0,310,84],'RISING SLASH!':[622,0,313,75],'LUNGE!':[0,88,277,78],'FLAME BLADE':[281,88,312,74],'KI PARRY':[597,88,290,91],'SAVED':[0,183,265,90],'BLOCKED':[269,183,291,84],'KI NOT READY':[564,183,296,78]};
@@ -7906,7 +7910,7 @@ function _preloadArt(){
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};
-  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pmv,'bg/words-moves.webp');one(_pfw,'bg/words-fin.webp');one(_pki,'bg/fx-ki.webp');one(_pfl,'bg/fx-flame.webp');one(_pen,'bg/fx-energy.webp');one(_pnn,'bg/words-names.webp');one(_pgr,'bg/words-grades.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
+  one(_psp,'bg/spike.webp');one(_pwd,'bg/words-hit.webp');one(_pnm,'bg/numbers.webp');one(_pmv,'bg/words-moves.webp');one(_pfw,'bg/words-fin.webp');one(_pis,'bg/words-issen.webp');one(_pki,'bg/fx-ki.webp');one(_pfl,'bg/fx-flame.webp');one(_pen,'bg/fx-energy.webp');one(_pnn,'bg/words-names.webp');one(_pgr,'bg/words-grades.webp');one(_pwz,'bg/words-big.webp');one(_pwb,'bg/words-boss.webp');one(_pwt,'bg/words-tips.webp');one(_phx,'bg/fx-hits.webp');one(_plg,'bg/platforms.webp');one(_ptg,'bg/tengu.webp');one(_pbr,'bg/fx-bloodrain.webp');one(_pth,'bg/fx-thunder.webp');one(_pfi,'bg/fx-fire.webp');one(_psl,'bg/fx-slam.webp');one(_psr,'bg/fx-serpent.webp');one(_pgh,'bg/fx-ghosts.webp');one(_pvo,'bg/fx-void.webp');one(_pss,'bg/fx-slash.webp');one(_pbt,'bg/btns.webp');one(_ptd,'bg/fx-todome.webp');one(_ppa,'bg/fx-parry.webp');one(_pbl,'bg/fx-blood.webp');
   for(const n of ['hp','ki','combo','boss','icons'])one({},'bg/hud-'+n+'.webp');
   one(_pe,'bg/earth.webp');one(_pfg,'bg/foreground.webp');
   Object.keys(PAINTED_BG).forEach(n=>{if(_pbg[n])return;const st=_pbg[n]={img:null,ok:false};

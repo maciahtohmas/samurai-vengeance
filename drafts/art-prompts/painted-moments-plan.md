@@ -22,6 +22,7 @@ Maciah, Dec 24: all generic coded lettering and animations should be replaced ev
 | 14 | Grades S to D and PAUSED | plain type, the A is blue | IN THE GAME Dec 25 (bg/words-grades.webp) |
 | 12a | VS portraits: Shadow Twin, Blood Shogun, Jade Serpent, Storm Daimyo, Void Ronin, Ghost Emperor | game heads on black | IN THE GAME Dec 24 (bg/vs-boss2 to 7.webp; Iron Oni uses his cut-in painting) |
 | 12b | VS portraits: Inferno Tengu, Titan Samurai, Death Itself, and Aizumi with open eyes | game heads on black | IN THE GAME Dec 25 (bg/vs-boss8 to 10.webp, vs-aizumi.webp) |
+| 15 | 一閃 for the first finisher | plain type | IN THE GAME Dec 28 (bg/words-issen.webp, every language; plain type is the backup) |
 
 Japanese and Korean players keep the typed lettering, as TODOME already does. The typed words stay as the fallback if a picture fails to load.
 
