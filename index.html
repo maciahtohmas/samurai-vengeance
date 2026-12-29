@@ -643,6 +643,21 @@ canvas{
 .lb-name{flex:1;font-size:clamp(12px,1.8vw,12px);color:rgba(255,255,255,.7);letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .lb-score{font-family:'Cinzel',serif;font-size:clamp(12px,2vw,12px);color:#fbbf24;font-weight:700;flex-shrink:0;}
 .lb-empty{text-align:center;color:rgba(255,255,255,.25);font-size:12px;letter-spacing:.18em;padding:18px;}
+.ctg{text-align:center;}
+.ctg p{font-size:15px;line-height:1.5;color:rgba(255,255,255,.85);margin:0 0 12px;}
+.ctg p.ctg-dim{font-size:13px;color:rgba(255,255,255,.62);}
+.ctg .rbtn{width:100%;min-height:46px;margin:0 0 10px;pointer-events:auto;}
+.ctg .rbtn.sec{color:rgba(255,255,255,.8);}
+.ctg-boss{font:700 21px Cinzel,serif;color:#fff;margin:0 0 6px;}
+#ctgRes{display:none;margin:0 0 14px;padding:10px;border:1px solid rgba(251,191,36,.4);border-radius:4px;color:#fde68a;font-size:15px;line-height:1.45;}
+#ctgRes b{display:block;font:700 28px Cinzel,serif;color:#fbbf24;font-variant-numeric:tabular-nums;}
+#ctgMine{font-size:14px;color:#fbbf24;margin:2px 0 12px;}
+#ctgPost p{color:#fca5a5;font-size:14px;margin:0 0 8px;}
+#ctgList{text-align:left;margin-top:4px;}
+#ctgList .lb-empty{color:rgba(255,255,255,.62);letter-spacing:.02em;font-size:13px;}
+.ctg-leave{background:none;border:none;color:rgba(255,255,255,.55);font-size:13px;text-decoration:underline;cursor:pointer;min-height:44px;pointer-events:auto;}
+#ctgClock{display:none;position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 100px);font:700 20px Cinzel,serif;color:#fde68a;text-shadow:0 1px 4px #000,0 0 2px #000;font-variant-numeric:tabular-nums;pointer-events:none;}
+#ctgList .lb-rank:not(.gold):not(.silver):not(.bronze){color:rgba(255,255,255,.62);}
 .lb-tabs{display:flex;gap:5px;margin-bottom:12px;}
 .lb-tab{flex:1;padding:7px 4px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:3px;color:rgba(255,255,255,.45);font-family:'Cinzel',serif;font-size:clamp(12px,1.5vw,12px);letter-spacing:.08em;cursor:pointer;pointer-events:auto;text-align:center;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s,transform .2s;text-transform:uppercase;}
 .lb-tab.on{background:rgba(220,180,80,.1);color:#fbbf24;border-color:rgba(220,180,80,.35);}
@@ -1156,6 +1171,7 @@ canvas{
           <button class="mbtn" onclick="openStageSelect()"><span class="mi" style="--i:0;--r:0"></span>Stages</button>
           <button class="mbtn" onclick="openDaily()"><span class="mi" style="--i:1;--r:0"></span>Daily</button>
           <button class="mbtn" id="dailyBossBtn" onclick="startDailyBoss()" style="display:none;pointer-events:auto;"><span class="mi" style="--i:2;--r:0"></span>Daily Boss</button>
+          <button class="mbtn" id="ctgBtn" onclick="openCtg('')" style="display:none;pointer-events:auto;"><span class="mi" style="--i:3;--r:2"></span>CTG Challenge</button>
           <button class="mbtn" onclick="replayTutorial()"><span class="mi" style="--i:3;--r:0"></span>Tutorial</button>
         </div></div>
         <div class="mgroup"><div class="mg-label">Your samurai</div><div class="mg-row">
@@ -1343,6 +1359,7 @@ canvas{
     <div class="lb-tabs">
       <div class="lb-tab on" id="lbWeek" onclick="openLBWeekly()">This Week</div>
       <div class="lb-tab" id="lbAll" onclick="openLBAll()">All Time</div>
+      <div class="lb-tab" id="lbCtg" onclick="closeP('lbP');openCtg()" style="display:none">CTG</div>
     </div>
     <div class="lb-tabs">
       <div class="lb-tab on" id="lbTabStage" onclick="openLB('stage')">Best Stage</div>
@@ -1354,6 +1371,35 @@ canvas{
     <div style="margin-top:6px;text-align:center;font-size:12px"><a href="/champions" target="_blank" rel="noopener" style="color:#fbbf24">👑 Hall of Champions</a></div>
   </div>
 </div>
+
+<!-- ══ CTG WEEKLY CHALLENGE ══ -->
+<div class="ov" id="ctgJoinP">
+  <div class="ov-bg"></div>
+  <div class="panel ctg">
+    <h2>Join the CTG board?</h2>
+    <p>One boss a week. Everyone gets the same gear, and the fastest win takes the top spot.</p>
+    <p class="ctg-dim">Your display name shows on the board once you sign in and post a time. Your own progress stays as it is.</p>
+    <button class="rbtn pri" onclick="ctgJoin()">Join</button>
+    <button class="rbtn sec" onclick="ctgSkip()">No thanks</button>
+  </div>
+</div>
+<div class="ov" id="ctgP">
+  <div class="ov-bg"></div>
+  <div class="panel ctg">
+    <button class="pclose" onclick="closeP('ctgP')" aria-label="Close">×</button>
+    <h2>CTG Weekly Challenge</h2>
+    <div id="ctgRes" role="status"></div>
+    <div class="ctg-boss" id="ctgBoss"></div>
+    <p class="ctg-dim" id="ctgInfo"></p>
+    <button class="rbtn pri" id="ctgGo" onclick="startCtg()">Fight</button>
+    <div id="ctgMine"></div>
+    <div id="ctgPost" role="status" style="display:none"><p>Your time is saved on this device, but it did not reach the board.</p><button class="rbtn sec" onclick="_ctgBoard()">Try again</button></div>
+    <button class="rbtn sec" id="ctgSign" onclick="closeP('ctgP');openSignIn()">Sign in to post your time</button>
+    <div id="ctgList"></div>
+    <button class="ctg-leave" onclick="ctgLeave()">Leave the CTG board</button>
+  </div>
+</div>
+<div id="ctgClock" aria-hidden="true"></div>
 
 <!-- ══ SETTINGS ══ -->
 <div class="ov" id="settingsP">
@@ -2627,6 +2673,7 @@ Object.defineProperty(window,'flameOwned',{configurable:true,get:()=>techLv.flam
 function _techSet(d,on){const c=v=>Math.max(0,Math.min(3,Math.floor(+v)||0));techLv={flame:c(d&&d.flame),wind:c(d&&d.wind),shadow:c(d&&d.shadow)};
   techOn=TECH_IDS.includes(on)&&techLv[on]?on:TECH_IDS.find(k=>techLv[k])||'flame';}
 const TECH_IDS=['flame','wind','shadow'];
+let _ctg={on:false,n:0,k:'',bi:0},_ctgHold=null;   // CTG weekly challenge run; every save function checks .on
 let deaths4Ad=0,gState='menu',diff='normal',gt=0,shk=0,tStop=0,paused=false;
 let combo=0,comboT=0,maxCombo=0,lvlCoins=0,lvlStartT=0,_stageCombo=0;
 let adCb=null,adInt=null,adCD=0;
@@ -2725,7 +2772,7 @@ function _todomeStart(e){
   // Playtest (Dec 3): it came too fast to be ready for. Now there is a beat
   // to read the buttons before the clock starts, a longer window (longer
   // still the first time), and a wrong press costs time instead of the kill.
-  let first=false;try{first=localStorage.getItem('sv5_todome_seen')!=='1';localStorage.setItem('sv5_todome_seen','1');}catch(err){}
+  let first=false;if(!_ctg.on)try{first=localStorage.getItem('sv5_todome_seen')!=='1';localStorage.setItem('sv5_todome_seen','1');}catch(err){}
   _todome={e,seq,idx:0,t:0,a:0,ready:first?90:60,limit:60*(first?6:4.5),flash:0,bad:0,first};
   try{_clipStart();}catch(err){}
   try{_cutWant('aizumi');}catch(err){}
@@ -4861,7 +4908,7 @@ function initLevel(){
       isBoss:true,an:0,phase:1,shotT:65,name:bn[0],type:'boss'});
     if(_windStage!==lvl){_windStage=lvl;_secondWindUsed=false;}
     // 4) Retrying a boss skips the VS intro: straight back into the fight.
-    if(_bossRetry){_bossRetry=false;gState='playing';try{notif(bn[0]+'. Round '+((_stageLoss[lvl+'|'+diff]||0)+1)+'.');}catch(e){}}
+    if(_bossRetry){_bossRetry=false;gState='playing';if(!_ctg.on)try{notif(bn[0]+'. Round '+((_stageLoss[lvl+'|'+diff]||0)+1)+'.');}catch(e){}}
     else{document.getElementById('bossIntro').classList.add('active');gState='bossintro';}
   } else {
     buildLvl(cfg,GY);gState='playing';
@@ -5336,6 +5383,7 @@ function update(){
   if(gState!=='playing'||paused)return;
   if(_todome){_todomeTick();return;}
   if(_fin){_finTick();return;}
+  if(_ctg.on)_ctgTick();
   if(_devGodMode){P.hp=P.maxHp;P.inv=10;}
   if(_devGodMode){P.hp=P.maxHp;P.inv=Math.max(P.inv,2);} // god mode — keep HP full
 
@@ -5520,6 +5568,7 @@ function update(){
   // never finished (the counter showed 0 finishing it). Hold the stage open
   // until the tutorial reaches its last step; that step then clears it.
   if(enemies.length===0&&gState==='playing'&&performance.now()>=_finishHold&&!_tutHoldsClear()){
+    if(_ctg.on){_ctgWin();return;}
     // A cleared daily boss goes back to the menu. Showing the stage-complete
     // screen here let "Journey Onward" call nextLevel(), which advanced lvl
     // and highestLvl for a stage the player never played.
@@ -5557,6 +5606,7 @@ function update(){
     if(!_tutSavedSent){_tutSavedSent=true;_count('tut',{k:'saved'});}
     updateHUD();
   }
+  if(P.hp<=0&&!_todome&&gState==='playing'&&_ctg.on){_ctgLose();return;}
   // SECOND WIND: the first time a player falls to a boss on a stage, they get
   // back up where they fell with half health, and the boss keeps the damage.
   // Players were quitting after their first boss loss (Dec 4).
@@ -10659,6 +10709,7 @@ function _resetRunUI(){
   const pb=document.getElementById('pauseBtn');if(pb)pb.classList.remove('play');
 }
 function startGame(d, fromLvl){
+  _ctgOut();
   _acquireWakeLock();_resetRunUI();
   try{document.getElementById('giftP').classList.remove('active');}catch(e){}
   diff=d;lvl=Math.max(1,Math.min(highestLvl||1, fromLvl||1));maxCombo=0;gState='playing';P.hp=0;_bestBefore=highestLvl||1;
@@ -10943,6 +10994,7 @@ function retryGame(){document.getElementById('goScreen').classList.remove('activ
   if(lvl%10===0){_bossRetry=true;try{_count('assist',{k:'retry'});}catch(e){}}
   gState='playing';deaths4Ad=0;P.hp=P.maxHp;P.comboStep=0;P.comboWindow=0;P.atk=false;P.atkT=0;combo=0;comboT=0;initLevel();}
 function goMenu(){
+  _ctgOut();
   try{_assistRestore(false);}catch(e){}
   // The game loop stops on the menu, so the hint pill never got its hide
   // tick and stayed on top of the menu buttons. Park it like a pause does.
@@ -10955,7 +11007,7 @@ function goMenu(){
   _updateMenuButtons();
   // Only close game-related overlays — never touch authScreen or gdpr
   ['shopP','custP','premP','goScreen','lcScreen','bossIntro','pauseScreen','adScreen',
-   'giftP','profileP','lbP','settingsP','tutP','dailyP','feedbackP','privacyP','termsP','chapterP','devP','achP','seasonP','starterP','rewardAdScreen'].forEach(id=>{
+   'giftP','profileP','lbP','settingsP','tutP','dailyP','feedbackP','privacyP','termsP','chapterP','devP','achP','seasonP','starterP','rewardAdScreen','ctgP','ctgJoinP'].forEach(id=>{
     const el=document.getElementById(id);if(el)el.classList.remove('active');
   });
   document.getElementById('hud').style.display='none';
@@ -11048,6 +11100,7 @@ async function _cloudLoad(){
   if(!_fbReady||!_fbDbReady||!_db||!_user)return;
   try{
     const snap=await _fb.getDoc(`players/${_user.uid}`);
+    _ctgOut(true);
     if(snap.exists()){
       const d=snap.data();
       // Premium
@@ -11087,6 +11140,7 @@ async function _cloudLoad(){
 function buyFlame(){if(!flameOwned)buyTech('flame');}
 function buyTech(k){
   const T=TECH[k],r=techLv[k];if(!T||r>=3)return;
+  if(_ctg.on){notif('Everyone uses the same gear in the challenge.');return;}
   const cost=T.cost[r];
   if(coins<cost){notif('Not enough coins — need 🪙'+cost);return;}
   coins-=cost;techLv[k]=r+1;if(!r)techOn=k;
@@ -11094,8 +11148,9 @@ function buyTech(k){
   notif(r?'Special move upgraded!':'New special move learned. Press Special when you have enough Ki.');
   _refreshShopUI();
 }
-function useTech(k){if(!techLv[k])return;techOn=k;saveData();updateHUD();try{sfx.parry();}catch(e){}_refreshShopUI();}
+function useTech(k){if(!techLv[k]||_ctg.on)return;techOn=k;saveData();updateHUD();try{sfx.parry();}catch(e){}_refreshShopUI();}
 function buyUpg(t){
+  if(_ctg.on){notif('Everyone uses the same gear in the challenge.');return;}
   const lvls={hp:hpLvl,dmg:dmgLvl,spr:sprLvl,dsh:dshLvl,pry:pryLvl};
   if(lvls[t]>=UPG_MAX){notif('Already at MAX level!');return;}
   const cost=_upgCost(t);
@@ -11177,6 +11232,7 @@ function closeAd(){
   if(adCb){const f=adCb;adCb=null;f();}
 }
 function saveData(){
+  if(_ctg.on)return;
   _wkUpdate();
   try{localStorage.setItem('sv5',JSON.stringify({highestLvl,styleKey,isPrem,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,diff,flame:flameOwned,tech:techLv,techOn}));}catch(e){}
   saveST();
@@ -11648,6 +11704,7 @@ let ST={kills:0,totalCoins:0,playtimeMin:0,bestCombo:0,bossesSlain:0,gamesPlayed
 let _sessionStart=Date.now(),_sessionParries=0,_sessionNoHit=true,_sessionRunCoins=0;
 function loadST(){try{const s=JSON.parse(localStorage.getItem('sv5_stats'));if(s)Object.assign(ST,s);}catch(e){}}
 function saveST(){
+  if(_ctg.on)return;
   const mins=Math.round((Date.now()-_sessionStart)/60000);
   ST.playtimeMin+=mins;_sessionStart=Date.now();
   try{localStorage.setItem('sv5_stats',JSON.stringify(ST));}catch(e){}
@@ -11740,7 +11797,7 @@ function loadDaily(){
     saveDaily();
   }
 }
-function saveDaily(){try{localStorage.setItem('sv5_daily',JSON.stringify(_daily));}catch(e){}}
+function saveDaily(){if(_ctg.on)return;try{localStorage.setItem('sv5_daily',JSON.stringify(_daily));}catch(e){}}
 function openDaily(){
   const db=document.querySelector('.daily-badge');if(db)db.remove();
   const dd=document.querySelector('.daily-done');if(dd)dd.remove();
@@ -11776,6 +11833,7 @@ function renderDaily(){
 }
 let _inDailyCheck=false;
 function dailyCheck(){
+  if(_ctg.on)return;
   if(_inDailyCheck)return;
   _inDailyCheck=true;
   let changed=false;
@@ -12145,6 +12203,7 @@ function _saveAch(){try{localStorage.setItem('sv5_ach',JSON.stringify(_achData))
 _loadAch();
 
 function _checkAch(statKey, currentVal){
+  if(_ctg.on)return;
   ACHIEVEMENTS.forEach(a=>{
     if(a.stat!==statKey)return;
     if(_achData[a.id])return; // already unlocked
@@ -12370,6 +12429,7 @@ function checkDailyBoss(){
 }
 
 function startDailyBoss(){
+  _ctgOut();
   closeP('menu');
   gState='playing';_resetRunUI();
   // The Daily Boss runs on whatever stage the player was on. For a new player
@@ -12430,6 +12490,180 @@ function _completeDailyBoss(){
   notif(`☠ Daily Boss defeated! +${reward} coins 🎉`);
   _checkAch('bossesSlain',ST.bossesSlain);
 }
+
+// ════════════════════════════════════════════════════
+// 7b. CTG WEEKLY CHALLENGE
+// ════════════════════════════════════════════════════
+// Combat Tested Gaming's own board. One boss a week, the same gear for every
+// player, fastest win first. The run borrows the normal boss stage: the
+// player's own save is set aside (_ctgHold), fixed gear goes in, and every
+// save function returns early while _ctg.on is true. Times are kept on this
+// device and, when signed in, on leaderboard/{uid} under a week-stamped field
+// such as ctg2026w52_ms, so each week starts empty without deleting anything.
+// Upgrade level for all five, the boss's health (a stage boss falls in seconds
+// to this gear), and the fastest time that is believed.
+const CTG_GEAR=3,CTG_HP=8000,CTG_MIN_MS=5000;
+function _ctgKey(){return 'ctg'+_wkKey().slice(2);}
+// Weeks counted from Monday 5 January 1970, so the boss changes with the board.
+function _ctgBoss(t){return Math.floor(((t||Date.now())-4*864e5)/6048e5)%BOSSES.length;}
+function _ctgFmt(ms){const c=Math.floor(ms/10),m=Math.floor(c/6000),r=(c%6000)/100;return m+':'+r.toFixed(2).padStart(5,'0');}
+function _ctgIn(){try{return localStorage.getItem('sv5_crew')==='ctg';}catch(e){return false;}}
+function _ctgLoad(){
+  let b=null;try{b=JSON.parse(localStorage.getItem('sv5_ctg')||'null');}catch(e){}
+  return b&&b.k===_ctgKey()&&b.best?b:{k:_ctgKey(),best:{}};
+}
+function _ctgStore(b){try{localStorage.setItem('sv5_ctg',JSON.stringify(b));}catch(e){}}
+function _ctgMine(){const b=_ctgLoad().best,v=[b.guest,_user&&b[_user.uid]].filter(x=>x>0);return v.length?Math.min(...v):0;}
+
+function _ctgMenu(){
+  const on=_ctgIn();
+  for(const id of ['ctgBtn','lbCtg']){const el=document.getElementById(id);if(el)el.style.display=on?'':'none';}
+}
+function _ctgAsk(){
+  let c='';try{c=new URLSearchParams(location.search).get('crew')||'';}catch(e){}
+  if(c.toLowerCase()!=='ctg')return false;
+  try{history.replaceState({},'',location.pathname);}catch(e){}
+  if(_ctgIn())openCtg();else openP('ctgJoinP');
+  return true;
+}
+function ctgJoin(){
+  try{localStorage.setItem('sv5_crew','ctg');}catch(e){}
+  closeP('ctgJoinP');_ctgMenu();openCtg();
+}
+function ctgSkip(){closeP('ctgJoinP');if(_isFirstTimer())startGame('normal');}
+function ctgLeave(){
+  try{localStorage.removeItem('sv5_crew');}catch(e){}
+  closeP('ctgP');_ctgMenu();notif('You left the CTG board. The link brings you back.');
+}
+function openCtg(res){
+  const $=id=>document.getElementById(id),bn=BOSSES[_ctgBoss()],mine=_ctgMine();
+  const r=$('ctgRes');r.style.display=res?'block':'none';r.innerHTML=res||'';
+  $('ctgBoss').textContent='This week: '+bn[0];
+  $('ctgInfo').textContent='Same gear for everyone. Fastest win tops the board. '+_wkResetText()+'.';
+  $('ctgGo').textContent=res?'Fight again':'Fight';
+  $('ctgMine').textContent=mine?'Your best this week: '+_ctgFmt(mine):'';
+  const portal=typeof CRAZYGAMES_BUILD!=='undefined'&&CRAZYGAMES_BUILD;
+  $('ctgSign').style.display=mine&&!_user&&!portal?'':'none';
+  openP('ctgP');_ctgBoard();
+}
+// Firestore waits without end when the connection drops, so give up after a while.
+const CTG_WAIT_MS=12000;
+function _ctgWait(p){return new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),CTG_WAIT_MS);Promise.resolve(p).then(v=>{clearTimeout(t);ok(v);},e=>{clearTimeout(t);no(e);});});}
+let _ctgAskN=0;
+async function _ctgBoard(){
+  const el=document.getElementById('ctgList'),post=document.getElementById('ctgPost'),k=_ctgKey(),me=++_ctgAskN;
+  const say=t=>{el.innerHTML='<div class="lb-empty">'+t+'</div>';};
+  post.style.display='none';
+  if(!_fbReady||!_fbDbReady||!_db){say('The CTG board shows here when you are signed in.');return;}
+  say('Loading…');
+  const sent=await _ctgSync();if(me!==_ctgAskN)return;   // the panel was opened again meanwhile
+  if(!sent)post.style.display='';
+  try{
+    // Written by players' own browsers: only believable whole numbers get in.
+    const snap=await _ctgWait(_fb.query('leaderboard',k+'_ms','asc',40,CTG_MIN_MS));if(me!==_ctgAskN)return;
+    if(snap.empty&&snap.cached)throw new Error('offline');
+    const rows=snap.docs.map(d=>({id:d.id,name:d.data().name,ms:d.data()[k+'_ms']})).filter(x=>typeof x.ms==='number'&&x.ms>=CTG_MIN_MS&&x.ms<36e5).slice(0,20);
+    let rank=0;
+    if(!rows.length){say('No times yet this week. Take first place.');return;}
+    el.innerHTML=rows.map((x,i)=>{const me=_user&&x.id===_user.uid,t=_ctgFmt(x.ms);
+      if(!i||t!==_ctgFmt(rows[i-1].ms))rank=i+1;           // equal times share a place
+      const nm=typeof x.name==='string'&&x.name.trim()?x.name.trim().slice(0,40):'Warrior';
+      return '<div class="lb-row'+(me?' me':'')+'"><div class="lb-rank '+(['gold','silver','bronze'][rank-1]||'')+'">'+rank+'</div><div class="lb-name"><bdi class="ctg-nm">'+_esc(nm)+'</bdi>'+(me?' (You)':'')+'</div><div class="lb-score">'+t+'</div></div>';}).join('');
+  }catch(e){
+    if(me!==_ctgAskN)return;
+    say(!_user&&e&&e.code==='permission-denied'?'The CTG board shows here when you are signed in.':'The board did not load. Check your connection.');
+  }
+}
+// Send this device's best time, but never over a faster one already posted
+// from another device. A time set before signing in goes to whoever signs in.
+// Answers false when there is a time that did not reach the board.
+async function _ctgSync(){
+  if(_ctg.on||!_ctgIn()||!_fbReady||!_fbDbReady||!_db||!_user)return true;
+  const uid=_user.uid,b=_ctgLoad(),ms=_ctgMine();if(!ms||(b.sent||{})[uid]===ms)return true;
+  try{
+    const f=b.k+'_ms',cur=await _ctgWait(_fb.getDoc('leaderboard/'+uid)),was=cur.exists()?Number(cur.data()[f])||0:0;
+    const old=was>=CTG_MIN_MS?was:0;
+    if(!old||ms<old)await _ctgWait(_fb.setDoc('leaderboard/'+uid,{name:_user.displayName||'Warrior',[f]:ms},{merge:true}));
+    const n=_ctgLoad();if(n.k!==b.k)return true;
+    const best=old?Math.min(old,ms):ms;
+    n.best[uid]=Math.min(best,n.best[uid]||best);if(n.best.guest>=best)delete n.best.guest;
+    n.sent=Object.assign(n.sent||{},{[uid]:best});
+    _ctgStore(n);return true;
+  }catch(e){return false;}
+}
+
+// Set the player's own save aside and put the challenge gear in.
+function _ctgSwap(){
+  _ctgHold={lvl,highestLvl,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,techLv,techOn,isPrem,_hasSeason,diff,maxCombo,focus:P.focus,wind:[_windStage,_secondWindUsed],
+    seen:_bossCutSeen[(_ctg.bi+1)*10],st:JSON.stringify(ST),ses:[_sessionParries,_sessionNoHit,_sessionRunCoins]};
+  lvl=(_ctg.bi+1)*10;diff='normal';hpLvl=dmgLvl=sprLvl=dshLvl=pryLvl=CTG_GEAR;techLv={flame:0,wind:0,shadow:0};techOn='flame';isPrem=_hasSeason=false;
+}
+// Put it back. `gone` is used when cloud data lands mid-run: that data belongs
+// to the real save, so the run stops there.
+function _ctgOut(gone){
+  if(!_ctg.on)return;
+  const h=_ctgHold;_ctg.on=false;_ctgHold=null;
+  ({lvl,highestLvl,coins,hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,techLv,techOn,isPrem,_hasSeason,diff,maxCombo}=h);
+  ST=JSON.parse(h.st);[_sessionParries,_sessionNoHit,_sessionRunCoins]=h.ses;P.focus=h.focus;[_windStage,_secondWindUsed]=h.wind;
+  _bossCutSeen[(_ctg.bi+1)*10]=h.seen;
+  enemies=[];projs=[];_haz=[];coinEs=[];lvlCoins=0;_prevLvlCoins=0;_todome=null;_fin=null;_updateBossBar(null);
+  document.getElementById('ctgClock').style.display='none';
+  updateHUD();
+  if(gone){goMenu();notif('Your account finished loading, so that run was stopped. Fight again when ready.');}
+}
+function startCtg(){
+  if(gState==='playing'||_ctg.on)return;
+  closeP('ctgP');
+  _ctg={on:true,n:0,k:_ctgKey(),bi:_ctgBoss(),god:false};
+  _ctgSwap();_resetRunUI();
+  // Same as the Daily Boss: no tutorial help inside a scored fight.
+  _hintsSafe=false;_hintsOn=false;_hintCur=null;_hintTrainee=null;_hintFlashT=0;_slowT=0;_tutPending=false;
+  try{_hintHide();}catch(e){}
+  document.getElementById('menu').classList.remove('active');
+  document.getElementById('hud').style.display='block';
+  document.getElementById('pauseBtn').style.display='block';
+  document.getElementById('helpBtn').style.display='none';
+  document.getElementById('tc').style.display='flex';layoutTouchControls();
+  _acquireWakeLock();
+  maxCombo=0;P.hp=0;_bossRetry=true;         // full health, empty Ki, no intro card
+  initLevel();
+  {const e=enemies.find(x=>x.isBoss);e.hp=e.maxHp=CTG_HP;}
+  const c=document.getElementById('ctgClock');c.textContent='0:00.0';c.style.display='block';
+}
+// Game steps, not wall time: pausing, hit pauses and the finisher are free.
+function _ctgTick(){
+  if(_devGodMode)_ctg.god=true;
+  if(!enemies.some(e=>e.isBoss&&e.hp>0))return;
+  if(++_ctg.n%6===0)document.getElementById('ctgClock').textContent=_ctgFmt(_ctg.n*1000/60).slice(0,-1);
+}
+function _ctgWin(){
+  const r=_ctg,ms=Math.round(r.n*1000/60);
+  gState='lvlcmp';sfx.lvl();
+  // Kept the moment he falls, so leaving during the pause below loses nothing.
+  let note='';const b=_ctgLoad(),was=_ctgMine();
+  if(r.god||ms<CTG_MIN_MS)note='This one does not count.';
+  else if(r.k!==b.k)note='The week ended during your fight, so this one does not count.';
+  else{
+    const w=_user?_user.uid:'guest';
+    if(!b.best[w]||ms<b.best[w]){b.best[w]=ms;_ctgStore(b);}
+    note=!was?'Your first time this week.':ms<was?'New best. Your old best was '+_ctgFmt(was)+'.':'Your best is '+_ctgFmt(was)+'.';
+  }
+  setTimeout(()=>{
+    if(_ctg!==r||!r.on)return;
+    goMenu();openCtg('<b>'+_ctgFmt(ms)+'</b>'+note);
+  },1100);
+}
+function _ctgLose(){
+  const r=_ctg,B=enemies.find(e=>e.isBoss),pct=B?Math.max(1,Math.ceil(B.hp/B.maxHp*100)):0;
+  P.hp=0;gState='gameover';sfx.die();_buzz(220);P.comboStep=0;P.comboWindow=0;P.punishT=0;P.atk=false;P.parry=false;
+  _deathAt=performance.now();updateHUD();
+  setTimeout(()=>{
+    if(_ctg!==r||!r.on)return;
+    goMenu();_deathAt=0;
+    openCtg(esc0(BOSSES[r.bi][0])+' had '+pct+'% health left. Try again as often as you like.');
+  },DEATH_MS+140);
+}
+window.openCtg=openCtg;window._ctgBoard=_ctgBoard;window.startCtg=startCtg;window.ctgJoin=ctgJoin;window.ctgSkip=ctgSkip;window.ctgLeave=ctgLeave;
 
 // ════════════════════════════════════════════════════
 // 8. OFFLINE PASSIVE COINS
@@ -13012,6 +13246,7 @@ function _hintTick(){
   if(HINTS.every(h=>learned[h.id]||_hintShows(h.id)>=h.max))_hintsOn=false;
 }
 function practiceTutorial(){
+  if(_ctg.on){notif('The tutorial is in the main menu.');return;}
   // From the pause menu: run the full step-by-step tutorial on this stage.
   _hintsOn=false;_hintCur=null;_hintHide();
   _tutPending=true;_count('tut',{k:'replay'});
@@ -13123,6 +13358,7 @@ function _ctSend(items){
 // Six seconds of quiet (or ten events) sends the batch. Flushed on hide as well, because a phone can be backgrounded at any
 // moment and a pending timer dies with the page.
 function _count(e,extra){
+  if(_ctg.on)return;          // a challenge run is not a stage and must not count as one
   try{
     const it=Object.assign({e},extra||{});
     _ctQueue.push(it);
@@ -13717,6 +13953,7 @@ function _goComics(){
 function _updateMenuButtons(){
   try{const cb=document.getElementById('comicsBtn');if(cb&&typeof CRAZYGAMES_BUILD!=='undefined'&&CRAZYGAMES_BUILD)cb.style.display='none';}catch(e){}
   try{_champCheck()}catch(e){}
+  try{_ctgMenu()}catch(e){}
   try{_refreshSignInBtn()}catch(e){}
   // Store and referral buttons wait until someone has cleared a few stages.
   // Asking for money before the first sword swing is noise to a newcomer.
@@ -14126,10 +14363,11 @@ async function initFB(){
         parts.forEach((p,i)=>ref=i%2===0?ref.collection(p):ref.doc(p));
         return ref.delete();
       },
-      query:async(col,field,dir,lim)=>{
+      query:async(col,field,dir,lim,from)=>{
         if(!_db)throw new Error('Firestore is not initialized.');
-        const snap=await _db.collection(col).orderBy(field,dir).limit(lim).get();
-        return{empty:snap.empty,docs:snap.docs.map(d=>({id:d.id,data:()=>d.data()}))};
+        let q=_db.collection(col).orderBy(field,dir);if(from!==undefined)q=q.startAt(from);
+        const snap=await q.limit(lim).get();
+        return{empty:snap.empty,cached:!!(snap.metadata&&snap.metadata.fromCache),docs:snap.docs.map(d=>({id:d.id,data:()=>d.data()}))};
       },
     };
 
@@ -14186,9 +14424,12 @@ async function _onSignedIn(user){
   // getDoc is in flight. Guarded so signing in mid-game doesn't yank the
   // player out of a level.
   if(gState==='menu')document.getElementById('menu').classList.add('active');try{_refreshStarterBtn()}catch(e){};
+  // A signed-in player never taps the splash, which is where the CTG link is read.
+  if(gState==='menu')try{_ctgAsk();}catch(e){}
   // Merge cloud save into local (cloud wins)
   try{
     const snap=await _fb.getDoc(`players/${user.uid}`);
+    _ctgOut(true);
     if(snap.exists()){
       const d=snap.data();
       // Only overwrite if cloud is newer / better
@@ -14211,6 +14452,7 @@ async function _onSignedIn(user){
     // meant a second device, a cleared browser or a monthly renewal never
     // picked them up.
     await _cloudLoad();
+    _ctgSync();
   }catch(e){notif('Signed in ✓ (cloud sync unavailable)');}
 }
 
@@ -14247,6 +14489,7 @@ function _wkResetText(){
   return h>=48?'Resets in '+Math.round(h/24)+' days':'Resets in '+h+' hours';
 }
 async function _cloudSave(){
+  if(_ctg.on)return;
   if(!_fbReady||!_fbDbReady||!_db||!_user||_guest)return;
   try{
     await _fb.setDoc(`players/${_user.uid}`,{
@@ -14393,7 +14636,8 @@ function enterGame(how){
   // instead of a menu of fifteen buttons and a difficulty choice they have no
   // basis for yet. Poki's onboarding guidance is the same: no title screen or
   // level select before a new player's first taste of the game.
-  if(fromSplash&&_isFirstTimer()){try{localStorage.setItem(NEWS_KEY,'1');}catch(e){}startGame('normal');}   // brand-new players have nothing to compare against
+  if(fromSplash&&_ctgAsk()){}                 // came in on the CTG link: ask first, tutorial later
+  else if(fromSplash&&_isFirstTimer()){try{localStorage.setItem(NEWS_KEY,'1');}catch(e){}startGame('normal');}   // brand-new players have nothing to compare against
   else if(fromSplash){if(!_showNews()){try{_giftOffer();}catch(e){}}}
   else{try{_giftEligible();}catch(e){}}
   // Firebase may never have been started (consent bar still up, or declined).

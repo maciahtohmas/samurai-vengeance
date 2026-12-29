@@ -44,12 +44,13 @@ Anyone with the link can join. The game does not check service or VFW membership
 
 - Dec 23: same gear for everyone (Maciah).
 
-## Status: first version built on branch wip/ctg-challenge, not on main, not live
+## Status (Dec 28): merged into main for the January 4 update, not live
 
-- Every fighter gets upgrade level 3 in all five skills, Warrior difficulty, no Flame Blade, no Premium perks. The boss has 8,000 health whichever boss it is.
-- The clock counts fight time only. Pausing, hit pauses and the finisher are free.
-- No revive and no second wind. Unlimited tries.
+- Scott said yes to the CTG name by text on Dec 28. Maciah says the difficulty is about right: keep the boss at 8,000 health.
+- Every fighter gets upgrade level 3 in all five skills, Warrior difficulty, no special moves, no Premium perks.
+- The clock counts fight time only. Pausing, hit pauses and the finisher are free. No revive, no second wind, unlimited tries.
 - The player's own save, coins, stats, achievements and daily challenges are untouched.
-- Times under 5 seconds are not shown. The top score still needs a look before anyone announces it.
-- Tests: drafts/tests/ctg-challenge.js. Private try page: drafts/portal/build-ctg-test.js.
-- Before going live: Maciah's yes, Scott's OK on the name, a look at the Firestore rules, and Japanese and Korean text.
+- Fixed Dec 28: the link did nothing for players who were already signed in; a refused or lost post was silent (now it says so, with Try again); a dead connection showed Loading forever; offline could say the board was empty; fake times could crowd out real ones; equal times now share a place; Japanese and Korean text (draft, no native check).
+- Times under 5 seconds are not shown. A bot that cannot be hurt wins in about 10 to 12 seconds, so look hard at anything faster before announcing a winner.
+- Tests: drafts/tests/ctg-challenge.js and drafts/tests/ctg-full.js.
+- STILL NEEDED before going live: a look at the Firestore rules (a pretend database cannot prove the real one accepts ctg2026w53_ms), then Maciah's own yes and credit number.

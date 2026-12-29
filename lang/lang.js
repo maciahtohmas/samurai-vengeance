@@ -39,7 +39,15 @@
     [/^Stage (\d+) · Best Combo ×(\d+)$/,j('ステージ$1・最大コンボ×$2','스테이지 $1 · 최고 콤보 ×$2')],
     [/^Best: Stage (\d+) · All-time Combo ×(\d+)$/,j('最高：ステージ$1・通算最大コンボ×$2','최고: 스테이지 $1 · 역대 최고 콤보 ×$2')],
     [/^(?:🎁 )?Come back tomorrow for \+(\d+) coins and a new Daily Boss\.$/,j('明日また来ると+$1コインと新しいデイリーボス。','내일 다시 오면 +$1코인과 새로운 일일 보스가 기다립니다.')],
-    [/^• (.+)$/,'• $1']
+    [/^• (.+)$/,'• $1'],
+    // CTG weekly challenge
+    [/^This week: (.+)$/,j('今週：$1','이번 주: $1')],
+    [/^Same gear for everyone\. Fastest win tops the board\. Resets in (\d+) days\.$/,j('全員同じ装備。最速で倒した人が1位。あと$1日でリセット。','모두 같은 장비. 가장 빨리 이긴 사람이 1위. $1일 후 초기화.')],
+    [/^Same gear for everyone\. Fastest win tops the board\. Resets in (\d+) hours\.$/,j('全員同じ装備。最速で倒した人が1位。あと$1時間でリセット。','모두 같은 장비. 가장 빨리 이긴 사람이 1위. $1시간 후 초기화.')],
+    [/^Your best this week: ([\d:.]+)$/,j('今週の自己ベスト：$1','이번 주 최고 기록: $1')],
+    [/^New best\. Your old best was ([\d:.]+)\.$/,j('自己ベスト更新！これまでの記録は$1。','최고 기록 경신! 이전 기록은 $1.')],
+    [/^Your best is ([\d:.]+)\.$/,j('自己ベストは$1。','최고 기록은 $1.')],
+    [/^(.+) had (\d+)% health left\. Try again as often as you like\.$/,j('$1の残り体力は$2%。何度でも挑戦できる。','$1의 남은 체력은 $2%. 몇 번이든 다시 도전할 수 있다.')]
   ].forEach(x=>P.push(x));
   const norm=s=>s.replace(/\s+/g,' ').replace(/[\u2018\u2019]/g,"'").trim();
   const miss=new Set();
@@ -53,7 +61,7 @@
     if(miss.size<4000)miss.add(k);
     return null;
   }
-  const SKIP='script,style,textarea,input,#lbList,#devP,#deathCurveP';
+  const SKIP='script,style,textarea,input,#lbList,#devP,#deathCurveP,.ctg-nm';
   function node(n){
     const v=n.nodeValue;if(!v||n.parentElement&&n.parentElement.closest(SKIP))return;
     const t=T(v);if(t===null||t===v)return;
