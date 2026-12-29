@@ -1,0 +1,37 @@
+// A tab left open overnight: coming back must bring the gift, the streak, a fresh Daily Boss and new challenges,
+// be counted as a return, and never interrupt a fight. Also the streak across clock changes.
+// Usage: node new-day.js <repo> [outdir]
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const [,,R,O]=process.argv;
+const T={'.html':'text/html','.webp':'image/webp','.jpg':'image/jpeg','.js':'text/javascript'};let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log(c?'PASS':'FAIL',n,c||x===undefined?'':JSON.stringify(x));};
+const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u.startsWith('/api/')){let b='';q.on('data',d=>b+=d).on('end',()=>{srv.hits.push(q.url+' '+b);r.writeHead(204);r.end();});return;}fs.readFile(path.join(R,u==='/'?'index.html':u),(e,d)=>{r.writeHead(e?404:200,{'content-type':T[path.extname(u)]||'text/html'});r.end(d||'');});});srv.hits=[];
+srv.listen(0,async()=>{const b=await chromium.launch(),U='http://localhost:'+srv.address().port;
+const open=async(at,save={},tz='America/Los_Angeles')=>{const c=await b.newContext({viewport:{width:390,height:664},hasTouch:true,isMobile:true,timezoneId:tz}),p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+ await p.route(u=>u.hostname!=='localhost',r=>r.abort());
+ await p.addInitScript(([at,save])=>{const D=Date;window.__off=at-D.now();window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+__off);}static now(){return D.now()+__off;}};let hid=false;Object.defineProperty(document,'hidden',{get:()=>hid});Object.defineProperty(document,'visibilityState',{get:()=>hid?'hidden':'visible'});
+  window.__away=h=>{hid=true;document.dispatchEvent(new Event('visibilitychange'));__off+=h*3600e3;hid=false;document.dispatchEvent(new Event('visibilitychange'));};
+  if(!localStorage.__s){localStorage.__s=1;for(const [k,v] of Object.entries({sv5_gdpr:'declined',sv5_tut_done:'1',sv5_todome_seen:'1',sv5_news_2026_12:'1',sv5_news_2026_12b:'1',...save}))localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));}},[at,save]);
+ await p.goto(U+'/');await p.waitForTimeout(1200);return p;};
+const st=p=>p.evaluate(()=>({gift:giftP.classList.contains('active'),title:giftTitle.textContent,streak:JSON.parse(localStorage.sv5_streak_data).streak,boss:dailyBossBtn.style.display!=='none'&&!_dailyBossDefeated,day:_daily.date===_dayKey(),coins,g:gState}));
+const N=Date.UTC(2026,11,30,4);   // 8 PM in Los Angeles
+const K={highestLvl:12,coins:100};
+let p=await open(N,{sv5:K,sv5_gift:{first:'2026-12-1'}});await p.evaluate(()=>{enterGame('tap');});await p.waitForTimeout(400);
+await p.evaluate(()=>{claimGift();goMenu();localStorage.setItem('sv5_daily_boss',JSON.stringify({key:_getDailyBossKey(),defeated:true}));checkDailyBoss();});let a=await st(p);ok('day one: gift taken, boss beaten',!a.gift&&!a.boss&&a.streak===1,a);
+await p.evaluate(()=>__away(2));await p.waitForTimeout(200);a=await st(p);ok('two hours later, same day: nothing new',!a.gift&&!a.boss&&a.streak===1,a);
+const c0=a.coins;srv.hits.length=0;await p.evaluate(()=>{__away(20);_ctFlush();});await p.waitForTimeout(500);a=await st(p);ok('next day, same tab, on the menu: gift is offered',a.gift&&/Day 2/.test(a.title),a);ok('streak is 2',a.streak===2,a);ok('Daily Boss is back',a.boss,a);ok('challenges are new',a.day,a);
+const h=srv.hits.join('\n');ok('counted as a day-one return, once',(h.match(/"d1"/g)||[]).length===1,h.slice(0,600));if(O)await p.screenshot({path:O+'/newday.png'});
+await p.evaluate(()=>claimGift());a=await st(p);ok('pays the day 2 amount once',a.coins===c0+75&&!a.gift,[c0,a.coins]);await p.evaluate(()=>{__away(1);goMenu();});await p.waitForTimeout(200);a=await st(p);ok('not offered twice',!a.gift&&a.coins===c0+75,a);
+await p.evaluate(()=>{startGame('normal',3);__away(24);});await p.waitForTimeout(400);a=await st(p);ok('next day in the middle of a stage: no popup over the fight',!a.gift&&a.g==='playing'&&a.streak===3,a);
+await p.evaluate(()=>goMenu());await p.waitForTimeout(300);a=await st(p);ok('and the gift is waiting at the menu',a.gift&&/Day 3/.test(a.title),a);
+await p.evaluate(()=>{claimGift();__away(72);});await p.waitForTimeout(300);a=await st(p);ok('three days away: still a gift, streak starts over',a.gift&&a.streak===1&&/Welcome back/.test(a.title),a);
+await p.evaluate(()=>{claimGift();goMenu();openP('settingsP');__away(24);});await p.waitForTimeout(300);a=await st(p);ok('a panel is open: gift waits',!a.gift,a);await p.evaluate(()=>{closeP('settingsP');goMenu();});await p.waitForTimeout(300);ok('then shows',(await st(p)).gift);ok('no errors',!p.errs.length,p.errs);await p.context().close();
+p=await open(N,{sv5:K,sv5_gift:{first:'2026-12-1'}});await p.evaluate(()=>__away(24));await p.waitForTimeout(300);a=await st(p);ok('still on the splash: no popup under it',!a.gift,a);await p.evaluate(()=>enterGame('tap'));await p.waitForTimeout(500);a=await st(p);ok('offered after the splash',a.gift&&a.streak===2,a);await p.context().close();
+p=await open(N,{});await p.evaluate(()=>{enterGame('tap');goMenu();__away(24);});await p.waitForTimeout(300);a=await st(p);ok('a player whose first day was yesterday gets it too',a.gift&&a.streak===2,a);await p.context().close();
+// clock changes: Nov 1 2026 has 25 hours in Los Angeles, Mar 14 2027 has 23
+for(const [n,t,last] of [['late on the 25 hour day',Date.UTC(2026,10,2,7,30),'Sat Oct 31 2026'],['just after midnight, day after the 23 hour day',Date.UTC(2027,2,15,7,30),'Sun Mar 14 2027'],['new year',Date.UTC(2027,0,1,8,30),'Thu Dec 31 2026']]){p=await open(t,{sv5:K,sv5_streak_data:{streak:4,lastDay:last}});a=await st(p);ok('streak survives: '+n,a.streak===5,a);await p.context().close();}
+// daily challenges count today, not a lifetime
+p=await open(N,{sv5:{...K,maxCombo:40},sv5_stats:{kills:900,parries:300,bossesSlain:9,bestCombo:40}});a=await p.evaluate(()=>{enterGame('tap');const bad=[];for(let i=0;i<60;i++){_daily.date='';loadDaily();if(_daily.chs.some(c=>c.type==='stage'))bad.push('stage 5 offered at 12');}
+ const by=id=>({...POOL.find(c=>c.id===id),prog:0,done:false}),badge=()=>!!document.querySelector('.daily-badge');_daily={date:_dayKey(),chs:['k10','p5','c10'].map(by),bonus:false,n:{}};saveDaily();_checkDailyBadge();const b0=badge();
+ startGame('normal',3);onKill(false);const one=_daily.chs.map(c=>c.prog);for(let i=0;i<9;i++)onKill(false);const ten=_daily.chs.map(c=>c.done);goMenu();openDaily();const b1=badge();closeP('dailyP');for(let i=0;i<5;i++)onParry();onCombo(10);dailyCheck();const kept=JSON.parse(localStorage.sv5_daily);return{bad,b0,b1,one,ten,all:_daily.chs.map(c=>c.done),tick:!!document.querySelector('.daily-done'),n:kept.n};});
+ok('one kill is 1 of 10 for a veteran',a.one.join()==='1,0,0',a);ok('ten kills today finish it, the others wait',a.ten.join()==='true,false,false',a);ok('parries and combo count today',a.all.every(Boolean)&&a.n.kills===10,a);ok('Stage 5 not given to someone past it',!a.bad.length,a.bad);ok('NEW shows until the list is opened, then a tick when all done',a.b0&&!a.b1&&a.tick,a);ok('no errors, challenges',!p.errs.length,p.errs);await p.context().close();
+p=await open(N,{sv5:K});ok('Settings no longer offers notifications it cannot send',!(await p.evaluate(()=>/Notifications/i.test(settingsP.textContent)||'requestPushPermission' in window)));await p.context().close();
+await b.close();srv.close();console.log(bad?'new-day FAIL '+bad:'new-day ALL PASS');process.exit(bad?1:0);});

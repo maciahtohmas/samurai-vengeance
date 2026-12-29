@@ -17,3 +17,4 @@ Kept here because the cloud machine resets and scratch files are lost.
 - enemy-turns.js: archers facing the player when they shoot, arrows and tengu dives spaced out.
 - ctg-full.js `<repo> <part>`: CTG weekly challenge, the long check with a pretend Firebase. Parts: bosses0 bosses1 week join howto board input lang plain (plain needs OLD=<copy without the challenge>).
 - issen.js `<repo> <outdir>`: the painted 一閃 in the first finisher: timing, place, backup type, drawing cost.
+- new-day.js `<repo> [outdir]`: a tab left open overnight, the gift, streak, Daily Boss, daily challenges and NEW badge, clock changes.

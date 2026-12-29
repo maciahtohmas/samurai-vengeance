@@ -421,7 +421,6 @@ Hold S / ↓|S / ↓ を長押し|S / ↓ 길게 누르기
 guest|ゲスト|게스트
 Guest|ゲスト|게스트
 Top 20 global warriors · Updates on stage clear|世界トップ20・ステージクリア時に更新|세계 상위 20명 · 스테이지 클리어 시 갱신
-🔔 Daily Notifications|🔔 毎日の通知|🔔 매일 알림
 Enable|オンにする|켜기
 🔗 Refer a Friend|🔗 友達を招待|🔗 친구 초대
 📬 Feedback / Bug Report|📬 ご意見・不具合報告|📬 의견 / 버그 신고
