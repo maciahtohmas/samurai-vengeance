@@ -1555,6 +1555,18 @@ canvas{
   #starterP .of-body>*{grid-column:1/3;}#starterP .of-body .rbtn.pri{grid-column:1;font-size:13.5px;text-wrap:balance;padding:0 22px;border-image-width:0 24px;}
   #starterP .of-body .rbtn.sec{grid-column:2;margin-top:0;min-height:48px;width:auto;padding:0 26px;font-size:14px;border-image-width:0 22px;}
 }
+/* CTG how to play: the small words stay inside their cards; Japanese has no spaces, so a long phrase may break */
+.uiart #ctgMoves>div{padding-left:7px;padding-right:7px;box-sizing:border-box;min-width:0;}
+.uiart #ctgMoves small,.uiart #ctgMoves b{max-width:100%;overflow-wrap:anywhere;}
+@media (max-height:520px) and (orientation:landscape){
+  .uiart #ctgMoves b{font-size:13.5px;line-height:1.15;}.uiart #ctgMoves small{line-height:1.2;}
+  /* the daily gift side by side, so Claim shows with the cookie bar up */
+  .uiart #giftP .panel{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:14px;align-items:center;width:min(520px,calc(100vw - 14px));max-width:none!important;padding:6px 16px 8px!important;}
+  .uiart #giftP .panel>div:first-child{grid-column:1;grid-row:1/4;margin:0!important;font-size:64px!important;}
+  .uiart #giftP h2{grid-column:2;grid-row:1;margin:0 0 5px!important;padding:2px 8px 6px!important;}
+  .uiart #giftP #giftBody{grid-column:2;grid-row:2;margin:0 0 6px!important;line-height:1.35!important;}
+  .uiart #giftP .rbtn{grid-column:2;grid-row:3;min-height:46px;margin:0;}
+}
 </style>
 </head>
 <body>
