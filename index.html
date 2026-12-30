@@ -1101,6 +1101,417 @@ canvas{
   box-shadow:0 0 16px rgba(220,180,80,.14);}
 }
 </style>
+<!-- PAINTED MENUS -->
+<style>
+/* ══ PAINTED PANELS ══ one frame for every menu; #starterP is the first to use it.
+   Pictures: bg/panel-frame.webp, panel-tile.webp, panel-dark.webp, offer-banner.webp */
+.pf{position:relative;z-index:2;display:flex;flex-direction:column;width:min(400px,calc(100vw - 14px));max-height:calc(100vh - 14px);max-height:calc(100dvh - 14px);pointer-events:auto;box-sizing:border-box;padding:18px 18px 34px;filter:drop-shadow(0 14px 34px rgba(0,0,0,.75));}
+/* lacquer behind the words; its plain gold edge is the fallback if the frame picture fails */
+.pf::before{content:'';position:absolute;top:8px;right:9px;bottom:22px;left:9px;background:#0d0807 url(bg/panel-dark.webp) center top/344px 270px;border:2px solid #a87a2c;}
+.pf::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border:1px solid transparent;border-image:url(bg/panel-frame.webp) 126 148 224/27px 32px 48px round;pointer-events:none;z-index:3;}
+.pf-in{position:relative;z-index:1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;text-align:center;color:#f4e6c8;}
+.pf-tile{border:1px solid transparent;border-image:url(bg/panel-tile.webp) 24 fill/14px stretch;}
+/* ── the offer ── */
+#starterP .ov-bg{background:radial-gradient(ellipse at 50% 45%,rgba(60,6,10,.62),rgba(6,1,3,.93) 78%)!important;}
+.of-top{position:relative;height:132px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,rgba(13,8,7,0) 30%,rgba(13,8,7,.72) 66%,#0d0807 95%),url(bg/offer-banner.webp) center top/cover no-repeat;padding:0 8px 2px;}
+.of-top h2{flex:none;margin:0;font:700 clamp(21px,6.5vw,27px)/1.05 'Cinzel Decorative','Cinzel',serif;letter-spacing:.02em;color:#ffd777;text-shadow:0 2px 0 #3a1500,0 0 3px #000,0 3px 10px #000,0 0 22px #000;}
+.of-top h2 br{display:none;}
+.of-top p{flex:none;margin:5px 0 0;font:400 14px/1.3 'Cinzel',Georgia,serif;color:#f4e6c8;text-shadow:0 1px 3px #000,0 0 8px #000;}
+.of-body{padding:0 10px 2px;}
+.of-lbl{display:flex;align-items:center;gap:10px;margin:10px 0 8px;font:700 14px/1.2 'Cinzel',serif;color:#f0c050;white-space:nowrap;}
+.of-lbl::before,.of-lbl::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(232,184,74,0),rgba(232,184,74,.7));}
+.of-lbl::after{background:linear-gradient(90deg,rgba(232,184,74,.7),rgba(232,184,74,0));}
+.of-items{display:grid;grid-template-columns:1fr 1fr;gap:7px;list-style:none;margin:0;padding:0;}
+.of-items li{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:9px 6px 10px;}
+.of-items .pi{width:46px;height:46px;margin:0 0 5px;vertical-align:0;}
+.of-items .pi.hp{background:url(bg/hud-icons.webp) 0 0/800% 100% no-repeat;}
+
+.of-items .pi.bz{background:url(bg/icon-bronze.webp) center/contain no-repeat;}
+.of-items b{display:block;font:700 15px/1.15 'Cinzel',serif;color:#fff1cf;}
+.of-items span{display:block;margin-top:2px;font:400 13px/1.2 'Cinzel',Georgia,serif;color:#dcc9a0;}
+.of-price{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 7px;}
+.of-was{font:400 17px/1 'Cinzel',serif;color:#c8b48c;text-decoration:line-through;}
+.of-now{font:900 34px/1 'Cinzel',serif;color:#ffd257;text-shadow:0 2px 0 #4a2000,0 0 16px rgba(255,170,50,.35);}
+.of-off{font:700 13px/1 'Cinzel',serif;color:#fff3da;background:#a3121a;border:1px solid #e0b04c;border-radius:2px;padding:6px 8px;}
+/* thumb-sized buttons; the words keep their own size on narrow phones */
+#starterP .of-body .rbtn{display:flex;align-items:center;justify-content:center;width:100%;margin:0;border-image-width:0 34px;padding:0 28px;min-height:58px;font-size:clamp(12.5px,3.65vw,15.5px);line-height:1.15;letter-spacing:.02em;text-transform:none;}
+#starterP .of-body .rbtn.sec{min-height:46px;margin-top:6px;border-image-width:0 27px;font-size:15px;color:#f4e6c8;}
+.of-note{margin:7px 0 0;font:400 13px/1.3 'Cinzel',Georgia,serif;color:#cdb98f;}
+#starterP.active .pf{animation:pfIn .22s ease-out both;}
+@keyframes pfIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#starterP.active .pf{animation:none}}
+#starterP .rbtn:focus-visible{outline:2px solid #ffd257;outline-offset:2px;}
+/* small upright phones: the picture gives up its room first */
+@media (max-height:700px) and (orientation:portrait){
+  .of-top{height:92px;}.of-items li{padding:6px 6px 7px;}.of-items .pi{width:38px;height:38px;margin-bottom:3px;}.of-price{margin:8px 0 5px;}
+}
+@media (max-height:600px) and (orientation:portrait){
+  .of-top{height:74px;}.of-items li{flex-direction:row;gap:7px;text-align:left;justify-content:flex-start;padding:5px 4px 5px 6px;}.of-items .pi{width:30px;height:30px;margin:0;}.of-items b{font-size:13px;}.of-items span{font-size:12px;}
+  .of-lbl{margin:7px 0 6px;}#starterP .of-body .rbtn{min-height:52px;}#starterP .of-body .rbtn.sec{min-height:44px;margin-top:4px;}.of-note{margin-top:4px;}
+}
+/* phones on their side: picture and price on the left, what is in it and the buttons on the right */
+@media (max-height:520px) and (orientation:landscape){
+  #starterP .pf{width:min(720px,calc(100vw - 14px));padding:14px 16px 27px;}
+  #starterP .pf-in{display:flex;align-items:stretch;}
+  .of-top{flex:0 0 42%;box-sizing:border-box;}.of-body{flex:1 1 0;min-width:0;}
+  .of-top{height:auto;justify-content:center;background:linear-gradient(90deg,rgba(13,8,7,.25),rgba(13,8,7,.55) 70%,#0d0807),url(bg/offer-banner.webp) 12% top/auto 100% no-repeat;}
+  .of-top h2{font-size:26px;}.of-top h2 br{display:inline;}.of-top p{font-size:12.5px;}
+  .of-lbl{margin:3px 0 5px;}
+  .of-items li{flex-direction:row;gap:7px;text-align:left;justify-content:flex-start;padding:4px 7px;}.of-items .pi{width:32px;height:32px;margin:0;}.of-items b{font-size:13px;}.of-items span{font-size:12px;margin-top:1px;}
+  .of-price{margin:5px 0 3px;}.of-now{font-size:26px;}
+  #starterP .of-body .rbtn{min-height:48px;font-size:15px;}#starterP .of-body .rbtn.sec{min-height:44px;margin-top:3px;}
+  .of-note{margin-top:3px;font-size:12px;}
+}
+/* ══ EVERY OTHER MENU ══ the same frame on the panels the game already has. Looks only: no words, prices or actions change.
+   Scoped to .uiart, so if the pictures fail to load the plain version stays. */
+.uiart .panel,.uiart #pauseScreen .ov-content,.uiart #lcScreen .ov-content,.uiart .st-card,.uiart .ad-box,.uiart #authCard>div{
+  box-sizing:border-box;width:min(404px,calc(100vw - 8px));max-width:none!important;
+  background:#0d0807 url(bg/panel-dark.webp) center top/344px 270px;background-clip:padding-box;
+  border:solid transparent;border-width:19px 20px 20px;border-radius:0;
+  border-image:url(bg/panel-frame.webp) 126 148 224/27px 32px 48px/0 1px 14px round;
+  box-shadow:none;padding:12px 14px 16px;color:#f4e6c8;}
+.uiart .panel{max-height:calc(100vh - 30px);max-height:calc(100dvh - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));margin-bottom:12px;}
+.uiart .ov .ov-bg{background:radial-gradient(ellipse at 50% 42%,rgba(64,8,12,.72),rgba(7,2,4,.95) 78%);}
+/* headings */
+.uiart .panel h2{margin:2px 32px 12px!important;padding-bottom:9px;text-wrap:balance;font:700 clamp(18px,5.2vw,23px)/1.15 'Cinzel Decorative','Cinzel',serif!important;letter-spacing:.02em;color:#ffd777;text-shadow:0 2px 0 #3a1500,0 0 8px #000;background:linear-gradient(90deg,rgba(232,184,74,0),rgba(232,184,74,.75),rgba(232,184,74,0)) center bottom/100% 1px no-repeat;}
+.uiart .panel h2+p{margin-top:0!important;}
+/* close: a painted button that stays in reach while a long list scrolls */
+.uiart .pclose{position:sticky;top:0;right:auto;float:right;z-index:4;width:44px;height:44px;margin:-8px -10px -44px 0;padding:0 0 2px;background:url(bg/btns.webp) 20% 0/600% 200% no-repeat;color:#ffe2a0;font:700 21px/1 Georgia,serif;text-shadow:0 1px 2px #000;}
+/* readable small print: the faint greys and the 12px lines */
+.uiart :is(.panel,.ad-box,#authCard) [style*="color:rgba(255,255,255"],.uiart :is(.panel,.ad-box,#authCard) [style*="color: rgba(255, 255, 255"]{color:#dcc9a0!important;}
+.uiart :is(.panel,.ad-box,#authCard) [style*="color:rgba(220,180,80"]{color:#f0c050!important;}
+.uiart :is(.panel,.ad-box,#authCard) :is([style*="font-size:12px"],[style*="font-size: 12px"]){font-size:13px!important;letter-spacing:.02em!important;}
+.uiart :is(.uinfo p,.set-sub,.ch-desc,.ch-prog-txt,.daily-date,.daily-reset,.stat-l,.prof-info p,.lb-empty,.ach-desc,.sc-t,.tut-desc,.lc-l,.lc-sub,.bi-sub,.vs-meta){font-size:13px;color:#dcc9a0;letter-spacing:.02em;}
+.uiart :is(.uinfo h3,.set-lbl,.ch-name,.ach-name,.prof-info h3,.lb-name,.lb-score,.sc-k){font-size:15px;letter-spacing:.02em;color:#fff1cf!important;text-transform:none;}
+.uiart :is(.ulvl,.ch-reward){font-size:14px;color:#ffd257;letter-spacing:.02em;}
+.uiart .legal-text{font:400 14px/1.6 Georgia,serif;color:#e6d6b4;}.uiart .legal-text strong{color:#ffd777;}
+/* rows and tiles */
+.uiart :is(.urow,.ach-item,.ch-card,.stat-box,.sc-row:not(.locked),.chapter-btn:not(.locked),.lc-tile,.ss-stage:not(.locked),#ctgMoves>div,#ctgRes),.uiart #seasonP .panel>div>div[style*="border-radius:6px"]{background:none!important;border:1px solid transparent!important;border-radius:0!important;border-image:url(bg/panel-tile.webp) 24 fill/13px stretch!important;}
+.uiart .urow{padding:11px 12px;margin-bottom:7px;}
+.uiart .ach-item,.uiart .ch-card{padding:11px 13px;}
+.uiart .ch-tick{font-size:0;}.uiart .ch-tick::after{content:'\2713';font:700 22px/1 Georgia,serif;color:#ffd257;}
+.uiart .ctg-two{background:#0d0807;box-shadow:0 12px 0 #0d0807;}
+.uiart #lcUpg .rbtn,.uiart #lcCodex .rbtn{width:100%;max-width:310px;min-height:58px;margin:0 auto;font-size:15px;}
+.uiart #ctgMoves .kb{font-size:.82em;}
+.uiart .stat-v{font:700 22px/1 'Cinzel',serif;}.uiart .stat-l{text-transform:none;margin-top:4px;}
+.uiart .stat-box{padding:12px 6px;}
+.uiart .ach-item.unlocked .ach-name,.uiart .ch-card.done .ch-name{color:#ffd257!important;}
+.uiart :is(.ach-prog,.ch-prog-bar){height:6px;background:#2b1d14;border:1px solid #6b4f28;box-sizing:border-box;}
+/* locked: plain and quiet, but the words still read */
+.uiart :is(.chapter-btn.locked,.ss-stage.locked,.sc-row.locked){opacity:1;background:rgba(0,0,0,.38);border:1px solid #4e3c25;border-radius:2px;color:#b9a684;}
+.uiart .chapter-btn.locked [style*="color:"]{color:#b9a684!important;}
+.uiart .chapter-btn.locked .pi{width:1.2em;height:1.2em;}
+.uiart .chapter-btn{padding:11px 12px;font-family:'Cinzel',Georgia,serif;color:#fff1cf;}
+.uiart .chapter-btn>div:first-child{font-size:15px!important;}
+.uiart .chapter-btn.current,.uiart .ss-stage.current{box-shadow:0 0 0 2px #ffd257,0 0 16px rgba(255,190,70,.45);color:#ffd257;}
+.uiart .ss-stage{font-size:17px;font-weight:700;min-height:44px;color:#fff1cf;}.uiart .ss-stage .ss-tag{font-size:11px;opacity:1;color:#dcc9a0;letter-spacing:0;}
+.uiart .ss-back{min-height:44px;padding:0 4px;font-size:15px;color:#ffd257;}
+.uiart .sc-row .sc-t{color:#e6d6b4;}.uiart .sc-row .sc-k{color:#ffd257!important;}.uiart .sc-head{color:#ffd257;letter-spacing:.06em;text-transform:none;font-size:16px;font-weight:700;}
+/* buttons: red for the main thing, dark for the rest, one shape everywhere */
+.uiart .rbtn{letter-spacing:.03em!important;text-transform:none;font-size:16px;line-height:1.15;min-height:52px;}
+.uiart .rbtn:not(.pri):not(.sec){background:none;border:1px solid transparent;border-image:url(bg/btn-dark.webp) 0 92 fill/0 27px stretch;color:#f4e6c8;}
+.uiart .rbtn.sec{color:#f4e6c8;}
+.uiart .panel .rbtn,.uiart .rbtns .rbtn,.uiart .st-btns .rbtn,.uiart #biBtns .rbtn,.uiart #lcUpg .rbtn,.uiart #lcCodex .rbtn{display:flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border-image-width:0 32px;padding:0 30px;}
+.uiart :is(.panel .mbtn,.auth-btn,.prem-buy,#rewardSkipBtn,#rewardWatchBtn,#rewardClaimBtn,#authCard [onclick="doLogin()"],#authCard [onclick="doRegister()"]){display:flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:46px;padding:0 24px!important;background:none!important;border:1px solid transparent!important;border-radius:0;border-image:url(bg/btn-dark.webp) 0 92 fill/0 27px stretch!important;color:#f4e6c8!important;font:700 15px/1.15 'Cinzel',Georgia,serif!important;letter-spacing:.03em!important;text-transform:none!important;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.7);text-align:center!important;white-space:normal;}
+.uiart .panel .set-row .mbtn{min-width:138px;padding:0 18px!important;border-image-width:0 22px!important;font-size:14px!important;flex:none;}
+.uiart :is(.prem-buy,.auth-btn,#rewardClaimBtn,#rewardWatchBtn,#authCard [onclick="doLogin()"],#authCard [onclick="doRegister()"]){border-image-source:url(bg/btn-red.webp)!important;min-height:54px;border-image-width:0 32px!important;font-size:16px!important;}
+.uiart .ubuy{display:flex;align-items:center;justify-content:center;gap:4px;min-width:98px;min-height:44px;padding:0 18px;background:none;border:1px solid transparent;border-radius:0;border-image:url(bg/btn-red.webp) 0 92 fill/0 21px stretch;color:#fff3da;font-size:15px;text-shadow:0 1px 3px #000;flex:none;}
+.uiart .tuse{display:flex;align-items:center;justify-content:center;min-width:92px;min-height:44px;padding:0 16px;background:none;border:1px solid transparent;border-radius:0;border-image:url(bg/btn-dark.webp) 0 92 fill/0 21px stretch;font-size:14px;color:#f4e6c8;}
+.uiart .tuse[aria-pressed=true]{background:none;color:#ffd257;}
+.uiart .danger-btn{min-height:44px;font-size:14px;letter-spacing:.02em;text-transform:none;color:#ffa494;border-color:#7d2a22;background:rgba(90,10,10,.35);}
+/* tabs and small choices */
+.uiart :is(.lb-tab,.fb-cat,#tabLogin,#tabReg){display:flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;min-height:44px;padding:4px 8px!important;border:1px solid #7a5a2c!important;border-radius:2px!important;background:rgba(0,0,0,.35)!important;color:#e6d6b4!important;font:700 13px/1.15 'Cinzel',Georgia,serif!important;letter-spacing:.01em!important;text-transform:none!important;}
+.uiart .fb-cat{padding:4px 13px!important;white-space:nowrap;flex:none;}
+.uiart :is(.lb-tab.on,.fb-cat.on),.uiart #tabLogin[style*="rgba(220,180,80"],.uiart #tabReg[style*="rgba(220,180,80"],.uiart #tabLogin[style*="rgba(220, 180, 80"],.uiart #tabReg[style*="rgba(220, 180, 80"]{background:linear-gradient(180deg,#a3121a,#6a0a10)!important;border-color:#e8b84a!important;color:#fff3da!important;}
+.uiart .lb-row{padding:10px 8px;border-bottom:1px solid #3d2d1b;}.uiart .lb-row.me{background:rgba(163,18,26,.3);border-left:3px solid #ffd257;}
+.uiart .lb-name{flex:1 1 0;min-width:0;overflow-wrap:anywhere;}.uiart .lb-score{flex:none;}
+.uiart .lb-rank{font-size:16px;color:#dcc9a0;}
+/* switches and the volume bar */
+.uiart .set-row{min-height:50px;padding:7px 0;gap:10px;border-bottom:1px solid #3d2d1b;}
+.uiart .set-row>div:first-child{flex:1 1 0;min-width:0;}
+.uiart .tog{width:56px;height:30px;border-radius:15px;background:#1c1310;border:2px solid #6b4f28;box-sizing:border-box;flex:none;}
+.uiart .tog.on{background:linear-gradient(180deg,#b3161e,#780c12);border-color:#e8b84a;}
+.uiart .tog::before{content:'';position:absolute;top:-10px;right:-8px;bottom:-10px;left:-8px;}
+.uiart .tog::after{width:20px;height:20px;top:3px;left:4px;background:radial-gradient(circle at 35% 30%,#fff0bf,#d9a03a 55%,#7a4d10);}
+.uiart .tog:not(.on)::after{background:radial-gradient(circle at 35% 30%,#c9b99a,#7d6d55 60%,#40362a);}
+.uiart .tog.on::after{left:28px;}
+.uiart .vol-slider{width:140px;height:8px;border-radius:4px;background:#2b1d14;border:1px solid #6b4f28;}
+.uiart .vol-slider::-webkit-slider-thumb{width:26px;height:26px;background:radial-gradient(circle at 35% 30%,#fff0bf,#d9a03a 55%,#7a4d10);border:1px solid #2a1606;}
+.uiart .vol-slider::-moz-range-thumb{width:26px;height:26px;background:#d9a03a;border:1px solid #2a1606;}
+/* Premium, Season Pass, Style, Dojo */
+.uiart .prem-list li{padding:10px 4px;border-bottom:1px solid #3d2d1b;font-size:15px;letter-spacing:.02em;color:#fff1cf;}
+.uiart #seasonP [style*="font-size:28px"]{font:900 32px/1.1 'Cinzel',serif!important;color:#ffd257!important;}
+.uiart .sw-grid{gap:14px;}.uiart .sw{width:56px;height:56px;border:3px solid #a87a2c;box-shadow:0 0 0 2px #0a0403,inset 0 6px 10px rgba(255,255,255,.16),inset 0 -8px 12px rgba(0,0,0,.45);}
+.uiart .sw.sel{border-color:#ffd257;box-shadow:0 0 0 2px #0a0403,0 0 16px rgba(255,190,70,.7);}
+.uiart .lock-ov{position:static;background:none;padding:4px 0;gap:8px;}.uiart .lock-ov p{font-size:16px;color:#ffc2b0;letter-spacing:.01em;}.uiart .lock-ov .mbtn{width:100%;margin:0!important;}
+.uiart .shop-g{position:sticky;bottom:-16px;margin:10px -14px -16px;padding:10px;background:#0d0807;border-top:1px solid #7a5a2c;font-size:18px;z-index:3;}
+/* pause and win: the frame sits over the fight */
+.uiart #pauseScreen .ov-content,.uiart #lcScreen .ov-content{width:min(360px,calc(100vw - 8px));margin:auto;overflow:visible;flex-shrink:0;}
+.uiart #lcScreen{justify-content:flex-start;padding:calc(4px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) calc(16px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);box-sizing:border-box;}
+.uiart #lcScreen .ov-content{width:min(404px,calc(100vw - 8px));}
+.uiart #lcScreen .ov-bg,.uiart .ov#shopP .ov-bg,.uiart .ov#storyP .ov-bg{position:fixed;}
+.uiart #pauseScreen .ptitle{margin:4px auto 14px;}
+.uiart .rbtns{width:100%;max-width:290px;}
+.uiart .lc-tiles{width:100%;gap:6px;margin-bottom:14px;}.uiart .lc-tile{padding:11px 2px 9px;}
+.uiart .lc-v{font-size:clamp(17px,5vw,23px);color:#ffd257;}
+.uiart .lc-sub{font-size:14px;color:#f4e6c8;}
+.uiart #lcScreen .ret-line{font-size:14px;color:#ffd777;}
+/* boss intro, story, sign in, revive */
+.uiart .bi-stage{font:400 14px/1.3 'Cinzel',serif;letter-spacing:.2em;color:#e6d6b4;}
+.uiart .st-card{width:min(460px,calc(100vw - 8px));gap:12px;margin:auto;}
+.uiart .st-card img{max-height:38vh;border:2px solid #a87a2c;}
+.uiart .st-kick{font-size:14px;letter-spacing:.06em;text-transform:none;color:#ffd257;font-weight:700;}
+.uiart .st-btns .rbtn{width:auto!important;min-width:200px;}
+.uiart .ad-box{text-align:center;}.uiart .ad-box>div:not(.bf-follow):first-child,.uiart .ad-box>.ov-bg+div{font-family:'Cinzel Decorative','Cinzel',serif;font-weight:700;color:#ffd777!important;}
+.uiart #rewardAdScreen .ad-box [id$=Btn]{padding:0 10px!important;border-image-width:0 18px!important;min-height:52px;font-size:14px!important;gap:3px;white-space:nowrap;}
+.uiart #authCard>div>div:first-child>div:first-child{font:700 25px/1.15 'Cinzel Decorative','Cinzel',serif!important;letter-spacing:.01em!important;text-transform:none!important;color:#ffd777!important;}
+.uiart #authCard>div>div:first-child>div+div{letter-spacing:.04em!important;}
+.uiart #authCard>div{padding:14px 14px 18px!important;margin:auto;flex-shrink:0;}
+.uiart #authCard{justify-content:flex-start!important;}
+.uiart #authCard input,.uiart .panel :is(input:not([type=checkbox]):not([type=range]),textarea){background:#1c1310!important;border:1px solid #8a6630!important;border-radius:2px!important;color:#fff6e0!important;}
+.uiart #authCard>div>div[onclick]{min-height:44px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-color:#7a5a2c!important;text-transform:none!important;font-size:14px!important;}
+/* main menu: the same small painted touches */
+.uiart #menu .dcard{background:none;border:1px solid transparent;border-image:url(bg/panel-tile.webp) 24 fill/14px stretch;box-shadow:none;border-radius:0;}
+.uiart #menu .dcard.normal{box-shadow:0 0 18px rgba(232,184,74,.35);}
+.uiart #menu .dcard-name{font-size:16px;letter-spacing:.02em;}.uiart #menu .dcard-desc{font-size:13px;letter-spacing:.02em;text-transform:none;color:#e6d6b4;}
+.uiart #menu .menu-btns .mg-row .mbtn{padding:7px 13px 7px 14px;gap:4px;}
+.uiart #menu .menu-btns .mbtn{font-size:14px;letter-spacing:0;text-transform:none;min-height:42px;}
+.uiart #menu .mbtn-continue{font-size:clamp(14px,4.1vw,17px);letter-spacing:.01em;text-transform:none;min-height:58px;}
+.uiart #menu :is(.mg-label,.menu-or){font-size:14px;letter-spacing:.06em;text-transform:none;color:#f6e2b2;}
+/* phones on their side */
+@media (max-height:520px) and (orientation:landscape){
+  .uiart .panel{width:min(600px,calc(100vw - 14px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:6px 14px 10px;margin-bottom:8px;}
+  .uiart .panel h2{font-size:20px!important;margin-bottom:8px!important;padding-bottom:6px;}
+  .uiart #pauseScreen .ov-content{width:min(560px,calc(100vw - 14px));padding:4px 14px 10px;}
+  .uiart #pauseScreen .rbtns{flex-direction:row;flex-wrap:wrap;gap:6px 10px;max-width:none;}
+  .uiart #pauseScreen .rbtns .rbtn{width:calc(50% - 5px);flex:none;}.uiart #pauseScreen .rbtns .rbtn.pri{width:100%;}
+  .uiart #lcScreen .ov-content{width:min(600px,calc(100vw - 14px));padding:4px 14px 10px;}
+  .uiart #lcScreen .rbtns{width:500px;max-width:100%;flex-direction:row;gap:6px 10px;}.uiart #lcScreen .rbtns .rbtn{width:calc(50% - 5px);flex:none;}
+  .uiart .rbtn{min-height:46px;}
+  .uiart .st-card{width:min(700px,calc(100vw - 14px));padding:8px 14px 10px;}
+  .uiart .st-card img{max-height:62vh;max-width:36%;}.uiart .st-txt{width:60%;flex:none;min-width:0;max-width:none;box-sizing:border-box;}
+  .uiart #menu .menu-btns .mbtn{font-size:13px;min-height:32px;}
+  .uiart #menu .mbtn-continue{min-height:46px;font-size:15px;}
+  /* two columns where a list would scroll for a long way */
+  .uiart #premP .prem-list{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin:6px 0;}
+  .uiart #seasonP .panel>div[style*="flex-direction:column"]{display:grid!important;grid-template-columns:1fr 1fr;}
+  .uiart .stat-grid{grid-template-columns:repeat(3,1fr);}
+}
+/* ══ ONE SCREEN ══ short menus fit without scrolling; long lists scroll under a title and Close that stay put.
+   Looks only. If a phone is smaller than any we planned for, the menu still scrolls, so nothing is ever cut off. */
+/* keep clear of the notch and the home bar */
+.uiart :where(.ov:not(#goScreen):not(#bossIntro)){box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);}
+/* the title bar of every panel holds still; its back is the panel's own, so the list slides under it */
+.uiart .panel{padding-top:0!important;scrollbar-width:thin;scrollbar-color:#7a5a2c transparent;overscroll-behavior:contain;}
+.uiart .panel h2{position:sticky;top:0;z-index:3;box-sizing:border-box;margin:0 -14px 10px!important;padding:13px 48px 9px!important;text-align:center;background:linear-gradient(90deg,rgba(232,184,74,0),rgba(232,184,74,.75),rgba(232,184,74,0)) center bottom/80% 1px no-repeat,#0d0807 url(bg/panel-dark.webp) center top/344px 270px;}
+.uiart #giftP .panel{padding-top:14px!important;}.uiart #giftP h2{padding:2px 20px 9px!important;}
+.uiart .shop-g{bottom:0;margin-bottom:0;}
+/* a long list fades out at the foot of the frame instead of being sliced by it */
+.uiart :is(#stageSelP,#chapterP,#achP,#lbP,#scrollP,#settingsP,#tutP,#privacyP,#termsP) .panel{padding-bottom:0;}
+.uiart :is(#stageSelP,#chapterP,#achP,#lbP,#scrollP,#settingsP,#tutP,#privacyP,#termsP) .panel::after{content:'';display:block;position:sticky;bottom:0;clear:both;height:20px;margin:0 -14px;background:linear-gradient(rgba(13,8,7,0),#0d0807 85%);pointer-events:none;}
+/* the box to tick before the Season Pass: drawn by us, so it looks the same and shows on every phone */
+.uiart #seasonOk{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:26px!important;height:26px!important;border:2px solid #ffd777;border-radius:3px;background:#2a1b12;cursor:pointer;}
+.uiart #seasonOk:checked{background:#a3121a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4 8-9' fill='none' stroke='%23fff3da' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px 20px no-repeat;}
+.uiart #seasonOk:focus-visible{outline:2px solid #ffd257;outline-offset:2px;}
+/* one line for "Reach stage 101" */
+.uiart .chapter-btn.locked{padding-left:9px;padding-right:6px;}.uiart .chapter-btn.locked .pi{width:1.05em;height:1.05em;margin-right:-.1em;}.uiart .chapter-btn.locked>div:last-child{white-space:nowrap;letter-spacing:-.02em!important;}
+.uiart .ss-stage .ss-tag{font-size:12px;}
+.uiart #scrollList,.uiart #ssGrid,.uiart #achList,.uiart .ss-grid{max-height:none!important;overflow:visible!important;padding-right:0!important;}
+.uiart .vs-card span{font-size:clamp(12px,1.8vw,13px);letter-spacing:.12em;}.uiart .go-btn.pri small{font-size:12px;}
+/* the dark red pictures (gate, kimono, scroll) read on dark buttons */
+.uiart :is(.mi,.pi):not(.b):is([style*="--i:0;--r:1"],[style*="--i: 0; --r: 1"],[style*="--i:1;--r:1"],[style*="--i: 1; --r: 1"],[style*="--i:0;--r:2"],[style*="--i: 0; --r: 2"],[style*="--i:0;--r:3"],[style*="--i: 0; --r: 3"]){filter:brightness(1.95) saturate(.92) drop-shadow(0 0 2px rgba(255,205,130,.6))!important;}
+.uiart #lcUpg,.uiart #lcCodex{width:100%;}.uiart #lcUpg .rbtn,.uiart #lcCodex .rbtn{max-width:340px!important;font-size:13px!important;letter-spacing:0!important;line-height:1.1;gap:4px;padding:0 28px;border-image-width:0 24px;}
+.uiart #a2hsCard .rbtn{flex:1 1 auto;padding:0 20px!important;border-image-width:0 20px;font-size:13px!important;letter-spacing:0!important;white-space:nowrap;min-height:46px;}
+/* words that sit straight on the painting */
+.uiart #menu :is(.menu-or,.title-sub,nav,.bf-lbl){color:#ffedc6!important;text-shadow:0 1px 2px #000,0 0 5px #000,0 0 10px #000;}
+.uiart #menu nav a{color:#ffedc6!important;text-shadow:0 1px 2px #000,0 0 5px #000,0 0 10px #000;}
+.uiart #menu .ov-bg::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(6,0,2,.12),rgba(6,0,2,.28) 30%,rgba(6,0,2,.34) 70%,rgba(6,0,2,.72));}
+.uiart .pclose{top:2px;z-index:4;margin:2px -10px -46px 0;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;}
+/* scrolls and sign-in keep their main button in view the same way */
+.uiart .st-card{max-height:calc(100vh - 22px);max-height:calc(100dvh - 22px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;padding-bottom:0;}
+.uiart .st-btns{position:sticky;bottom:0;z-index:2;margin:0 -14px;padding:8px 0 12px;background:linear-gradient(rgba(13,8,7,0),#0d0807 30%);}
+.uiart .st-card>*,.uiart .st-txt>*{flex-shrink:0;}
+/* centred by margins, so the top of a long scroll can always be reached */
+@media (orientation:landscape) and (max-height:560px){.uiart .st-card{align-items:flex-start;}.uiart .st-card>img,.uiart .st-card>.st-txt{margin-top:auto;margin-bottom:auto;}.uiart .st-card.codex>img{margin-top:0;}}
+.uiart .st-card.codex img{max-height:20vh;}
+.uiart #seasonBuyBtn{font-size:clamp(13px,3.8vw,16px);}
+.uiart .panel .set-row .mbtn{min-width:134px;}
+.uiart .st-card.codex .st-line{font-size:15px;line-height:1.42;}
+
+/* ── main menu, phone held upright: three buttons across, picture over word ── */
+@media (orientation:portrait) and (max-width:700px){
+  .uiart #menu{padding:calc(3px + env(safe-area-inset-top,0px)) 0 calc(3px + env(safe-area-inset-bottom,0px));}
+  .uiart #menu .ov-content{gap:clamp(4px,1.1vh,14px);width:calc(100vw - 14px);max-width:480px;padding:0;}
+  .uiart #menu .menu-panel{gap:clamp(4px,1.1vh,12px);}
+  .uiart #menu .title-en{font-size:clamp(20px,4.3vh,38px);line-height:.95;}
+  .uiart #menu .title-jp{margin-bottom:2px;font-size:clamp(12px,1.8vh,14px);line-height:1.05;}
+  .uiart #menu .title-rule{margin:clamp(3px,.8vh,8px) auto;}
+  .uiart #menu .title-sub{line-height:1.15;}
+  .uiart #menu .mbtn-continue{min-height:clamp(44px,7.2vh,58px);padding-top:6px;padding-bottom:6px;}
+  .uiart #menu .menu-or{margin-top:clamp(1px,.6vh,6px);line-height:1.2;font-size:13px;}
+  .uiart #menu .dcard{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(2px,.9vh,10px) 4px;}
+  .uiart #menu .dcard-icon{margin:0;line-height:1;}.uiart #menu .dcard-icon .pi{width:clamp(24px,4.7vh,46px);height:clamp(24px,4.7vh,46px);margin:0;}
+  .uiart #menu .dcard-name{line-height:1.1;margin:0;font-size:15px;}.uiart #menu .dcard-desc{line-height:1.15;}
+  .uiart #menu .menu-btns{padding:0;justify-content:stretch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense;gap:clamp(4px,.8vh,8px) 5px;}
+  .uiart #menu .mgroup,.uiart #menu .mg-row,.uiart #menu .mg-util{display:contents;}
+  .uiart #menu .mg-label{display:none;}
+  .uiart #menu .menu-btns .mbtn:not(.mg-icon),.uiart #menu .menu-btns .mg-row .mbtn{flex-direction:column;gap:1px;width:100%;box-sizing:border-box;min-height:clamp(44px,6.8vh,64px);padding:2px 1px!important;letter-spacing:-.01em;border-image:url(bg/panel-tile.webp) 24 fill/10px stretch;font-size:clamp(12.5px,3.3vw,14px);line-height:1.1;text-align:center;white-space:normal;}
+  .uiart #menu .menu-btns .mbtn .mi{width:clamp(20px,3.2vh,30px);height:clamp(20px,3.2vh,30px);margin:0;}
+  .uiart #menu .menu-btns #starterBtn{font-size:12px;line-height:1.03;gap:0;padding:1px!important;}.uiart #menu .menu-btns #starterBtn .mi{width:17px;height:17px;}
+  .uiart #menu .menu-btns .mg-row .mbtn:not(#starterBtn){white-space:nowrap;}
+  .uiart #menu .menu-btns #signInBtn{grid-column:span 2;flex-direction:row;gap:6px;}
+  .uiart #menu .menu-btns .mbtn.mg-icon{justify-self:center;align-self:center;width:44px;height:44px;}
+  .uiart #menu nav{margin-top:0!important;font-size:12.5px!important;line-height:1.45;letter-spacing:0!important;}.uiart #menu nav a{margin:0 5px!important;}
+}
+@media (orientation:portrait) and (max-width:700px) and (max-height:600px){
+  .uiart #menu{padding:3px 0;}.uiart #menu .ov-content,.uiart #menu .menu-panel{gap:3px;}.uiart #menu .menu-btns{row-gap:3px;}.uiart #menu .title-rule{margin:2px auto;}.uiart #menu nav{line-height:1.35;font-size:12px!important;}.uiart #menu nav a{margin:0 3px!important;}.uiart #menu .bf-links a{padding:1px 9px;}
+  .uiart #menu .dcard{align-items:flex-start;min-height:44px;padding:1px 2px 1px clamp(34px,calc(16vw - 24px),62px);text-align:left;}
+  .uiart #menu .dcard-icon{position:absolute;left:clamp(6px,calc(16vw - 52px),32px);top:50%;margin-top:-13px;}.uiart #menu .dcard-icon .pi{width:26px;height:26px;}.uiart #menu .dcard-name{font-size:14px;letter-spacing:0;}.uiart #menu .dcard-desc{font-size:12px;letter-spacing:0;}
+}
+/* ── main menu, phone on its side: name and play across the top, every button in one block under them ── */
+@media (max-height:520px) and (orientation:landscape){
+  .uiart #menu{padding:3px env(safe-area-inset-right,0px) max(3px,calc(env(safe-area-inset-bottom,0px) - 6px)) env(safe-area-inset-left,0px);}
+  .uiart #menu .ov-content{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,66fr);align-items:center;gap:clamp(3px,1.5vh,9px) 14px;width:min(900px,calc(100vw - 20px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));max-width:none;padding:0;}
+  .uiart #menu .menu-panel{display:contents;}
+  .uiart #menu .menu-hero{grid-column:1;grid-row:1/3;align-self:center;margin:0;}
+  .uiart #menu .title-en{font-size:clamp(22px,4.2vw,36px);line-height:.95;}.uiart #menu .title-jp{margin-bottom:2px;}.uiart #menu .title-rule{margin:5px auto;}.uiart #menu .title-sub{line-height:1.1;letter-spacing:.06em;}
+  .uiart #menu #playBtnWrap,.uiart #menu #continueBtn{grid-column:2;grid-row:1;}
+  .uiart #menu .mbtn-continue{min-height:44px;padding-top:4px;padding-bottom:4px;}
+  .uiart #menu .menu-or{margin-top:1px;font-size:12.5px;line-height:1.15;}
+  .uiart #menu .dcards{grid-column:2;grid-row:2;gap:6px;}
+  .uiart #menu .dcard{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:44px;padding:1px 2px 1px clamp(44px,calc(11vw - 24px),80px);text-align:left;}
+  .uiart #menu .dcard-icon{position:absolute;left:clamp(8px,calc(11vw - 62px),42px);top:50%;margin:-15px 0 0;line-height:1;}.uiart #menu .dcard-icon .pi{width:30px;height:30px;margin:0;}
+  .uiart #menu .dcard-name{margin:0;font-size:14px;line-height:1.1;letter-spacing:0;}.uiart #menu .dcard-desc{font-size:12px;line-height:1.1;letter-spacing:0;}
+  .uiart #menu .menu-btns{padding:0;justify-content:stretch;grid-column:1/3;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:row dense;gap:4px 5px;}
+  .uiart #menu .menu-btns .mbtn:not(.mg-icon),.uiart #menu .menu-btns .mg-row .mbtn{flex-direction:column;gap:1px;width:100%;box-sizing:border-box;min-height:44px;padding:2px 1px!important;border-image:url(bg/panel-tile.webp) 24 fill/9px stretch;font-size:clamp(12px,1.65vw,14px);line-height:1.08;letter-spacing:0;text-align:center;white-space:normal;}
+  .uiart #menu .menu-btns .mbtn .mi{width:21px;height:21px;margin:0;}
+  .uiart #menu .menu-btns #starterBtn{font-size:12px;line-height:1.03;gap:0;padding:1px!important;}.uiart #menu .menu-btns #starterBtn .mi{width:17px;height:17px;}
+  .uiart #menu .menu-btns .mg-row .mbtn:not(#starterBtn){white-space:nowrap;}
+  .uiart #menu .menu-btns #signInBtn{grid-column:span 2;flex-direction:row;gap:6px;}
+  .uiart #menu .menu-btns .mbtn.mg-icon{justify-self:center;align-self:center;width:44px;height:44px;}
+  .uiart #menu nav{grid-column:1/3;margin:0!important;font-size:12px!important;line-height:1.35;letter-spacing:0!important;}.uiart #menu nav a{margin:0 3px!important;}
+  .uiart #menu .bf-follow{grid-column:1/3;}
+}
+@media (max-width:350px){.uiart #menu .menu-btns .mg-row .mbtn{white-space:normal!important;}}
+@media (max-width:700px) and (orientation:portrait),(max-height:520px) and (orientation:landscape){
+  /* one line for the two follow links */
+  .uiart #menu .bf-follow.on{display:flex;align-items:center;justify-content:center;gap:10px;margin:0!important;}
+  .uiart #menu .bf-links{flex-wrap:nowrap;}.uiart #menu .bf-lbl{white-space:nowrap;margin:0;font-size:12px;letter-spacing:.02em;text-transform:none;color:#e6d6b4;}.uiart #menu .bf-links a{padding:3px 9px;}
+}
+
+/* ── main menu, computer and tablet: six across, so it all fits above the fold ── */
+@media (min-width:701px) and (min-height:521px){
+  .uiart #menu{padding:calc(10px + env(safe-area-inset-top,0px)) 0 calc(10px + env(safe-area-inset-bottom,0px));}
+  .uiart #menu .ov-content{width:min(780px,calc(100vw - 40px));max-width:none;gap:clamp(8px,1.8vh,20px);padding:0;}
+  .uiart #menu .menu-panel{gap:clamp(7px,1.6vh,16px);}
+  .uiart #menu .title-en{font-size:clamp(34px,6.4vh,58px);line-height:.95;}.uiart #menu .title-jp{margin-bottom:4px;}.uiart #menu .title-rule{margin:clamp(5px,1.2vh,14px) auto;}
+  .uiart #menu #playBtnWrap,.uiart #menu #continueBtn{max-width:560px;}
+  .uiart #menu .menu-or{margin-top:clamp(3px,.8vh,8px);line-height:1.2;}
+  .uiart #menu .dcard{padding:clamp(6px,1.2vh,14px) 8px;}
+  .uiart #menu .menu-btns{padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:row dense;justify-content:stretch;gap:clamp(5px,1vh,9px) 7px;}
+  .uiart #menu .mgroup,.uiart #menu .mg-row,.uiart #menu .mg-util{display:contents;}
+  .uiart #menu .mg-label{display:none;}
+  .uiart #menu .menu-btns .mbtn:not(.mg-icon),.uiart #menu .menu-btns .mg-row .mbtn{flex-direction:column;gap:2px;width:100%;box-sizing:border-box;min-height:clamp(50px,8.6vh,70px);padding:4px 2px!important;border-image:url(bg/panel-tile.webp) 24 fill/12px stretch;font-size:14px;line-height:1.15;letter-spacing:0;text-align:center;white-space:normal;}
+  .uiart #menu .menu-btns .mbtn .mi{width:clamp(24px,4vh,34px);height:clamp(24px,4vh,34px);margin:0;}
+  .uiart #menu .menu-btns #signInBtn{grid-column:span 2;flex-direction:row;gap:8px;}
+  .uiart #menu .menu-btns .mbtn.mg-icon{justify-self:center;align-self:center;}
+  .uiart #menu nav{margin-top:0!important;font-size:13px!important;letter-spacing:.02em!important;}
+  .uiart #menu .bf-follow.on{display:flex;align-items:center;justify-content:center;gap:12px;margin:0!important;}.uiart #menu .bf-links{flex-wrap:nowrap;}.uiart #menu .bf-lbl{white-space:nowrap;margin:0;font-size:13px;letter-spacing:.02em;text-transform:none;color:#e6d6b4;}
+  .uiart .st-card.codex{width:640px;max-width:calc(100vw - 40px);}.uiart .st-card.codex .st-txt{max-width:560px;}
+}
+/* ── small upright phones ── */
+@media (orientation:portrait) and (max-width:700px) and (max-height:900px){
+  .uiart #lcScreen{padding-bottom:14px;}
+  .uiart #lcScreen .ov-content{padding:3px 14px 6px;}
+  .uiart #lcTitle.art{width:min(52vw,200px);margin-bottom:4px;}
+  .gradeart.uiart #lcGrade{height:clamp(44px,8.4vh,66px);margin:0 auto 2px;}
+  .uiart #lcScreen .lc-tiles{margin-bottom:8px;gap:4px 6px;}.uiart #lcScreen .lc-tile{padding:7px 2px 6px;}.uiart #lcScreen .lc-v{font-size:19px;}
+  .uiart #lcScreen .rbtns{gap:5px;}.uiart #lcScreen .rbtn{min-height:46px;}
+  .uiart #lcScreen .ret-line{margin-top:6px;font-size:13px;line-height:1.3;}
+  .uiart #lcCodex,.uiart #lcUpg{margin-top:5px!important;}.uiart #lcUpg .rbtn,.uiart #lcCodex .rbtn{min-height:44px;font-size:14px;line-height:1.05;}
+  .uiart .panel{padding-bottom:10px;}
+  .uiart #seasonP .panel>div[style*="margin-bottom:16px"]{margin-bottom:8px!important;}.uiart #seasonP .panel>div>div[style*="border-radius:6px"]{padding:7px 12px!important;}
+  .uiart #seasonP .panel>div[style*="flex-direction:column"]{gap:5px!important;}.uiart #seasonAgree{margin-bottom:8px!important;line-height:1.35!important;}
+  .uiart #seasonMsg{margin-top:2px!important;}.uiart #seasonP [style*="font-size:28px"]{margin-bottom:0!important;}
+  .uiart .prof-hdr{margin-bottom:8px;padding-bottom:8px;}.uiart .stat-grid{gap:6px;margin-bottom:8px;}.uiart .stat-box{padding:8px 6px;}
+  .uiart #feedbackP .panel>div{margin-bottom:6px!important;}.uiart #feedbackP .panel>p{margin-bottom:8px!important;}.uiart #fbStatus{min-height:0!important;margin:0!important;}.uiart #feedbackP label{margin-bottom:4px!important;}.uiart #fbMsg{height:72px;}.uiart #feedbackP input{padding:6px 12px!important;height:40px;}
+  .uiart #authCard>div{padding:6px 12px 10px!important;}.uiart #authCard>div>div:first-child{margin-bottom:8px!important;}.uiart #authCard>div>div:nth-child(3){margin-bottom:7px!important;}.uiart #authCard>div>div:last-child{margin-top:5px!important;line-height:1.5!important;}.uiart #authCard>div>div[onclick]{padding:4px 10px!important;}
+}
+@media (orientation:portrait) and (max-height:950px),(max-height:520px) and (orientation:landscape),(min-width:701px) and (max-height:920px){
+  /* sign in: the two other ways in sit side by side, and a new account asks for its four things in two columns */
+  .uiart #authCard input{padding:6px 12px!important;height:40px;}.uiart #authCard label{margin-bottom:2px!important;letter-spacing:.01em!important;line-height:1.25;white-space:nowrap;}.uiart #formReg>div{line-height:1.35!important;}
+  .uiart #formLogin>div,.uiart #formReg>div{margin-bottom:8px!important;}.uiart #errLogin,.uiart #errReg{min-height:0!important;margin:3px 0 0!important;}.uiart #errLogin+div{margin:3px 0 0!important;}
+  .uiart #authCard>div>div[style*="margin:16px 0"]{margin:7px 0!important;}
+  .uiart #authCard>div>div[style*="flex-direction:column"]{flex-direction:row!important;}.uiart #authCard [onclick="doGoogle()"],.uiart #authCard [onclick="doApple()"]{padding:6px 8px!important;font-size:13px!important;min-height:44px;line-height:1.15;}
+  .uiart #authCard>div>div[onclick]{margin-top:7px!important;}
+  .uiart #formReg[style*="block"]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px;}.uiart #formReg>:nth-child(n+5){grid-column:1/3;}
+}
+
+/* ── anything wider than an upright phone: the win screen in two halves ── */
+@media (max-height:520px) and (orientation:landscape),(min-width:701px){
+  /* win: how you did on the left, what to do next on the right */
+  .uiart #lcScreen .ov-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:0 18px;width:min(700px,calc(100vw - 14px));padding:4px 14px 8px;}
+  .uiart #lcTitle{grid-column:1;grid-row:1;justify-self:center;}.uiart #lcTitle.art{width:min(27vw,190px);margin:0;}
+  .gradeart.uiart #lcGrade{grid-column:1;grid-row:2;justify-self:center;height:clamp(46px,17vh,64px);margin:0;}
+  .uiart #lcScreen .lc-tiles{grid-column:1;grid-row:3/6;margin:4px 0 0;gap:5px;}.uiart #lcScreen .lc-tile{padding:7px 1px 6px;}.uiart #lcScreen .lc-v{font-size:17px;}.uiart #lcScreen .lc-l{font-size:12px;}
+  .uiart #lcScreen .rbtns{grid-column:2;grid-row:1/3;flex-direction:column;width:100%;max-width:none;gap:4px;}.uiart #lcScreen .rbtns .rbtn{width:100%;min-height:48px;}
+  .uiart #lcScreen .ret-line{grid-column:2;grid-row:3;margin:5px 0 0;font-size:13px;line-height:1.3;}
+  .uiart #lcCodex{grid-column:2;grid-row:4;margin-top:4px!important;}.uiart #lcUpg{grid-column:2;grid-row:5;margin-top:4px!important;}
+  .uiart #lcUpg .rbtn,.uiart #lcCodex .rbtn{max-width:none;min-height:44px;font-size:14px;line-height:1.05;}
+  .uiart #clipCard,.uiart #a2hsCard,.uiart #bfStage{grid-column:1/3;}
+}
+@media (min-width:701px) and (min-height:521px){
+  .uiart #lcScreen .ov-content{margin:auto;padding:12px 18px 16px;}.uiart #lcTitle.art{width:220px;}.gradeart.uiart #lcGrade{height:84px;margin:4px 0;}.uiart #lcScreen .rbtns{gap:8px;}.uiart #lcScreen .rbtns .rbtn{min-height:54px;}
+}
+
+/* ── phones on their side ── */
+@media (max-height:520px) and (orientation:landscape){
+  .uiart .panel{width:min(660px,calc(100vw - 14px));padding:0 14px 8px;}
+  .uiart .panel h2{font-size:19px!important;margin:0 -14px 7px!important;padding:8px 48px 6px!important;}
+  .uiart .pclose{margin-top:-3px;top:-3px;margin-bottom:-41px;}
+  /* shop */
+  .uiart .sw{width:48px;height:48px;}.uiart .lock-ov{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 8px;padding:2px 0;}.uiart .lock-ov .mbtn{width:46%;}
+  .uiart #premP .prem-list{margin:0 0 6px;}.uiart .prem-list li{padding:5px 4px;}.uiart .prem-buy{min-height:50px;}.uiart #premP .mbtn{margin-top:4px!important;}
+  .uiart #seasonP .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-content:start;align-items:center;}
+  .uiart #seasonP h2{grid-column:1/3;grid-row:1;}.uiart #seasonP .pclose{grid-column:2;grid-row:1;justify-self:end;align-self:start;}
+  .uiart #seasonP .panel>div:nth-of-type(1){grid-column:1;grid-row:2;margin:0!important;}
+  .uiart #seasonP .panel>div[style*="flex-direction:column"]{grid-column:1;grid-row:3/6;display:flex!important;gap:4px!important;margin:4px 0 0!important;}
+  .uiart #seasonP .panel>div>div[style*="border-radius:6px"]{padding:7px 10px!important;}
+  .uiart #seasonP [style*="font-size:28px"]{margin-bottom:0!important;}
+  .uiart #seasonAgree{grid-column:2;grid-row:2/4;margin:0!important;line-height:1.35!important;}.uiart #seasonP #seasonBuyBtn{grid-column:2;grid-row:4;font-size:14px;padding:0 24px;border-image-width:0 27px;}
+  .uiart #seasonMsg{display:none;}.uiart #seasonMsg:not(:empty){display:block;grid-column:1/3;grid-row:6;margin:0!important;}
+  .uiart #seasonP .panel>div:last-child{grid-column:2;grid-row:5;margin:4px 0 0!important;}
+  /* daily, profile, feedback, CTG, news */
+  .uiart #dailyP .ch-icon{line-height:1;}.uiart .daily-meta{display:flex;justify-content:center;gap:12px;margin-bottom:5px;}.uiart .ch-card{padding:3px 13px;margin-bottom:3px;}.uiart #dailyList+div{margin-top:4px!important;}
+  .uiart #profileP .panel{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:5px 14px;align-items:center;align-content:start;max-width:none!important;}
+  .uiart #profileP h2{grid-column:1/3;grid-row:1;}.uiart #profileP .pclose{grid-column:2;grid-row:1;justify-self:end;align-self:start;}
+  .uiart .prof-hdr{grid-column:1;grid-row:2;margin:0;padding:0;border:0;}.uiart .stat-grid{grid-column:2;grid-row:2/6;grid-template-columns:repeat(2,1fr);gap:5px;margin:0;}.uiart .stat-box{padding:7px 4px;}
+  .uiart #profileP .auth-btn{grid-column:1;grid-row:3;margin:0!important;padding:0 20px!important;border-image-width:0 25px!important;font-size:14px!important;}.uiart #profileP .danger-btn{grid-column:1;margin:0;}
+  .uiart #feedbackP .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;align-content:start;max-width:none!important;}
+  .uiart #feedbackP h2{grid-column:1/3;grid-row:1;margin-bottom:2px!important;}.uiart #feedbackP .pclose{grid-column:2;grid-row:1;justify-self:end;align-self:start;}
+  .uiart #feedbackP .panel>p{grid-column:1/3;grid-row:2;margin:0!important;}.uiart #feedbackP .panel>div{margin:0!important;}.uiart #feedbackP label{margin-bottom:3px!important;}
+  .uiart #feedbackP .panel>div:nth-of-type(1){grid-column:1;grid-row:3;}.uiart #feedbackP .panel>div:nth-of-type(2){grid-column:2;grid-row:3;}.uiart #feedbackP .panel>div:nth-of-type(3){grid-column:1;grid-row:4;}
+  .uiart #fbSubmitBtn{grid-column:2;grid-row:4;align-self:end;}.uiart #fbStatus{min-height:0!important;grid-column:1/3;margin:0!important;}.uiart #feedbackP input{padding:6px 12px!important;height:38px;}.uiart #feedbackP .rbtn{min-height:46px;}.uiart #fbMsg{height:88px;}
+  .uiart #ctgP .panel{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-content:start;}
+  .uiart #ctgP .panel>*{grid-column:1/3;}.uiart #ctgP h2{grid-row:1;}.uiart #ctgP .pclose{grid-column:2;grid-row:1;justify-self:end;align-self:start;}.uiart #ctgP #ctgGo{grid-column:1;}.uiart #ctgP #ctgHowBtn{grid-column:2;}.uiart #ctgP .rbtn{margin-top:2px;min-height:46px;}.uiart #ctgP p,.uiart #ctgP .lb-empty{margin:3px 0;padding:3px 0;}.uiart #ctgP .ctg-leave{margin-top:0;}
+  .uiart #ctgMoves{grid-template-columns:repeat(6,minmax(0,1fr))!important;}
+  .uiart #newsP .panel{max-height:calc(100dvh - 20px)!important;padding-bottom:8px!important;}.uiart #newsP ul,.uiart #newsP p{margin-bottom:5px!important;line-height:1.3!important;}.uiart #newsP .rbtn{min-height:44px;}
+  .uiart .st-card.codex img{max-height:52vh;max-width:30%;}
+  .uiart #authCard>div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 16px;align-items:center;align-content:center;width:min(700px,calc(100vw - 14px));max-width:none!important;padding:0 14px 2px!important;}.uiart #authCard>div>div:first-child{display:flex;align-items:baseline;justify-content:center;gap:14px;}.uiart #authCard>div>div:first-child>div{line-height:1.25;}.uiart #authCard input{height:36px;}
+  .uiart #authCard>div>div{grid-column:2;}.uiart #authCard>div>div:first-child{grid-column:1/3;margin-bottom:5px!important;}.uiart #authCard>div>div:first-child>div:first-child{font-size:18px!important;}.uiart #authCard :is(#tabLogin,#tabReg){min-height:40px;}.uiart #authCard [onclick="doLogin()"],.uiart #authCard [onclick="doRegister()"]{min-height:46px;}.uiart #formLogin>div,.uiart #formReg>div{margin-bottom:3px!important;}.uiart #authCard label{margin-bottom:1px!important;}.uiart #authCard>div>div:first-child>div+div{margin-top:1px!important;}
+  .uiart #authCard>div>div:nth-child(3){grid-column:1;grid-row:2;margin-bottom:7px!important;}.uiart #formLogin,.uiart #formReg{grid-column:1!important;grid-row:3/8;}
+  .uiart #authCard>div>div[style*="margin:16px 0"]{grid-row:2;}
+  .uiart #authCard>div>div[style*="flex-direction:column"]{flex-direction:column!important;gap:6px!important;}
+  .uiart #authCard>div>div:last-child{margin-top:4px!important;line-height:1.5!important;}
+  .uiart #authCard>div>div[onclick]{padding:4px 10px!important;letter-spacing:.02em!important;}
+}
+
+/* ── first visit: the cookie bar, readable and with two buttons the same size ── */
+#gdpr{padding:12px calc(14px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px));border-top:1px solid #7a5a2c;}
+.gdpr-inner{max-width:860px;}.gdpr-txt{font-size:13px;color:#e6d6b4;}.gdpr-btns{gap:10px;flex:1 1 300px;}
+.gdpr-ok,.gdpr-no{flex:1 1 0;min-height:44px;padding:6px 10px;font-size:14px;letter-spacing:.02em;text-transform:none;}
+.gdpr-no{background:#2a1b12;border:1px solid #a87a2c;color:#f4e6c8;}
+</style>
 </head>
 <body>
 
@@ -1959,29 +2370,24 @@ canvas{
 </div>
 
 <!-- ══ STARTER PACK (shown once) ══ -->
-<div class="ov" id="starterP" style="z-index:350;">
-  <div class="ov-bg" style="background:radial-gradient(ellipse at 50% 30%,rgba(120,80,0,.8),rgba(0,0,0,.98));"></div>
-  <div class="panel" style="max-width:340px;pointer-events:auto;text-align:center;">
-    <div style="font-size:28px;margin-bottom:4px;">⚔️ New Warrior Offer</div>
-    <div style="font-size:13px;color:rgba(255,255,255,.5);margin-bottom:16px;">Introductory offer for new warriors</div>
-    <div style="background:rgba(220,180,80,.1);border:1px solid rgba(220,180,80,.3);border-radius:8px;padding:14px;margin-bottom:16px;">
-      <div style="font-size:14px;color:#fbbf24;margin-bottom:10px;">Starter Bundle includes:</div>
-      <div style="font-size:13px;color:rgba(255,255,255,.75);line-height:2;">
-        ⭐ Premium (no ads forever)<br>
-        💰 500 Coins to start<br>
-        ⬆ Vitality upgrade (free)<br>
-        🎨 Exclusive Bronze skin
-      </div>
+<div class="ov" id="starterP" style="z-index:350;" role="dialog" aria-modal="true" aria-labelledby="ofT">
+  <div class="ov-bg"></div>
+  <div class="pf"><div class="pf-in">
+    <div class="of-top"><h2 id="ofT">New Warrior <br>Offer</h2><p>Introductory offer for new warriors</p></div>
+    <div class="of-body">
+      <div class="of-lbl">Starter Bundle includes:</div>
+      <ul class="of-items">
+        <li class="pf-tile"><i class="pi" style="--i:2;--r:2" aria-hidden="true"></i><div><b>Premium</b><span>No ads forever</span></div></li>
+        <li class="pf-tile"><i class="pi b" style="--i:0;--r:2" aria-hidden="true"></i><div><b>500 Coins</b><span>To start</span></div></li>
+        <li class="pf-tile"><i class="pi hp" aria-hidden="true"></i><div><b>Vitality upgrade</b><span>Free</span></div></li>
+        <li class="pf-tile"><i class="pi bz" aria-hidden="true"></i><div><b>Bronze skin</b><span>Exclusive</span></div></li>
+      </ul>
+      <div class="of-price"><s class="of-was">$2.99</s><span class="of-now">$0.99</span><span class="of-off">67% OFF</span></div>
+      <button onclick="buyStarterPack()" class="rbtn pri">Claim Starter Bundle — $0.99</button>
+      <button onclick="closeP('starterP')" class="rbtn sec">Not now</button>
+      <p class="of-note">Still in the menu if you change your mind</p>
     </div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;">
-      <div style="font-size:13px;color:rgba(255,255,255,.35);text-decoration:line-through;">$2.99</div>
-      <div style="font-size:24px;color:#fbbf24;font-family:Georgia,serif;font-weight:700;">$0.99</div>
-      <div style="background:#ef4444;color:#fff;font-size:12px;padding:2px 6px;border-radius:4px;letter-spacing:.05em;">67% OFF</div>
-    </div>
-    <button onclick="buyStarterPack()" class="rbtn pri" style="width:100%;margin-bottom:8px;pointer-events:auto;">Claim Starter Bundle — $0.99</button>
-    <button onclick="closeP('starterP')" style="width:100%;padding:10px;background:transparent;border:none;color:rgba(255,255,255,.3);font-size:12px;cursor:pointer;pointer-events:auto;">Not now</button>
-    <div style="font-size:12px;color:rgba(255,255,255,.25);margin-top:6px;">Still in the menu if you change your mind</div>
-  </div>
+  </div></div>
 </div>
 
 <!-- DAILY RETURN GIFT -->
@@ -7902,7 +8308,7 @@ const _ptg={img:null,ok:false};
 // in late and the first frame that used each one stuttered while it decoded.
 let _uiArt=[];
 function _preloadArt(){
-  if(!_uiArt.length){let n=0;_uiArt=['vs-frame-hero','vs-frame-boss','vs-emblem','btn-red','btn-dark'].map(f=>{const i=new Image();i.onload=()=>{if(++n===5)document.documentElement.classList.add('uiart');};i.src='bg/'+f+'.webp';return i;});}
+  if(!_uiArt.length){let n=0;_uiArt=['vs-frame-hero','vs-frame-boss','vs-emblem','btn-red','btn-dark','panel-frame','panel-tile','panel-dark'].map(f=>{const i=new Image();i.onload=()=>{if(++n===8)document.documentElement.classList.add('uiart');};i.src='bg/'+f+'.webp';return i;});}
   const one=(slot,src)=>{if(slot.img)return;const im=new Image();slot.img=im;
     im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{slot.ok=true;if(slot.onReady)slot.onReady(im);});};
     im.src=src;};

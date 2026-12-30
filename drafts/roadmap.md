@@ -156,3 +156,6 @@ From Bryan Leonard on Facebook: the slimmest boss needs one clear shape cue. The
 
 Test: drafts/tests/just-out-of-reach.js. Standing 1 px outside a swing, Death Itself's tip crossed the player by 6 px when enraged and his slash trail by 6 to 13. Fixed for him (0 now); damage reach unchanged.
 The other nine did it too (up to 30 px weapon, 32 px trail). Maciah said yes Dec 27 and all nine are fixed: only the drawing got shorter, reach, damage and timing are the same.
+
+## Painted menus (Dec 29, Maciah asked; in the January version, not live)
+Every menu has the painted frame, thumb-sized buttons and clear type. It is one style block at the end of the head in index.html (marked PAINTED MENUS), five pictures in bg/ (panel-frame, panel-tile, panel-dark, offer-banner, icon-bronze) and new markup for the New Warrior Offer. Words, prices, checkout and button actions are the same. Short menus fit one screen; long lists scroll under a fixed title and Close. Old look stays as the fallback until all the frame pictures load. Compared old against new in a stand-in browser, in English, Japanese and Korean. STILL TO DO before release: run drafts/tests in a real browser, and try it on a real phone (notch, home bar, speed with the frame over a paused fight).
