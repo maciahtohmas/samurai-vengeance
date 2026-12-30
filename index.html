@@ -1190,7 +1190,7 @@ canvas{
 .uiart .urow{padding:11px 12px;margin-bottom:7px;}
 .uiart .ach-item,.uiart .ch-card{padding:11px 13px;}
 .uiart .ch-tick{font-size:0;}.uiart .ch-tick::after{content:'\2713';font:700 22px/1 Georgia,serif;color:#ffd257;}
-.uiart .ctg-two{background:#0d0807;box-shadow:0 12px 0 #0d0807;}
+
 .uiart #lcUpg .rbtn,.uiart #lcCodex .rbtn{width:100%;max-width:310px;min-height:58px;margin:0 auto;font-size:15px;}
 .uiart #ctgMoves .kb{font-size:.82em;}
 .uiart .stat-v{font:700 22px/1 'Cinzel',serif;}.uiart .stat-l{text-transform:none;margin-top:4px;}
@@ -1289,7 +1289,7 @@ canvas{
   .uiart #lcScreen .rbtns{width:500px;max-width:100%;flex-direction:row;gap:6px 10px;}.uiart #lcScreen .rbtns .rbtn{width:calc(50% - 5px);flex:none;}
   .uiart .rbtn{min-height:46px;}
   .uiart .st-card{width:min(700px,calc(100vw - 14px));padding:8px 14px 10px;}
-  .uiart .st-card img{max-height:62vh;max-width:36%;}.uiart .st-txt{width:60%;flex:none;min-width:0;max-width:none;box-sizing:border-box;}
+  .uiart .st-card img{max-height:62vh;max-width:36%;}
   .uiart #menu .menu-btns .mbtn{font-size:13px;min-height:32px;}
   .uiart #menu .mbtn-continue{min-height:46px;font-size:15px;}
   /* two columns where a list would scroll for a long way */
@@ -1329,16 +1329,28 @@ canvas{
 .uiart #menu nav a{color:#ffedc6!important;text-shadow:0 1px 2px #000,0 0 5px #000,0 0 10px #000;}
 .uiart #menu .ov-bg::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(6,0,2,.12),rgba(6,0,2,.28) 30%,rgba(6,0,2,.34) 70%,rgba(6,0,2,.72));}
 .uiart .pclose{top:2px;z-index:4;margin:2px -10px -46px 0;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;}
-/* scrolls and sign-in keep their main button in view the same way */
-.uiart .st-card{max-height:calc(100vh - 22px);max-height:calc(100dvh - 22px - env(safe-area-inset-top,0px) - var(--ovb));overflow-y:auto;overscroll-behavior:contain;padding-bottom:0;}
-.uiart .st-btns{position:sticky;bottom:0;z-index:2;margin:0 -14px;padding:8px 0 12px;background:linear-gradient(rgba(13,8,7,0),#0d0807 30%);}
-.uiart .st-card>*,.uiart .st-txt>*{flex-shrink:0;}
-/* centred by margins, so the top of a long scroll can always be reached */
-@media (orientation:landscape) and (max-height:560px){.uiart .st-card{align-items:flex-start;}.uiart .st-card>img,.uiart .st-card>.st-txt{margin-top:auto;margin-bottom:auto;}.uiart .st-card.codex>img{margin-top:0;}}
-.uiart .st-card.codex img{max-height:20vh;}
+/* story scenes and boss scrolls: the picture and the button keep their own room and only the words between them scroll, so no line ever passes behind Continue */
+.uiart{--sth:calc(100vh - 22px);}
+@supports (height:1dvh){.uiart{--sth:calc(100dvh - 22px - env(safe-area-inset-top,0px) - var(--ovb));}}
+.uiart .st-card{max-height:var(--sth);overflow:hidden;padding-bottom:0;}
+.uiart .st-card>img{flex:none;}
+.uiart .st-txt{flex:0 1 auto;min-width:0;min-height:0;width:100%;max-width:none;gap:0;}
+.uiart .st-kick{flex:none;}
+.uiart #stLines{flex:0 1 auto;min-height:0;width:100%;max-width:560px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;margin:4px 0 0;padding:4px 4px 16px;scrollbar-width:thin;scrollbar-color:#7a5a2c transparent;-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent);}
+.uiart .st-btns{flex:none;align-self:stretch;margin:0 -14px;padding:8px 14px 9px;border-top:1px solid #7a5a2c;}
+.uiart .st-card.codex img{max-height:clamp(80px,13vh,170px);}.uiart .st-card.codex{gap:9px;}.uiart .st-card.codex .st-txt{max-width:none;}
+.uiart .st-card.codex .st-line{font-size:15px;line-height:1.42;}
+@media (orientation:landscape) and (max-height:560px){
+  .uiart .st-card{align-items:stretch;}.uiart .st-card>img{align-self:center;}.uiart .st-card.codex>img{align-self:flex-start;}
+  .uiart .st-card .st-txt{flex:1 1 0;width:auto;justify-content:center;max-height:calc(var(--sth) - 47px);}
+  .uiart .st-card.codex{gap:22px;}.uiart #stLines{width:auto;align-self:stretch;max-width:none;}
+  .uiart .st-btns{margin:0;padding:7px 0 9px;justify-content:center;}
+}
+/* the CTG how to play buttons get the same strip */
+.uiart .ctg-two{bottom:0;margin:6px -14px 0;padding:8px 14px 10px;border-top:1px solid #7a5a2c;background:#0d0807;box-shadow:none;z-index:3;}
+@media (orientation:landscape) and (max-height:520px){.uiart #ctgHowP .ctg-two{margin:4px -18px 0;padding:6px 18px 8px;}.uiart #ctgHowP h2{margin:0 -18px 6px!important;}}
 .uiart #seasonBuyBtn{font-size:clamp(13px,3.8vw,16px);}
 .uiart .panel .set-row .mbtn{min-width:134px;}
-.uiart .st-card.codex .st-line{font-size:15px;line-height:1.42;}
 
 /* ── main menu, phone held upright: three buttons across, picture over word ── */
 @media (orientation:portrait) and (max-width:700px){
@@ -1420,7 +1432,7 @@ canvas{
   .uiart #menu .menu-btns .mbtn.mg-icon{justify-self:center;align-self:center;}
   .uiart #menu nav{margin-top:0!important;font-size:13px!important;letter-spacing:.02em!important;}
   .uiart #menu .bf-follow.on{display:flex;align-items:center;justify-content:center;gap:12px;margin:0!important;}.uiart #menu .bf-links{flex-wrap:nowrap;}.uiart #menu .bf-lbl{white-space:nowrap;margin:0;font-size:13px;letter-spacing:.02em;text-transform:none;color:#e6d6b4;}
-  .uiart .st-card.codex{width:640px;max-width:calc(100vw - 40px);}.uiart .st-card.codex .st-txt{max-width:560px;}
+  .uiart .st-card.codex{width:640px;max-width:calc(100vw - 40px);}
 }
 /* ── small upright phones ── */
 @media (orientation:portrait) and (max-width:700px) and (max-height:900px){
