@@ -1,0 +1,19 @@
+// Every comic page and the comics list: pictures load, no sideways scroll, nothing in the browser console, links lead
+// somewhere, and the counter accepts what each page sends. Usage: node comic-pages.js <repo> [outdir]
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const [,,R,O]=process.argv;let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log(c?'PASS':'FAIL',n,c||x===undefined?'':JSON.stringify(x));};
+const T={'.html':'text/html','.jpg':'image/jpeg','.svg':'image/svg+xml','.png':'image/png'};let hits=[];
+const file=u=>{let f=path.join(R,u==='/'?'index.html':u);return fs.existsSync(f)&&fs.statSync(f).isFile()?f:fs.existsSync(f+'.html')?f+'.html':null;};
+const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u==='/api/count'){let b='';q.on('data',d=>b+=d).on('end',()=>{hits.push(JSON.parse(b).k);r.writeHead(204);r.end();});return;}const f=file(u);r.writeHead(f?200:404,{'content-type':T[path.extname(f||'')]||'text/html'});r.end(f?fs.readFileSync(f):'');});
+const keys=eval(fs.readFileSync(R+'/netlify/functions/count.js','utf8').match(/const COMICS = new Set\((\[[^\]]*\])\)/)[1]);
+srv.listen(0,async()=>{const b=await chromium.launch(),U='http://localhost:'+srv.address().port;
+const pages=['comics','indigo-ronin-1','indigo-ronin-2','indigo-ronin-3','indigo-ronin-4','origins-1','the-eleven-gates'];
+for(const [tag,w,h] of [['phone',390,844],['small',320,568],['computer',1366,768]])for(const n of pages){hits=[];const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:tag==='phone'?2:1}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>{if(r.status()>=400)errs.push(r.status()+' '+r.url());});await p.route(u=>u.hostname!=='localhost',r=>r.abort());
+ await p.goto(U+'/'+n);await p.waitForTimeout(300);if(O&&(n==='the-eleven-gates'||n==='comics'))await p.screenshot({path:`${O}/${n}-${tag}.png`});
+ for(let y=0,H=await p.evaluate(()=>document.documentElement.scrollHeight);y<H;y+=h*.9){await p.evaluate(y=>scrollTo(0,y),y);await p.waitForTimeout(40);if(O&&n==='comics'&&y+h*1.9>=H)await p.screenshot({path:`${O}/${n}-${tag}-end.png`});}
+ await p.evaluate(()=>scrollTo(0,1e6));await p.waitForTimeout(900);if(O&&n==='the-eleven-gates')await p.screenshot({path:`${O}/${n}-${tag}-end.png`});
+ const a=await p.evaluate(()=>({img:[...document.images].filter(i=>!i.complete||!i.naturalWidth||Math.abs(i.naturalWidth/i.naturalHeight-i.width/i.height)>.02&&!i.closest('.card')||!i.alt).map(i=>i.src),n:document.images.length,wide:document.documentElement.scrollWidth-innerWidth,hidden:document.querySelectorAll('.rv:not(.in)').length,links:[...document.links].filter(l=>l.origin===location.origin).map(l=>l.pathname),title:document.title,can:document.querySelector('link[rel=canonical]')?.href,og:document.querySelector('meta[property="og:image"]')?.content}));
+ const dead=[...new Set(a.links)].filter(l=>!file(l));ok(`${tag} ${n}: ${a.n} pictures, links, no sideways scroll`,!a.img.length&&a.n&&a.wide<=0&&!a.hidden&&!dead.length&&!errs.length,{...a,links:0,dead,errs});
+ if(tag==='phone'){ok(`${n}: address and share picture`,a.can==='https://samuraivengeance.com/'+n&&file(new URL(a.og).pathname),a);if(n!=='comics')ok(`${n}: counted opened and finished`,hits.length===2&&hits.every(k=>keys.includes(k)),hits);}
+ await c.close();}
+const cs=fs.readFileSync(R+'/comics.html','utf8'),sm=fs.readFileSync(R+'/sitemap.xml','utf8'),nt=fs.readFileSync(R+'/netlify.toml','utf8');for(const n of pages.slice(1))ok(n+' is on the list, in the sitemap and redirects',cs.includes(`href="/${n}"`)&&sm.includes(`.com/${n}<`)&&nt.includes(`"/${n}.html"`));
+await b.close();srv.close();console.log(bad?'comic-pages FAIL '+bad:'comic-pages ALL PASS');process.exit(bad?1:0);});

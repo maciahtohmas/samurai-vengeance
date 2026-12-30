@@ -209,6 +209,12 @@
   force = true
 
 [[redirects]]
+  from = "/the-eleven-gates.html"
+  to = "/the-eleven-gates"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/champions.html"
   to = "/champions"
   status = 301

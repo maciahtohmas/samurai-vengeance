@@ -93,7 +93,7 @@ const ASSISTS = new Set(['hint', 'offer', 'easier', 'cleared', 'wind', 'retry'])
 // instructions), accepted, dismissed, put off, installed.
 const GIFTS = new Set(['claim']);
 const A2HS = new Set(['shown', 'ios', 'accepted', 'dismissed', 'later', 'installed']);
-const COMICS = new Set(['menu', 'i1', 'i2', 'i3', 'end1', 'end2', 'end3', 'o1', 'endo1', 'i4', 'end4']);
+const COMICS = new Set(['menu', 'i1', 'i2', 'i3', 'end1', 'end2', 'end3', 'o1', 'endo1', 'i4', 'end4','g1','endg1']);
 const FIGHTK = new Set(['todome_start','todome_ok','todome_fail','perfect','rise','lunge','grade_S','grade_A','grade_B','grade_C','shield']);
 const HINTK = new Set(['move','parry','punish','attack','jump'].flatMap(h => ['saw_' + h, 'did_' + h]).concat(['trainee', 'first_kill']));
 const STOREK = new Set(['prem','season','starter'].flatMap(o => ['open','tap','signin','paid'].map(st => o + '_' + st)));
@@ -386,7 +386,7 @@ function renderReport(days, trendDays, extraTop) {
         <tr><th>Install: yes / no / not now</th><td class="n">${backN[3]} / ${backN[4]} / ${backN[5]}</td></tr>
         <tr><th>Installed</th><td class="n">${backN[6]}</td></tr>
       </tbody></table>` : '';
-    const comicN = ['menu','i1','end1','i2','end2','i3','end3','o1','endo1','i4','end4'].map(k => g('comic_' + k));
+    const comicN = ['menu','i1','end1','i2','end2','i3','end3','o1','endo1','i4','end4','g1','endg1'].map(k => g('comic_' + k));
     const comicBlock = comicN.some(Boolean) ? `<h3>Comics</h3>
       <table class="walls"><tbody>
         <tr><th>Opened from the game menu</th><td class="n">${comicN[0]}</td></tr>
@@ -395,6 +395,7 @@ function renderReport(days, trendDays, extraTop) {
         <tr><th>Issue 3: opened / finished</th><td class="n">${comicN[5]} / ${comicN[6]}</td></tr>
         <tr><th>Issue 4: opened / finished</th><td class="n">${comicN[9]} / ${comicN[10]}</td></tr>
         <tr><th>Origins 1: opened / finished</th><td class="n">${comicN[7]} / ${comicN[8]}</td></tr>
+        <tr><th>The Eleven Gates: opened / finished</th><td class="n">${comicN[11]} / ${comicN[12]}</td></tr>
       </tbody></table>` : '';
     const fightBlock = ['todome_start','perfect','rise','lunge','grade_S','grade_A','grade_B','grade_C'].some(k => g('fight_' + k)) ? `<h3>Boss fights</h3>
       <table class="walls"><tbody>
