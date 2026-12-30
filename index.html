@@ -10778,6 +10778,7 @@ function _todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()
 function _giftLoad(){try{return JSON.parse(localStorage.getItem('sv5_gift')||'{}')||{};}catch(e){return {};}}
 function _giftSave(g){try{localStorage.setItem('sv5_gift',JSON.stringify(g));}catch(e){}}
 function _streakNow(){try{return (JSON.parse(localStorage.getItem('sv5_streak_data')||'{}')||{}).streak||1;}catch(e){return 1;}}
+function _streakSaved(){try{return (JSON.parse(localStorage.getItem('sv5_streak_data')||'{}')||{}).saved===new Date().toDateString();}catch(e){return false;}}
 function _giftAmount(streak){return Math.min(200,25+25*Math.max(1,streak));}
 function _giftEligible(){
   const g=_giftLoad(),t=_todayKey();
@@ -10801,8 +10802,9 @@ function _giftOffer(){
   if(typeof CRAZYGAMES_BUILD!=='undefined'&&CRAZYGAMES_BUILD)return;
   if(!_giftEligible())return;
   const st=_streakNow(),amt=_giftAmount(st);
-  document.getElementById('giftTitle').textContent=st>1?('Day '+st+' in a row'):'Welcome back';
+  document.getElementById('giftTitle').textContent=st>1?('Day '+st+(_streakSaved()?' streak':' in a row')):'Welcome back';
   let body='+'+amt+' coins for coming back today.';
+  if(_streakSaved())body+='<br>You missed a day, but your streak is safe.';
   if(!_dailyBossDefeated)body+='<br>Today’s Daily Boss is waiting in the menu.';
   body+='<br><span style="opacity:.75">Come back tomorrow for +'+_giftAmount(st+1)+'.</span>';
   document.getElementById('giftBody').innerHTML=body;
@@ -12253,7 +12255,7 @@ const ACHIEVEMENTS=[
   {id:'parry10',       icon:'🛡', name:'Iron Guard',         desc:'Successfully parry 10 attacks',            goal:10,  stat:'parries',   reward:150},
   {id:'parry100',      icon:'🪬', name:'Untouchable',        desc:'Successfully parry 100 attacks',           goal:100, stat:'parries',   reward:400},
   {id:'no_hit_boss',   icon:'💫', name:'Perfect Hunter',     desc:'Defeat a boss without taking damage',      goal:1,   stat:'bossNoHit', reward:500},
-  {id:'play_7days',    icon:'📅', name:'Devoted Warrior',    desc:'Play 7 days in a row',                     goal:7,   stat:'streak',    reward:350},
+  {id:'play_7days',    icon:'📅', name:'Devoted Warrior',    desc:'Reach a 7 day streak',                     goal:7,   stat:'streak',    reward:350},
   {id:'kills100',      icon:'⚔', name:'Centurion',          desc:'Kill 100 enemies',                          goal:100, stat:'kills',     reward:200},
   {id:'kills1000',     icon:'💀', name:'Thousand Blades',    desc:'Kill 1,000 enemies',                       goal:1000,stat:'kills',     reward:800},
 ];
@@ -13589,14 +13591,12 @@ function _updateStreak(){
   if(s.lastDay===today)return; // already counted today
   // By the calendar, not by 24 hours: a clock change makes a day 23 or 25 hours
   // long, and near midnight that broke a real streak.
-  const y=new Date();y.setHours(12);y.setDate(y.getDate()-1);const yesterday=y.toDateString();
-  if(s.lastDay===yesterday){
-    s.streak=(s.streak||1)+1;
-  } else if(s.lastDay&&s.lastDay!==yesterday){
-    s.streak=1; // streak broken
-  } else {
-    s.streak=1;
-  }
+  const ago=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);return d.toDateString();};
+  // One missed day is forgiven; the missed day itself does not count. Two in a
+  // row start the streak over.
+  const missed=s.lastDay===ago(2);
+  s.streak=missed||s.lastDay===ago(1)?(s.streak||1)+1:1;
+  s.saved=missed?today:'';
   s.lastDay=today;
   localStorage.setItem('sv5_streak_data',JSON.stringify(s));
   _achData['streak']=s.streak;

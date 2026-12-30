@@ -453,7 +453,9 @@ Choose a chapter to start from. Progress within chapters is still saved.|始め�
 Perfect Hunter|完全なる狩人|완벽한 사냥꾼
 Defeat a boss without taking damage|ダメージを受けずにボスを倒す|피해 없이 보스 처치
 Devoted Warrior|精進の武士|헌신적인 무사
-Play 7 days in a row|7日連続でプレイ|7일 연속 플레이
+Reach a 7 day streak|連続記録を7日まで伸ばす|연속 기록 7일 달성
+Today’s Daily Boss is waiting in the menu.|今日のデイリーボスがメニューで待っています。|오늘의 일일 보스가 메뉴에서 기다립니다.
+You missed a day, but your streak is safe.|1日休みましたが、連続記録は続いています。|하루 쉬었지만 연속 기록은 이어집니다.
 Centurion|百人斬り|백인 베기
 Kill 100 enemies|敵を100体倒す|적 100명 처치
 Thousand Blades|千人斬り|천인 베기
