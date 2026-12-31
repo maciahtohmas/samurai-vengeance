@@ -28,6 +28,9 @@ await p.evaluate(()=>startCtg());await p.waitForTimeout(700);
 const g=await p.evaluate(()=>({g:[hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,flameOwned,isPrem,diff,P.maxHp,P.hp,P.focus],s:gState,hp:enemies[0].maxHp,b:enemies[0].name,want:BOSSES[_ctgBoss()][0]}));
 ok('fixed gear, full health, empty Ki, right boss',JSON.stringify(g.g)===JSON.stringify([3,3,3,3,3,false,false,'normal',140,140,0])&&g.s==='playing'&&g.b===g.want&&g.hp===8000,g);
 const pz=await p.evaluate(async()=>{doPause();const a=_ctg.n;await new Promise(r=>setTimeout(r,500));const z=_ctg.n;const c=hpLvl;buyUpg('hp');doPause();await new Promise(r=>setTimeout(r,500));return[a===z,_ctg.n>z,hpLvl===c];});ok('clock stops on pause, no upgrades mid-run',pz.every(Boolean),pz);
+// Potions: refused in the challenge with a message, playing or paused, and normal everywhere else.
+const po=await p.evaluate(()=>{const el=document.getElementById('notif'),r=[];P.hp=40;const c=coins;for(const pause of [false,true]){if(pause)doPause();el.textContent='';el.style.display='none';buyPotion();r.push(P.hp===40&&coins===c&&el.style.display==='block'&&el.textContent);if(pause)doPause();}P.hp=P.maxHp;return r;});
+ok('no potions in the challenge, and it says so',po.every(x=>x==='No potions in the challenge.'),po);
 await p.evaluate(()=>{P.inv=1e9;});await p.waitForTimeout(900);await shot(p,'3-fight');
 const win=async n=>{await p.evaluate(n=>{_ctg.n=n;const e=enemies[0];onParry();ST.kills+=50;coins+=99;combo=80;_tickStats();_todomeStart(e);_todome.ready=0;for(const k of _todome.seq.slice())_todomeInput(k);},n);
  for(let i=0;i<40&&!await on(p,'ctgP');i++)await p.waitForTimeout(250);};
@@ -54,4 +57,5 @@ const mid=await p.evaluate(async()=>{closeP('ctgP');startCtg();const f=_fb.getDo
 ok('account loading mid-run keeps the real save',!mid[0]&&mid[1]===500&&mid[2]===5&&mid[3]==='menu'&&mid[4]!==10,mid);
 ok('normal play still saves',await p.evaluate(()=>{coins=777;saveData();return JSON.parse(localStorage.sv5).coins===777;}));
 await p.evaluate(()=>{startDailyBoss();});await p.waitForTimeout(300);ok('Daily Boss still starts',await p.evaluate(()=>_inDailyBossRun&&hpLvl===5));
+const pn=await p.evaluate(()=>{coins=500;P.hp=P.maxHp*.2;const h=P.hp;buyPotion();return[P.hp-h,P.maxHp*.5,coins,JSON.parse(localStorage.sv5).coins];});ok('potions still work outside the challenge',Math.abs(pn[0]-pn[1])<1&&pn[2]===420&&pn[3]===420,pn);
 console.log('this week:',wk.name,'errors:',errs);console.log(bad||errs.length?'FAIL':'ALL PASS');await b.close();srv.close();});

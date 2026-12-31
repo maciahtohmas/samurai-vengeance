@@ -12430,6 +12430,7 @@ function _upgLabel(key){ const lvl={hp:hpLvl,dmg:dmgLvl,spr:sprLvl,dsh:dshLvl,pr
 // ══════════════════════════════════════════════════
 const POTION_COST = 80;
 function buyPotion(){
+  if(_ctg.on){notif('No potions in the challenge.');return;}   // same rules for everyone on the board
   if(gState!=='playing'&&gState!=='lvlcmp'&&gState!=='menu'){notif('Only usable during play');return;}
   if(coins < POTION_COST){notif('Not enough coins — need 🪙 '+POTION_COST);return;}
   if(P.hp>=P.maxHp){notif('HP is already full!');return;}

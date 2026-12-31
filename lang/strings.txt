@@ -531,6 +531,7 @@ This one does not count.|この記録は対象外です。|이 기록은 인정�
 The week ended during your fight, so this one does not count.|戦闘中に週が替わったため、この記録は対象外です。|전투 중에 한 주가 끝나 이 기록은 인정되지 않습니다.
 Your first time this week.|今週最初の記録です。|이번 주 첫 기록입니다.
 Everyone uses the same gear in the challenge.|チャレンジでは全員が同じ装備を使います。|챌린지에서는 모두 같은 장비를 사용합니다.
+No potions in the challenge.|チャレンジでは薬を使えません。|챌린지에서는 물약을 사용할 수 없습니다.
 The tutorial is in the main menu.|チュートリアルはメインメニューにあります。|튜토리얼은 메인 메뉴에 있습니다.
 Your account finished loading, so that run was stopped. Fight again when ready.|アカウントの読み込みが完了したため、戦闘を中止しました。準備ができたらもう一度戦おう。|계정을 모두 불러와서 전투를 중단했습니다. 준비되면 다시 싸우세요.
 The fastest win tops the board.|最速で倒した人が1位。|가장 빨리 이긴 사람이 1위.
