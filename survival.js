@@ -20,7 +20,7 @@ const SV_RULES={
   pairFrom:20,pairHp:.7,                       // from here a boss wave has two, each with this share of a boss's health:
                                                // the one from last time first, the new one when he falls
   joinFrom:25,joinHp:.6,joinCrowd:.5,          // from here waves 25, 35, 45 ... have a boss inside half a crowd
-  rest:5,                                      // seconds counted down between waves
+  rest:3,                                      // seconds counted down between waves
   // How many may be on screen at once. The rest run in as others fall. Kept
   // low because phones are where people play: a normal stage has up to 12.
   room:{tall:6,wide:8},

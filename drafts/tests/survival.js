@@ -55,7 +55,7 @@ ok('a hit buys a moment where nothing else lands',g.inv>30||g.lost===0,g);
 g=await p.evaluate(()=>{combo=25;comboT=130;__clear();const a=combo;const w=_sv().w;let n=0;while(_sv().w===w&&n++<400)__go(1);__go(20);return[a,combo,_sv().w-w];});ok('the combo waits for the next wave',g[0]===25&&g[1]===25&&g[2]===1,g);
 
 g=await p.evaluate(()=>{P.hp=50;__clear();const r={hp:P.hp,seen:[],w:_sv().w},el=document.getElementById('svCount');let n=0;while(_sv().w===r.w&&n++<400){__go(1);const t=el.style.display==='none'?'':svcN.textContent;if(t!==r.seen[r.seen.length-1])r.seen.push(t);}r.n=n;r.word=[svcW.textContent,svcH.textContent];return r;});
-ok('a 5 second count between waves, with the health you got back',g.seen.filter(Boolean).join()==='5,4,3,2,1'&&g.seen[g.seen.length-1]===''&&g.n>=295&&g.n<=305&&g.word[0]==='WAVE '+(g.w+1)&&g.hp===50+160*.12&&g.word[1]==='+19 health',g);
+ok('a 3 second count between waves, with the health you got back',g.seen.filter(Boolean).join()==='3,2,1'&&g.seen[g.seen.length-1]===''&&g.n>=175&&g.n<=185&&g.word[0]==='WAVE '+(g.w+1)&&g.hp===50+160*.12&&g.word[1]==='+19 health',g);
 
 // 5. pause and shop
 g=await p.evaluate(()=>{doPause();const a=JSON.stringify([enemies.map(e=>e.x),_sv().wait]);__go(60);const c=[coins,hpLvl,P.hp];P.hp=50;buyUpg('hp');buyTech('wind');buyPotion();const d=[coins,hpLvl,P.hp];doPause();return{still:a===JSON.stringify([enemies.map(e=>e.x),_sv().wait]),c,d};});
