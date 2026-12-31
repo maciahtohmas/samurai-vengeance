@@ -16,7 +16,11 @@ const SV_RULES={
   double:4,                                    // waves 1 to 4 double: 2, 4, 8, 16
   more:2,                                      // then this many more each wave
   most:60,                                     // never more than this in one wave
-  bossEvery:10,                                // one boss on his own, in roster order
+  bossEvery:10,                                // wave 10: one boss on his own
+  pairFrom:20,pairHp:.7,                       // from here a boss wave has two, each with this share of a boss's health:
+                                               // the one from last time first, the new one when he falls
+  joinFrom:25,joinHp:.6,joinCrowd:.5,          // from here waves 25, 35, 45 ... have a boss inside half a crowd
+  rest:5,                                      // seconds counted down between waves
   // How many may be on screen at once. The rest run in as others fall. Kept
   // low because phones are where people play: a normal stage has up to 12.
   room:{tall:6,wide:8},
@@ -58,18 +62,27 @@ const SV_RULES={
 
   // ── Waves ──
   const isBoss=w=>w%R.bossEvery===0;
-  const count=w=>isBoss(w)?1:w<=R.double?2**w:Math.min(R.most,2**R.double+(w-R.double)*R.more);
+  const joins=w=>w>=R.joinFrom&&w%R.bossEvery===R.bossEvery/2;
+  // Who comes, as places in the roster. A boss who joins a crowd is the one from the boss wave before.
+  function bosses(w){
+    const at=n=>((Math.floor(n/R.bossEvery)-1)%BOSSES.length+BOSSES.length)%BOSSES.length;
+    return isBoss(w)?(w>=R.pairFrom?[at(w-R.bossEvery),at(w)]:[at(w)]):joins(w)?[at(w)]:[];
+  }
+  const count=w=>w<=R.double?2**w:Math.round(Math.min(R.most,2**R.double+(w-R.double)*R.more)*(joins(w)?R.joinCrowd:1));
   function kinds(w){
-    if(isBoss(w))return ['boss'];
+    if(isBoss(w))return bosses(w).map(()=>'boss');
     const out=[],n=count(w);
     for(let i=0;i<n;i++){
       const r=Math.random(),tengu=w<7?0:Math.min(.16,.08+.004*w),archer=w<3?0:Math.min(.28,.14+.006*w),shield=w<5?0:Math.min(.3,.12+.007*w);
       out.push(r<tengu?'tengu':r<tengu+archer?'archer':r<tengu+archer+shield?'shield':'grunt');
     }
     out[0]='grunt';
+    if(joins(w))out.splice(Math.floor(n/4),0,'boss');
     return out;
   }
-  function room(){return Math.max(4,(VW<700?R.room.tall:R.room.wide)-(_lowFx?2:0));}
+  const bossUp=()=>enemies.some(e=>e.isBoss);
+  // A boss takes the room of three.
+  function room(){return Math.max(4,(VW<700?R.room.tall:R.room.wide)-(_lowFx?2:0))-(bossUp()?2:0);}
 
   // One open field and three ledges, worked out from the screen alone, so a
   // turned phone gets the same field laid out for its new shape.
@@ -104,9 +117,12 @@ const SV_RULES={
   function spawn(type){
     const w=S.w,GY=_groundY,sp=R.speed(w)*(.85+Math.random()*.3),hp=R.hp(w);
     if(type==='boss'){
-      const bi=S.bi,bn=BOSSES[bi],bh=R.bossHp(w),x=P.x+P.w/2<VW/2?Math.max(120,VW-180):Math.min(80,VW*.1);
+      const bi=S.bs[S.bn++],bn=BOSSES[bi],bh=Math.round(R.bossHp(w)*(joins(w)?R.joinHp:S.bs.length>1?R.pairHp:1)),x=P.x+P.w/2<VW/2?Math.max(120,VW-180):Math.min(80,VW*.1);
       enemies.push({x,y:-160,w:100,h:110,vx:2+Math.min(1,w/100),hp:bh,maxHp:bh,patMin:Math.min(80,VW*.1),patMax:Math.max(120,VW-180),face:1,
         isBoss:true,an:0,phase:1,shotT:65,name:bn[0],type:'boss',_svDrop:DROP});
+      try{useBossAtlas(bi);}catch(e){}
+      if(S.bn>1)_banner={text:'WAVE '+w,sub:bn[0],t:0,sv:1};     // in a crowd it would hide the fight
+      if(S.bn>1||joins(w))try{sfx.roar();}catch(e){}
       return;
     }
     // From whichever side has fewer, and never right on top of the player.
@@ -140,23 +156,33 @@ const SV_RULES={
   // Iron Oni's own stage. Never below 4, where the game still holds a new
   // player's hand.
   function begin(w){
-    S.w=w;S.bi=isBoss(w)?(w/R.bossEvery-1)%BOSSES.length:-1;
+    S.w=w;S.bs=bosses(w);S.bn=0;tell(null);
     const season=_season();lvl=Math.max(4,(w-1)%100+1);if(_season()!==season)initSakura();
     DIFF.sv={spd:R.speed(w),ss:0,eHp:R.hp(w),eHs:0,dmg:R.dmg(w),pSpd:R.arrow(w)};diff='sv';
     S.q=kinds(w);S.wait=isBoss(w)?50:28;S.gap=0;
-    const next=Math.ceil(w/R.bossEvery)*R.bossEvery;      // his pictures, a little ahead of time
-    if(next-w<=3){const bi=(next/R.bossEvery-1)%BOSSES.length;try{useBossAtlas(bi);_cutWant('blades');_cutWant('aizumi');_cutWant('boss'+bi);}catch(e){}}
-    _banner={text:'WAVE '+w,sub:isBoss(w)?BOSSES[S.bi][0]:w===1?'Stay alive.':S.was&&w===S.was+1?'Past this is a new best.':'',t:0,sv:1};
+    // Their pictures, a little ahead of time: the last one asked for is the first to come.
+    for(let n=w+3;n>=w;n--)for(const bi of bosses(n).reverse())try{useBossAtlas(bi);_cutWant('blades');_cutWant('aizumi');_cutWant('boss'+bi);}catch(e){}
+    _banner={text:'WAVE '+w,sub:S.bs.length?BOSSES[S.bs[0]][0]:w===1?'Stay alive.':S.was&&w===S.was+1?'Past this is a new best.':'',t:0,sv:1};
     if(isBoss(w))try{sfx.roar();}catch(e){}
     hud();
   }
   function cleared(){
     S.done=S.w;record(S);
-    const boss=S.bi>=0,h=Math.min(P.maxHp-P.hp,P.maxHp*(boss?R.bossHeal:R.heal));
+    const boss=S.bs.length>0,h=Math.min(P.maxHp-P.hp,P.maxHp*(boss?R.bossHeal:R.heal));
     if(h>=1){P.hp+=h;addFloat(P.x+P.w/2,P.y-14,'+'+Math.round(h),'#4ade80');spawnP(P.x+P.w/2,P.y+P.h/2,'#4ade80',8);}
     if(boss)_updateBossBar(null);
-    S.hp=P.hp;S.gap=boss?150:80;try{sfx.lvl();}catch(e){}
+    S.hp=P.hp;S.gap=60*R.rest;S.got=Math.round(h);try{sfx.lvl();}catch(e){}
     updateHUD();
+  }
+  // The count between waves: which one is next, the seconds, and the health you got back.
+  function tell(sec){
+    const el=$('svCount');if(!el)return;
+    if(sec===null){el.style.display='none';el._s=null;return;}
+    if(el._s===sec)return;
+    el._s=sec;const bs=bosses(S.w+1);
+    $('svcW').textContent='WAVE '+(S.w+1);$('svcB').textContent=bs.length?BOSSES[bs[0]][0]:'';
+    $('svcN').textContent=sec;$('svcH').textContent=S.got>=1?'+'+S.got+' health':'';el.style.display='block';
+    if(sec<=3)try{sfx.step();}catch(e){}
   }
 
   // ── Every game step ──
@@ -199,9 +225,10 @@ const SV_RULES={
     });
     if(!seen&&comboT>0)comboT=Math.max(comboT,90);  // the chain waits while there is nobody to hit
 
-    if(S.gap>0){if(--S.gap===0)begin(S.w+1);}
+    if(S.gap>0){if(--S.gap===0)begin(S.w+1);else tell(Math.ceil(S.gap/60));}
     else if(S.q.length){
-      if(--S.wait<=0&&enemies.length<room()){spawn(S.q.shift());S.wait=S.w<3?26:Math.max(9,20-S.w*.4);}
+      if(S.q[0]==='boss'&&bossUp())S.wait=70;                 // one at a time
+      else if(--S.wait<=0&&enemies.length<room()){spawn(S.q.shift());S.wait=S.w<3?26:Math.max(9,20-S.w*.4);}
     }else if(!enemies.length)cleared();
     hud();
   }
@@ -221,7 +248,7 @@ const SV_RULES={
     _ctgSwap();
     // The challenge hands everyone the same gear. Survival is fought with your own.
     ({hpLvl,dmgLvl,sprLvl,dshLvl,pryLvl,techLv,techOn,isPrem,_hasSeason}=_ctgHold);
-    S={w:0,done:0,k:0,c:0,q:[],gap:0,wait:0,bi:-1,hp:0,was:best().w,test:from>1,cut:Object.assign({},_bossCutSeen)};
+    S={w:0,done:0,k:0,c:0,q:[],gap:0,wait:0,bs:[],bn:0,got:0,hp:0,was:best().w,test:from>1,cut:Object.assign({},_bossCutSeen)};
     _resetRunUI();
     // As for the Daily Boss: no tutorial help inside a scored fight.
     _hintsSafe=false;_hintsOn=false;_hintCur=null;_hintTrainee=null;_hintFlashT=0;_slowT=0;_tutPending=false;
@@ -247,7 +274,7 @@ const SV_RULES={
     updateHUD();
   }
   function fell(){
-    const r=_ctg;S.k=_stageKills;record(S);
+    const r=_ctg;S.k=_stageKills;record(S);tell(null);
     P.hp=0;gState='gameover';sfx.die();_buzz(220);P.comboStep=0;P.comboWindow=0;P.punishT=0;P.atk=false;P.parry=false;_banner=null;
     _deathAt=performance.now();updateHUD();
     const s=S;
@@ -258,7 +285,7 @@ const SV_RULES={
     },DEATH_MS+140);
   }
   function leave(gone){
-    const s=S;S=null;record(s);
+    const s=S;tell(null);S=null;record(s);
     ctgOut(false);
     delete DIFF.sv;for(const k in _bossCutSeen)delete _bossCutSeen[k];Object.assign(_bossCutSeen,s.cut);
     _banner=null;_inkFX=null;P.inv=0;_updateBossBar(null);
@@ -316,18 +343,24 @@ const SV_RULES={
   const css=document.createElement('style');
   css.textContent=`#svStage{display:none}.sv-on #svStage{display:block}.sv-on .stage-line:not(#svStage),.sv-on #pauseDojo{display:none!important}
 #svStage{color:#f0dcae;font-size:13px;letter-spacing:.12em;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap}#svStage b{font:700 17px/1 Cinzel,Georgia,serif;letter-spacing:0;color:#ffd257;font-variant-numeric:tabular-nums}
+#svCount{display:none;position:absolute;left:0;right:0;top:26vh;text-align:center;pointer-events:none;color:#f0dcae;font:700 19px/1.25 Cinzel,Georgia,serif;text-shadow:0 2px 5px #000,0 0 3px #000}
+#svcB{display:block;color:#ff9a86}#svcB:empty{display:none}#svcN{display:block;font-size:64px;line-height:1.05;color:#ffd257;font-variant-numeric:tabular-nums}#svcH{color:#6ee79a;font-size:22px}
 #menu .menu-btns #svBtn .mi{background-image:url(bg/menu-icons2.webp)}
 #svRes{display:flex;gap:6px;margin:0 0 10px}#svRes .lc-tile{flex:1 1 0;min-width:0}
 #svNew{margin:0 0 8px;font:700 20px/1.2 Cinzel,Georgia,serif;color:#ffd257;text-align:center}
 #svCoins,#svBest{font-size:14px;line-height:1.4;color:#ffd777;text-align:center;margin:0 0 10px}#svBest{margin:2px 0 6px;color:#e6d6b4}#svBest:empty{display:none}
 #svP .panel{text-align:center}#ctgHowP.sv .panel>p{display:none}
 .uiart #menu.sv-tight .menu-btns #signInBtn{grid-column:span 1;flex-direction:column;gap:0;padding:1px!important;font-size:12px!important;line-height:1.03;white-space:normal!important;overflow-wrap:anywhere}.uiart #menu.sv-tight .menu-btns #signInBtn .mi{width:17px;height:17px}
-@media (orientation:landscape) and (max-height:520px){#svP .panel{max-width:min(560px,calc(100vw - 20px))}#svP .sv-two{display:flex;gap:8px}#svP .sv-two .rbtn{flex:1 1 0}}`;
+@media (orientation:landscape) and (max-height:520px){#svP .panel{max-width:min(560px,calc(100vw - 20px))}#svP .sv-two{display:flex;gap:8px}#svP .sv-two .rbtn{flex:1 1 0}#svCount{top:19vh}#svcN{font-size:52px}}`;
   document.head.append(css);
 
   const line=document.createElement('div');line.className='stage-line';line.id='svStage';
   line.innerHTML='<span>WAVE</span> <b id="svW">1</b> &nbsp;·&nbsp; <span>FOES</span> <b id="svN">0</b>';
   document.querySelector('#hud .stage-line').after(line);
+
+  const cnt=document.createElement('div');cnt.id='svCount';
+  cnt.innerHTML='<span id="svcW"></span><span id="svcB"></span><span id="svcN"></span><span id="svcH"></span>';
+  $('hud').append(cnt);
 
   const btn=document.createElement('button');btn.className='mbtn';btn.id='svBtn';btn.style.pointerEvents='auto';
   btn.innerHTML='<span class="mi" style="--i:2;--r:0"></span>Survival';btn.onclick=()=>openSurvival();

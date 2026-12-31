@@ -17,7 +17,7 @@ const open=async(vp,save,q='')=>{const c=await b.newContext({viewport:vp,hasTouc
  await p.evaluate(()=>{enterGame('tap');if(gState==='playing')goMenu();for(const o of [...document.querySelectorAll('.ov.active')])if(o.id!=='menu')o.classList.remove('active');});await p.waitForTimeout(300);
  // Run the game by hand, so a slow computer gets the same fight as a fast one.
  await p.evaluate(()=>{window.__go=n=>{for(let i=0;i<n;i++)update();};
-  window.__clear=()=>{let n=0;while(n++<4000&&(_sv().q.length||enemies.length)){P.inv=1e4;__go(1);if(enemies.length){enemies.forEach(e=>{e.hp=0;dropCoins(e);});enemies=enemies[0].isBoss?[]:_reap(enemies);}}__go(1);P.inv=0;};
+  window.__clear=()=>{let n=0;while(n++<4000&&(_sv().q.length||enemies.length)){P.inv=1e4;__go(1);if(enemies.length){enemies.forEach(e=>{e.hp=0;dropCoins(e);});enemies=_reap(enemies.filter(e=>!e.isBoss));}}__go(1);P.inv=0;};
   window.__next=()=>{const w=_sv().w;let n=0;while(_sv().w===w&&n++<400){P.inv=5;__go(1);}P.inv=0;};});
  return p;};
 const shot=(p,n)=>out?p.screenshot({path:out+'/'+n+'.jpg',type:'jpeg',quality:82}):0;
@@ -48,11 +48,14 @@ g=await p.evaluate(()=>{let mx=0,out=0;for(let i=0;i<900;i++){P.inv=1e4;__go(1);
 ok('never more on screen than the limit',g.mx===g.room,g);ok('nobody stays outside, swordsmen close in',g.out===0&&g.near,g);await shot(p,'4-wave12');
 g=await p.evaluate(()=>{P.x=ledges[3].x+ledges[3].w/2-15;P.y=ledges[3].y-P.h;P.vy=0;P.inv=0;let hurt=0;for(let i=0;i<1500;i++){const h=P.hp;__go(1);if(P.hp<h)hurt++;P.hp=P.maxHp;}return{hurt,y:P.y};});
 ok('standing on the top ledge is no hiding place',g.hurt>=2,g);
-g=await p.evaluate(()=>{P.hp=P.maxHp;P.inv=0;const h=P.hp;enemies.forEach(e=>{if(e.type==='grunt'||e.type==='shield'){e.x=P.x;e.hop=null;e.y=P.y+P.h-e.h;e.atkCD=0;e._in=false;}});__go(3);const lost=h-P.hp;const one=R=>R;return{lost,dmg:DIFF.sv.dmg,inv:P.inv,n:enemies.length};});
+g=await p.evaluate(()=>{P.hp=P.maxHp;P.inv=5;__go(1);P.inv=0;const h=P.hp;enemies.forEach(e=>{if(e.type==='grunt'||e.type==='shield'){e.x=P.x;e.hop=null;e.y=P.y+P.h-e.h;e.atkCD=0;e._in=false;}});__go(3);const lost=h-P.hp;const one=R=>R;return{lost,dmg:DIFF.sv.dmg,inv:P.inv,n:enemies.length};});
 ok('a hit buys a moment where nothing else lands',g.inv>30||g.lost===0,g);
 
 // 4. combo between waves
 g=await p.evaluate(()=>{combo=25;comboT=130;__clear();const a=combo;const w=_sv().w;let n=0;while(_sv().w===w&&n++<400)__go(1);__go(20);return[a,combo,_sv().w-w];});ok('the combo waits for the next wave',g[0]===25&&g[1]===25&&g[2]===1,g);
+
+g=await p.evaluate(()=>{P.hp=50;__clear();const r={hp:P.hp,seen:[],w:_sv().w},el=document.getElementById('svCount');let n=0;while(_sv().w===r.w&&n++<400){__go(1);const t=el.style.display==='none'?'':svcN.textContent;if(t!==r.seen[r.seen.length-1])r.seen.push(t);}r.n=n;r.word=[svcW.textContent,svcH.textContent];return r;});
+ok('a 5 second count between waves, with the health you got back',g.seen.filter(Boolean).join()==='5,4,3,2,1'&&g.seen[g.seen.length-1]===''&&g.n>=295&&g.n<=305&&g.word[0]==='WAVE '+(g.w+1)&&g.hp===50+160*.12&&g.word[1]==='+19 health',g);
 
 // 5. pause and shop
 g=await p.evaluate(()=>{doPause();const a=JSON.stringify([enemies.map(e=>e.x),_sv().wait]);__go(60);const c=[coins,hpLvl,P.hp];P.hp=50;buyUpg('hp');buyTech('wind');buyPotion();const d=[coins,hpLvl,P.hp];doPause();return{still:a===JSON.stringify([enemies.map(e=>e.x),_sv().wait]),c,d};});
@@ -61,15 +64,15 @@ ok('pause stops it, and nothing can be bought in a run',g.still&&g.c[0]===g.d[0]
 // 6. fall
 await p.evaluate(()=>{P.inv=0;P.hp=0;});await p.waitForTimeout(1700);
 g=await p.evaluate(()=>({t:svRes.textContent,n:svNew.textContent,c:svCoins.textContent,go:document.getElementById('svFight').textContent,best:JSON.parse(localStorage.getItem('sv5_survival')),gs:gState,on:document.documentElement.classList.contains('sv-on')}));
-ok('the result: 12 waves, a new best, coins for them, Try again',await on(p,'svP')&&/^12Waves survived\d+Kills×25Best combo$/.test(g.t)&&g.n==='New best!'&&g.c==='+120 coins for new waves'&&g.go==='Try again'&&g.best.w===12&&g.best.paid===12&&g.gs==='menu'&&!g.on,g);await shot(p,'5-result');
-let a=await snap();ok('own save untouched by it, but for the coins',a.all===before.all,[before.all,a.all]);ok('coins went up by 10 a wave, and were saved',a.coins===before.coins+120&&a.saved===a.coins,a.coins);
+ok('the result: 13 waves, a new best, coins for them, Try again',await on(p,'svP')&&/^13Waves survived\d+Kills×25Best combo$/.test(g.t)&&g.n==='New best!'&&g.c==='+130 coins for new waves'&&g.go==='Try again'&&g.best.w===13&&g.best.paid===13&&g.gs==='menu'&&!g.on,g);await shot(p,'5-result');
+let a=await snap();ok('own save untouched by it, but for the coins',a.all===before.all,[before.all,a.all]);ok('coins went up by 10 a wave, and were saved',a.coins===before.coins+130&&a.saved===a.coins,a.coins);
 ok('nothing counted as a stage, a death or a fight',!/s_won|"death"|todome|s_start/.test(await p.evaluate(()=>{_ctFlush();return __sent.join();})));
 
 // 7. the same waves again pay nothing; quitting keeps the record
 await p.evaluate(()=>{document.getElementById('svFight').click();for(let i=0;i<3;i++){__clear();__next();}P.inv=0;P.hp=0;});await p.waitForTimeout(1700);
-a=await snap();ok('the same waves again pay nothing',a.coins===before.coins+120&&await p.evaluate(()=>svNew.style.display==='none'&&svCoins.style.display==='none'),a.coins);
+a=await snap();ok('the same waves again pay nothing',a.coins===before.coins+130&&await p.evaluate(()=>svNew.style.display==='none'&&svCoins.style.display==='none'),a.coins);
 await p.evaluate(()=>{const b=JSON.parse(localStorage.getItem('sv5_survival'));b.w=b.paid=1;localStorage.setItem('sv5_survival',JSON.stringify(b));document.getElementById('svFight').click();for(let i=0;i<3;i++){__clear();__next();}doPause();goMenu();});
-a=await snap();g=await p.evaluate(()=>JSON.parse(localStorage.getItem('sv5_survival')));ok('quitting keeps the waves you beat and the save',a.all===before.all&&g.w===3&&g.paid===3&&a.coins===before.coins+140,[g,a.coins]);
+a=await snap();g=await p.evaluate(()=>JSON.parse(localStorage.getItem('sv5_survival')));ok('quitting keeps the waves you beat and the save',a.all===before.all&&g.w===3&&g.paid===3&&a.coins===before.coins+150,[g,a.coins]);
 
 // 8. a boss, beaten with the finisher, and the run goes on
 await p.evaluate(()=>{closeP('svP');svStart(10);for(let i=0;i<240;i++){P.inv=1e4;__go(1);}});await shot(p,'6-boss');
@@ -77,6 +80,17 @@ g=await p.evaluate(()=>{const e=enemies[0],name=e.name,stand=Math.abs(e.y+e.h-_g
 ok('the boss lands, falls to the finisher and wave 11 comes',g.name==='Iron Oni'&&g.stand&&g.w===11&&g.gs==='playing'&&!g.fin&&g.bar==='none',g);ok('no lasting shield from the finisher, and half the health back',g.inv<100&&g.hp>=60+79,g);
 await p.evaluate(()=>{P.inv=0;P.hp=0;});await p.waitForTimeout(1700);
 g=await p.evaluate(()=>[svNew.textContent,JSON.parse(localStorage.getItem('sv5_survival')).w]);ok('a run started further on (testing) is not a record',/does not count/.test(g[0])&&g[1]===3,g);
+
+// 8b. later on: a boss inside a crowd, and two on a boss wave, never both at once
+const fell=()=>{const e=enemies.find(e=>e.isBoss);e.hp=1;_todomeStart(e);_todome.ready=0;for(const k of _todome.seq.slice())_todomeInput(k);let n=0;while(enemies.includes(e)&&n++<900){tStop=_pStop=0;P.hp=P.maxHp;__go(1);}return n<900;};
+const late=async w=>{await p.evaluate(()=>closeP('svP'));return p.evaluate(({w,f})=>{const fell=eval('('+f+')');svStart(w);const q=_sv().q.slice(),r={q:q.length,bosses:q.filter(x=>x==='boss').length,names:[],most:0,crowd:0};let n=0;
+  while(_sv().w===w&&n++<9000){tStop=_pStop=0;P.inv=Math.max(P.inv,5);P.hp=P.maxHp;__go(1);const b=enemies.filter(e=>e.isBoss);r.most=Math.max(r.most,b.length);
+   if(b.length&&!b[0]._svDrop&&b[0].y+b[0].h>=_groundY-2){r.names.push(b[0].name);r.crowd=Math.max(r.crowd,enemies.length-1);for(let i=0;i<200;i++){P.inv=1e4;__go(1);r.crowd=Math.max(r.crowd,enemies.length-1);}r.ok=fell();P.inv=0;}
+   else if(!b.length&&enemies.length){enemies.forEach(e=>{e.hp=0;dropCoins(e);});enemies=_reap(enemies);}}
+  __go(5);r.w=_sv()&&_sv().w;r.gs=gState;r.inv=P.inv;goMenu();return r;},{w,f:fell.toString()});};
+g=await late(25);ok('wave 25: half a crowd with one boss in it',g.q===30&&g.bosses===1&&g.names.length===1&&g.crowd>=2&&g.most===1&&g.w===26&&g.gs==='playing'&&g.inv<100,g);
+g=await late(20);ok('wave 20: two bosses, one after the other',g.q===2&&g.names.join()==='Iron Oni,Shadow Twin'&&g.most===1&&g.w===21&&g.gs==='playing',g);
+g=await late(110);ok('wave 110: the roster goes round',g.names.join()==='Death Itself,Iron Oni'&&g.w===111,g);
 
 // 9. an account that finishes loading mid-run
 g=await p.evaluate(async()=>{const D={},W=[];_fbReady=_fbDbReady=true;_db={};_user={uid:'me',displayName:'Me',metadata:{}};_guest=false;
