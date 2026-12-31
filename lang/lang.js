@@ -50,6 +50,10 @@
     [/^Your best this week: ([\d:.]+)$/,j('今週の自己ベスト：$1','이번 주 최고 기록: $1')],
     [/^New best\. Your old best was ([\d:.]+)\.$/,j('自己ベスト更新！これまでの記録は$1。','최고 기록 경신! 이전 기록은 $1.')],
     [/^Your best is ([\d:.]+)\.$/,j('自己ベストは$1。','최고 기록은 $1.')],
+    // Survival
+    [/^WAVE (\d+)$/,j('ウェーブ$1','웨이브 $1')],
+    [/^\+(\d+) coins for new waves$/,j('新しいウェーブ達成 +$1コイン','새 웨이브 달성 +$1코인')],
+    [/^Your best: (\d+) waves? · (\d+) kills · ×(\d+) combo$/,j('自己ベスト：ウェーブ$1・撃破$2・コンボ×$3','최고 기록: 웨이브 $1 · 처치 $2 · 콤보 ×$3')],
     [/^(.+) had (\d+)% health left\. Try again as often as you like\.$/,j('$1の残り体力は$2%。何度でも挑戦できる。','$1의 남은 체력은 $2%. 몇 번이든 다시 도전할 수 있다.')]
   ].forEach(x=>P.push(x));
   const norm=s=>s.replace(/\s+/g,' ').replace(/[\u2018\u2019]/g,"'").trim();

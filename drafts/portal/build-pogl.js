@@ -19,6 +19,9 @@ s=s.replace(/<html([^>]*)>/,'<html$1 data-pogl-room="auto">');
 const face=(f,w,file)=>`@font-face{font-family:'${f}';font-weight:${w};font-display:swap;src:url(fonts/${file}.woff2) format('woff2')}`;
 const fonts=[['Cinzel',400,'cinzel-latin-400-normal'],['Cinzel',700,'cinzel-latin-700-normal'],['Cinzel',900,'cinzel-latin-900-normal'],['Cinzel Decorative','700 900','cinzel-decorative-latin-700-normal'],['Kaushan Script',400,'kaushan-script-latin-400-normal']];
 
+// Survival is one extra script, not part of this build yet.
+cut(/<!-- Survival mode\.[\s\S]*?<script src="\/survival\.js"><\/script>\s*/g,'survival',0);
+
 // Screen recording (the "share your finisher" clip) is refused by Pogl.
 s=s.replace(/function _clipMime\(\)\{[\s\S]*?\n\}/,"function _clipMime(){return '';}");
 s=s.replace(/function _clipStart\(\)\{[\s\S]*?\n\}/,'function _clipStart(){}');

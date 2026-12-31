@@ -19,3 +19,4 @@ Kept here because the cloud machine resets and scratch files are lost.
 - issen.js `<repo> <outdir>`: the painted 一閃 in the first finisher: timing, place, backup type, drawing cost.
 - new-day.js `<repo> [outdir]`: a tab left open overnight, the gift, streak, Daily Boss, daily challenges and NEW badge, clock changes.
 - comic-pages.js `<repo> [outdir]`: every comic page and the comics list, pictures, links, layout, counter, sitemap and redirects.
+- survival.js `<repo> [outdir]`: Survival mode: waves, limits on screen, bosses, turning the phone, coins once per wave, own save untouched, words in three languages, menus fit, drawing cost, and the game without survival.js.

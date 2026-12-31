@@ -540,3 +540,13 @@ Just before a hit lands|攻撃が当たる直前に|공격이 닿기 직전에
 When the Ki bar is full|気が満タンのとき|기가 가득 찼을 때
 Left stick|左スティック|왼쪽 스틱
 Skip|スキップ|건너뛰기
+Survival|サバイバル|서바이벌
+Two enemies. Then four, then eight. They never stop coming. How many waves can you last?|敵は2人。次は4人、その次は8人。終わりはない。何波まで耐えられるか？|적은 둘. 다음은 넷, 그다음은 여덟. 끝없이 몰려온다. 몇 번째 웨이브까지 버틸 수 있을까?
+WAVE|ウェーブ|웨이브
+FOES|敵|적
+Stay alive.|生き残れ。|살아남아라.
+Past this is a new best.|ここを越えれば自己ベスト。|여기를 넘으면 최고 기록.
+Waves survived|耐えたウェーブ|버틴 웨이브
+The Dojo is closed during a survival run.|サバイバル中は道場を利用できません。|서바이벌 중에는 도장을 이용할 수 없습니다.
+Kills|撃破|처치
+Best combo|最大コンボ|최고 콤보
